@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**67 xong · 3 làm một phần · 5 còn lại** (tổng 75)
+**68 xong · 3 làm một phần · 5 còn lại** (tổng 76)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -358,6 +358,11 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Sửa: `Bootstrap.LimitRenderResolution` giới hạn theo CẠNH NGẮN `[SerializeField] maxRenderShortSide` 1080 (0 = độ phân giải gốc), dùng `Screen.width/height` theo hướng hiện tại, giữ tỉ lệ ⇒ iQOO Neo 9 render 2400×1080.
   - Hoàn tác art AS-10 (Demon / Unmaker về PPU 97 / 77, giữ nén ASTC của AS-09). AS-09 giữ (ASTC nét hơn ETC2, APK nhỏ hơn).
   - Đã kiểm: EditMode 42/42; build APK Succeeded (81 MB). Chưa xem trên máy.
+- [x] **IN-03** HUD nhiều tỉ lệ màn (user: "điều chỉnh canvas để kích thước mặc định là 2340x1080", chọn Expand):
+  - Trước: `CanvasScaler` 1920×1080 Match Width Or Height + `CanvasScalerMatchHelper` (viết cho game dọc, màn ngang luôn ra match = chiều cao) ⇒ chiều ngang canvas co theo màn: 16:10 / 4:3 thanh máu boss (giữa trên, rộng 608) đè khung máu player (trái trên, tới x 625), UI tablet phóng 1.42–1.48×.
+  - Giờ: HUD `CanvasScaler` 2340×1080, `Screen Match Mode = Expand` (vùng 2340×1080 luôn nằm trọn trong màn); gỡ `CanvasScalerMatchHelper` khỏi HUD (script framework giữ, không còn chỗ dùng).
+  - Đo (batchmode, Canvas tạm Screen Space Camera, chụp 5 độ phân giải cũ vs mới): scaleFactor 2400×1080 1.0 = cũ; 2340×1080 1.0; 1920×1080 0.821 (cũ 1.0 — UI 16:9 nhỏ đi 18%); 2560×1600 1.094 (cũ 1.481); 2048×1536 0.875 (cũ 1.422). Thanh máu boss không hiện trong ảnh (ẩn ở Editor) — không đè chỉ kiểm bằng tính: canvas ngang ≥ 2340 ⇒ thanh boss bắt đầu ≥ 866 > 625.
+  - Chưa xem trên máy 16:9 / tablet.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

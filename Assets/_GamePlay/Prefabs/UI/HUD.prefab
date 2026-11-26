@@ -295,7 +295,6 @@ GameObject:
   - component: {fileID: 316966861594218}
   - component: {fileID: 6620467506332929973}
   - component: {fileID: 4681366287386662959}
-  - component: {fileID: 114124379095352356}
   - component: {fileID: 6401141546325786055}
   - component: {fileID: 8330933801835206548}
   m_Layer: 5
@@ -363,27 +362,14 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 0
+  m_ReferenceResolution: {x: 2340, y: 1080}
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
---- !u!114 &114124379095352356
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1921655148863835004}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d28c591cf010c41b29dd5d175c9e2a59, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  canvasScaler: {fileID: 0}
 --- !u!114 &6401141546325786055
 MonoBehaviour:
   m_ObjectHideFlags: 0
