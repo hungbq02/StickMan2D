@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**69 xong · 3 làm một phần · 5 còn lại** (tổng 77)
+**70 xong · 3 làm một phần · 5 còn lại** (tổng 78)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -368,7 +368,12 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Sửa: `ClimbState.ClimbDirection` (nghiêng dọc ≥ `climbInputThreshold` 0.5 và dọc > ngang); bám giữa không trung trong `AirborneState` (`CanGrabFromAir`, chờ `RegrabDelay` 0.25s sau khi rời thang để nhảy ra không bị hút lại); chạm đất chỉ thoát khi không ấn lên; dừng ở đỉnh — đáy vòng kiểm thang không vượt đỉnh − 0.05 (`ClimbVelocity`, bước cuối dừng đúng giới hạn, đo theo Rigidbody vì transform Interpolate chậm 1 nhịp); kéo vào giữa thang `ladderSnapSpeed` 8 u/s; bám thang hồi dash. `GroundCheck.CurrentLadder` / `FeetPosition` / `LadderProbeBottomY`.
   - Đã kiểm: EditMode 52/52 (+10 `ClimbStateTests`); **PlayMode test đầu tiên của project** `Assets/Tests/PlayMode/LadderClimbTests` (vật lý thật trên SampleScene, input giả qua reflection, enemy tắt) 5/5: vào leo 1 lần + lên > 3u/s + căn giữa; tới đỉnh đứng yên không rơi; nhảy trái từ đỉnh đáp lên bậc `Ground (1)`; chạy ngang joystick lệch lên không bám; leo xuống tới đất về Idle. PlayMode bắt được lỗi (2) mà đọc code bỏ sót.
   - Chưa: leo xuống từ sàn có thang bên dưới (cần sàn một chiều — scene hiện không có); chưa thử cảm giác trên máy.
-  - Thấy khi rà, KHÔNG sửa (ngoài phạm vi): `AirborneState.CanWallSlide` so `moveX == FacingDirection` bằng float ⇒ joystick analog (0.99) không bao giờ bám tường trên mobile.
+  - Thấy khi rà, KHÔNG sửa (ngoài phạm vi): `AirborneState.CanWallSlide` so `moveX == FacingDirection` bằng float ⇒ joystick analog (0.99) không bao giờ bám tường trên mobile. → đã sửa ở SM-09.
+- [x] **SM-09** Bám tường trên mobile (user: "sửa luôn lỗi bám tường trên mobile"):
+  - Nguyên nhân: `AirborneState.CanWallSlide` và `WallSlideState` (thả tường) so `MoveInput.x` (float) `==` / `!=` với ±1 — bàn phím ra đúng ±1 nên chạy, joystick analog (≈0.95–0.99) không bao giờ bằng ⇒ không bám được, đang bám cũng tuột ngay.
+  - Sửa tận gốc: `PlayerInputHandler.MoveDirectionX` (−1/0/1, `[SerializeField] directionDeadZone` 0.5, hàm tĩnh `ToDirection`) — cả hai chỗ so bằng số nguyên.
+  - Đã kiểm: EditMode 60/60 (+8 `InputDirectionTests`); PlayMode `WallSlideTests` (joystick (−0.95, 0.2) bay vào `Map/Wall (1)` ⇒ WallSlide, giữ ⇒ còn bám, thả ⇒ Fall) pass với code mới, **fail với code cũ** (ra RunState — đã chạy thử bằng stash). PlayMode tổng 6/6.
+  - Thấy khi đo, KHÔNG sửa: `WallSlideState` kẹp vy = `wallSlideSpeed` (−1) rồi vật lý cộng trọng lực của bước ⇒ tốc độ trượt thật ≈ −1.78 u/s, không phải −1.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

@@ -65,9 +65,10 @@ public abstract class AirborneState : State
     private bool CanWallSlide()
     {
         var groundCheck = player.GroundCheck;
+        int dirX = player.InputHandler.MoveDirectionX;  // -1/0/1 (joystick analog không bao giờ đúng ±1)
         return groundCheck.IsTouchingWall               // chạm tường
-            && moveX == player.FacingDirection          // đang ấn hướng trùng với hướng mặt (trùng hướng wall)
+            && dirX == player.FacingDirection           // đang ấn hướng trùng với hướng mặt (trùng hướng wall)
             && !groundCheck.IsGrounded                  // không ở dưới đất
-            && moveX != -player.LastWallJumpDirection;  // không bám lại bức tường vừa nhảy ra
+            && dirX != -player.LastWallJumpDirection;   // không bám lại bức tường vừa nhảy ra
     }
 }

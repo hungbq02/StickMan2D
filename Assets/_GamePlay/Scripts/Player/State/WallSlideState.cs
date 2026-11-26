@@ -39,8 +39,9 @@
             return;
         }
 
-        if (input.MoveInput.x != player.FacingDirection         // không còn ấn về phía tường
-            || input.MoveInput.x == -player.LastWallJumpDirection) // đang ấn về bức tường vừa nhảy ra
+        int dirX = input.MoveDirectionX;
+        if (dirX != player.FacingDirection                   // không còn ấn về phía tường
+            || dirX == -player.LastWallJumpDirection)        // đang ấn về bức tường vừa nhảy ra
         {
             ChangeState(States.Fall);
         }

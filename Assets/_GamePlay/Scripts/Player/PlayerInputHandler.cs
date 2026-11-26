@@ -8,7 +8,19 @@ public class PlayerInputHandler : MonoBehaviour
     [Tooltip("Thời gian (giây) giữ lại 1 lần bấm nút cho tới khi được dùng")]
     [SerializeField] private float inputBufferTime = 0.1f;
 
+    [Tooltip("Joystick ngang phải nghiêng quá mức này mới tính là đang ấn trái / phải (MoveDirectionX)")]
+    [SerializeField, Range(0.05f, 0.95f)] private float directionDeadZone = 0.5f;
+
     public Vector2 MoveInput { get; private set; }
+
+    // Hướng ngang đang ấn: -1 / 0 / 1. Dùng khi cần so với hướng (bám tường...) — joystick analog không bao giờ đúng ±1
+    public int MoveDirectionX => ToDirection(MoveInput.x, directionDeadZone);
+
+    public static int ToDirection(float x, float deadZone)
+    {
+        if (Mathf.Abs(x) < deadZone) return 0;
+        return x > 0f ? 1 : -1;
+    }
 
     public bool JumpPressed => IsBuffered(jumpPressedTime);     //Key "Space"
     public bool AttackPressed => IsBuffered(attackPressedTime); //Key "Enter"
