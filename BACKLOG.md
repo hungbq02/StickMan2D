@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**68 xong · 3 làm một phần · 5 còn lại** (tổng 76)
+**69 xong · 3 làm một phần · 5 còn lại** (tổng 77)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -363,6 +363,12 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Giờ: HUD `CanvasScaler` 2340×1080, `Screen Match Mode = Expand` (vùng 2340×1080 luôn nằm trọn trong màn); gỡ `CanvasScalerMatchHelper` khỏi HUD (script framework giữ, không còn chỗ dùng).
   - Đo (batchmode, Canvas tạm Screen Space Camera, chụp 5 độ phân giải cũ vs mới): scaleFactor 2400×1080 1.0 = cũ; 2340×1080 1.0; 1920×1080 0.821 (cũ 1.0 — UI 16:9 nhỏ đi 18%); 2560×1600 1.094 (cũ 1.481); 2048×1536 0.875 (cũ 1.422). Thanh máu boss không hiện trong ảnh (ẩn ở Editor) — không đè chỉ kiểm bằng tính: canvas ngang ≥ 2340 ⇒ thanh boss bắt đầu ≥ 866 > 625.
   - Chưa xem trên máy 16:9 / tablet.
+- [x] **SM-08** Leo thang (user: "kiểm tra và tối ưu phần xử lý player leo thang"):
+  - Lỗi tìm thấy: (1) bắt đầu leo chân còn chạm đất ⇒ `ClimbState` thoát Idle, Idle lại vào Climb — giật Climb↔Idle vài frame; (2) đỉnh thang không có sàn: vòng kiểm thang (tâm −0.658, r 0.5) rời thang trước khi chân tới đỉnh ⇒ thoát Climb, rơi về đáy (~24u) vì (3) không bám thang được khi đang trên không; (4) vào thang chỉ cần `MoveInput.y > 0` ⇒ joystick chạy ngang hơi lệch lên (−0.99, 0.13) bị hút vào thang; (5) không căn giữa thang.
+  - Sửa: `ClimbState.ClimbDirection` (nghiêng dọc ≥ `climbInputThreshold` 0.5 và dọc > ngang); bám giữa không trung trong `AirborneState` (`CanGrabFromAir`, chờ `RegrabDelay` 0.25s sau khi rời thang để nhảy ra không bị hút lại); chạm đất chỉ thoát khi không ấn lên; dừng ở đỉnh — đáy vòng kiểm thang không vượt đỉnh − 0.05 (`ClimbVelocity`, bước cuối dừng đúng giới hạn, đo theo Rigidbody vì transform Interpolate chậm 1 nhịp); kéo vào giữa thang `ladderSnapSpeed` 8 u/s; bám thang hồi dash. `GroundCheck.CurrentLadder` / `FeetPosition` / `LadderProbeBottomY`.
+  - Đã kiểm: EditMode 52/52 (+10 `ClimbStateTests`); **PlayMode test đầu tiên của project** `Assets/Tests/PlayMode/LadderClimbTests` (vật lý thật trên SampleScene, input giả qua reflection, enemy tắt) 5/5: vào leo 1 lần + lên > 3u/s + căn giữa; tới đỉnh đứng yên không rơi; nhảy trái từ đỉnh đáp lên bậc `Ground (1)`; chạy ngang joystick lệch lên không bám; leo xuống tới đất về Idle. PlayMode bắt được lỗi (2) mà đọc code bỏ sót.
+  - Chưa: leo xuống từ sàn có thang bên dưới (cần sàn một chiều — scene hiện không có); chưa thử cảm giác trên máy.
+  - Thấy khi rà, KHÔNG sửa (ngoài phạm vi): `AirborneState.CanWallSlide` so `moveX == FacingDirection` bằng float ⇒ joystick analog (0.99) không bao giờ bám tường trên mobile.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

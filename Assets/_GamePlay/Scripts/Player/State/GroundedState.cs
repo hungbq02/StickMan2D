@@ -30,7 +30,8 @@ public abstract class GroundedState : State
         var groundCheck = player.GroundCheck;
 
         //climb
-        if (input.MoveInput.y > 0 && groundCheck.IsTouchingLadder)
+        if (groundCheck.IsTouchingLadder
+            && ClimbState.ClimbDirection(input.MoveInput, player.stats.climbInputThreshold) > 0)
         {
             ChangeState(States.Climb);
             return;

@@ -47,6 +47,12 @@ public abstract class AirborneState : State
             ChangeState(States.AirAttack);
             return true;
         }
+        //bám thang giữa không trung (rơi khỏi đỉnh / nhảy vào thang)
+        if (States.Climb.CanGrabFromAir())
+        {
+            ChangeState(States.Climb);
+            return true;
+        }
         //wall slide
         if (CanWallSlide())
         {

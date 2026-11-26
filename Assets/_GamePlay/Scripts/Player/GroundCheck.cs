@@ -18,7 +18,9 @@ public class GroundCheck : MonoBehaviour
 
     public bool IsGrounded { get; private set; }
     public bool IsTouchingWall { get; private set; }
-    public bool IsTouchingLadder { get; private set; }
+    public bool IsTouchingLadder => CurrentLadder != null;
+    // Collider thang đang chạm (null nếu không) — ClimbState dùng để căn giữa / chặn đỉnh thang
+    public Collider2D CurrentLadder { get; private set; }
     // Thời điểm gần nhất còn chạm đất (dùng cho coyote time)
     public float LastGroundedTime { get; private set; } = float.NegativeInfinity;
 
@@ -33,11 +35,17 @@ public class GroundCheck : MonoBehaviour
     {
         IsGrounded = Physics2D.OverlapCircle(groundCheckPoint.position, checkRadiusGround, groundLayer);
         IsTouchingWall = Physics2D.Raycast(wallCheckPoint.position, Vector2.right * player.FacingDirection, wallCheckDistance, wallLayer);
-        IsTouchingLadder = Physics2D.OverlapCircle(ladderCheckPoint.position, checkRadiusLadder, ladderLayer);
+        CurrentLadder = Physics2D.OverlapCircle(ladderCheckPoint.position, checkRadiusLadder, ladderLayer);
 
         if (IsGrounded)
             LastGroundedTime = Time.time;
     }
+
+    // Vị trí chân (điểm kiểm đất) theo world
+    public Vector2 FeetPosition => groundCheckPoint.position;
+
+    // Điểm thấp nhất của vòng kiểm thang — vượt lên trên đỉnh thang là hết "chạm thang"
+    public float LadderProbeBottomY => ladderCheckPoint.position.y - checkRadiusLadder;
 
     // Còn mặt đất phía trước chân (ahead unit theo hướng facing) không — chặn lao / trượt ra khỏi mép vực
     public bool HasGroundAhead(int facing, float ahead = 0.4f)

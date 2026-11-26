@@ -40,6 +40,10 @@ public class PlayerStatsSO : ScriptableObject
     [Header("Climb")]
     [Tooltip("Tốc độ leo trèo")]
     public float climbSpeed = 5f;
+    [Tooltip("Joystick phải nghiêng dọc quá mức này (và dọc nhiều hơn ngang) mới bám thang — tránh chạy ngang qua thang bị hút vào")]
+    [Range(0.1f, 0.9f)] public float climbInputThreshold = 0.5f;
+    [Tooltip("Tốc độ (unit/s) kéo người vào giữa thang khi đang leo")]
+    public float ladderSnapSpeed = 8f;
 
     [Header("Combat")]
     [Tooltip("Thời gian cho phép bấm tiếp combo (fighter, sword)")]
