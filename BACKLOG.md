@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**70 xong · 3 làm một phần · 5 còn lại** (tổng 78)
+**71 xong · 3 làm một phần · 5 còn lại** (tổng 79)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -374,6 +374,12 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Sửa tận gốc: `PlayerInputHandler.MoveDirectionX` (−1/0/1, `[SerializeField] directionDeadZone` 0.5, hàm tĩnh `ToDirection`) — cả hai chỗ so bằng số nguyên.
   - Đã kiểm: EditMode 60/60 (+8 `InputDirectionTests`); PlayMode `WallSlideTests` (joystick (−0.95, 0.2) bay vào `Map/Wall (1)` ⇒ WallSlide, giữ ⇒ còn bám, thả ⇒ Fall) pass với code mới, **fail với code cũ** (ra RunState — đã chạy thử bằng stash). PlayMode tổng 6/6.
   - Thấy khi đo, KHÔNG sửa: `WallSlideState` kẹp vy = `wallSlideSpeed` (−1) rồi vật lý cộng trọng lực của bước ⇒ tốc độ trượt thật ≈ −1.78 u/s, không phải −1.
+- [x] **IN-04** D-pad thay joystick (user: "joystick điều khiển leo tường khó hơn" → "đổi sang D-pad và tối ưu chạm luôn với control này"):
+  - `Scripts/UI/TouchDPad.cs` (`OnScreenControl` → `<Gamepad>/leftStick`, cùng action Move): **một** vùng chạm 520 (hình 340) tính hướng theo góc so với tâm ⇒ ngón cái trượt giữa các hướng không nhấc tay, kéo ra ngoài hình vẫn bám; vùng chết tâm `deadRadius` 30; ưu tiên ngang `horizontalHalfAngle` 55° (chéo tới 55° vẫn là chạy, chỉ nghiêng hẳn mới lên / xuống thang); vector luôn −1/0/1 (hết chạy chậm do nghiêng nửa chừng); mỗi D-pad theo 1 ngón (ngón khác bỏ qua); nhánh đang bấm sáng lên + mũi tên đậm.
+  - Art vẽ bằng code (cùng style nút: nền xanh đen viền kem): `Art/UI/Controls/ui_dpad_base|arm|arrow.png`. HUD: `JoystickBase` (+ Knob, HitArea, `OnScreenStick`) ⇒ `DPad` cùng chỗ (260, 250); so cấu trúc prefab: chỉ mất 3 object joystick, thêm 10 object D-pad, 19/19 object khác giữ nguyên.
+  - Asmdef test EditMode / PlayMode thêm tham chiếu `Unity.InputSystem`.
+  - Đã kiểm: EditMode 69/69 (+9 `TouchDPadTests`: vùng chết, 4 hướng, chéo 45–55° = ngang, 60° = dọc, luôn ra vector đơn vị); PlayMode 7/7 (+`TouchDPadPlayTests` end-to-end: chạm phải → MoveInput (1,0), trượt lên → (0,1), ngón 2 bị bỏ qua, kéo ra ngoài sang trái → (−1,0), thả → 0); chụp HUD 2400×1080 / 1920×1080. Chưa thử trên máy.
+  - Không còn dùng (chưa xoá): `ui_joystick_base.png`, `ui_joystick_knob.png`. Chưa làm: nới luật bám / nhảy tường (wall stick, wall-jump buffer) — đề xuất riêng nếu D-pad vẫn khó.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.
