@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**66 xong · 3 làm một phần · 5 còn lại** (tổng 74)
+**67 xong · 3 làm một phần · 5 còn lại** (tổng 75)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -240,7 +240,7 @@ Các thay đổi hành vi có chủ đích — kiểm tra cảm giác chơi, ch�
 | Stalker (x=23) | — | Giữ khoảng cách, bắn 5 kiểu (tên thường / tụ lực xuyên / 3 tên / tia xuyên / mưa tên rơi từ trên), áp sát < 2.2u thì lướt lùi. Cần soi: tốc độ tên có né / nhảy qua kịp không, mưa tên rơi có đủ thời gian chạy khỏi |
 | Boss — `SampleScene` (BossArena đã gộp vào, 2026-11-19) | — | Đi sang phải qua 4 enemy thường: x=32.5 vào trận Demon (tường chặn 2 bên, thanh máu trên giữa màn), x=44 vào trận Unmaker; hết map x=57 có tường. Chết giữa trận → boss về chỗ cũ đầy máu. Cần soi: độ khó / máu boss, Shield Guard có quá lì không, mưa thiên thạch + Imp có quá dồn không, tường đấu trường có làm player bám tường (layer Wall) gây khó chịu không |
 | Đánh + di chuyển (CB-12) | Đánh là đứng khựng, hết clip còn đứng chờ | Đang chạy bấm đánh: chậm hẳn lại (≤ 35% tốc độ chạy), mỗi đòn bước tới ngắn; giữ hướng khi đánh bước xa hơn chút, giữ ngược thì quay người giữa combo; đánh xong giữ hướng là chạy ngay; Jump / Dash / Slide ngắt được sau frame trúng; spam đánh vẫn đủ 3 đòn; đứng mép vực đánh không lao xuống. Chỉnh: `lungeDistance` từng đòn, `PlayerStats` attackMoveSpeedRatio / attackLungeHoldMultiplier / attackDeceleration / attackMoveCancelDelay / comboChainDelay |
-| Art trên Android (AS-09) | ETC2 làm vỡ nét | Người que, enemy, boss, FX, UI không còn lấm tấm / răng cưa so với Editor |
+| Độ phân giải màn ngang (FIX-13) + nén ASTC (AS-09) | Cả màn vỡ (render ~720×324 trên iQOO Neo 9) | Chữ máu / tên vũ khí, nút, nền, người que, enemy, boss nét như Editor; máy không nóng bất thường. Chỉnh `Bootstrap.maxRenderShortSide` (0 = độ phân giải gốc) |
 | Camera + màn ngang (IN-02) | Player sát đáy màn, ngón tay che | Trên điện thoại: chỉ xoay ngang; player đứng ~ giữa màn, không bị joystick / nút che; nhảy lên thang cao vẫn theo kịp. Chỉnh `CameraFollow.targetScreenY` |
 | Art FX + Imp + lính thường (EN-14) | FX mờ, Imp sprite tĩnh, MeleeEnemy hình tạm | FX / Imp / Grunt mới có animation. Cần soi: đạn có khớp collider không (sprite đổi tỉ lệ cao/rộng), lửa cột có báo hiệu rõ không, Grunt / Imp đọc được ở cỡ nhỏ không |
 | Art enemy / boss mới (EN-13) | Art sheet cũ, boss 1.5–1.9× player | Thiết kế mới, Demon 2×, Unmaker 2.5× player; collider / hitbox phóng theo. Cần soi: chuyển clip có nhảy cỡ / giật không, hitbox có khớp vệt chém mới không, boss to có che tầm nhìn / chật đấu trường không, mốc trúng (`hitTimes`) có khớp frame va chạm không |
@@ -352,6 +352,12 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - User chọn phóng AI: `Tools/ArtPipeline/upscale.py` (Real-ESRGAN ncnn-vulkan `realesrgan-x4plus-anime` ×4 rồi Lanczos về ×2, giữ alpha, kiểm hết output trước khi ghi đè; manifest cell / PPU ×2 + `"upscale": 2` chống phóng lặp). `from_run.py --upscale N` gọi luôn bước này. Exe ở `~/Tools/realesrgan` (ngoài repo). Model `realesr-animevideov3` lỗi GPU (vkQueueSubmit -4, ra ảnh rỗng) — không dùng.
   - Demon 74 frame → 1116×944, PPU 194; Unmaker 58 frame → 1176×1024, PPU 154 ⇒ cỡ trong game không đổi, clip / prefab / hitbox không đổi (Import Enemy Art chỉ đổi PPU trong .meta).
   - Giá: texture trong build 178 → 284 MB (APK 81 → 111 MB). Chưa xem trên máy.
+  - **ĐÃ HOÀN TÁC ở FIX-13 (2026-11-26)** — chẩn đoán sai hướng: gốc là độ phân giải render 720 px (xem FIX-13); sau khi sửa, bản ×2 bị thu nhỏ 0.56–0.7× (không mipmap ⇒ răng cưa). Art Demon / Unmaker trả về bản trước AS-10; `upscale.py` + `from_run.py --upscale` giữ lại, không enemy nào dùng.
+- [x] **FIX-13** Cả màn hình vỡ trên máy từ khi chuyển màn ngang (user: ảnh chụp iQOO Neo 9, "từ lần build sửa khung hình portrait ... bắt đầu bị vỡ"):
+  - Nguyên nhân: `Bootstrap.Awake` có sẵn từ framework `if (Screen.currentResolution.width > 720) Screen.SetResolution(720, …)` — ép CHIỀU NGANG = 720 (viết cho game dọc). Màn dọc ⇒ 720×1600 vẫn ổn; màn ngang (IN-02) ⇒ iQOO Neo 9 2800×1260 chỉ render ~720×324, kéo giãn ~3.9× ⇒ chữ TMP, nút, nền, nhân vật đều vỡ. AS-09 (ETC2) / AS-10 (PPU boss) là chẩn đoán sai vì dựa số liệu texture không có ảnh chụp.
+  - Sửa: `Bootstrap.LimitRenderResolution` giới hạn theo CẠNH NGẮN `[SerializeField] maxRenderShortSide` 1080 (0 = độ phân giải gốc), dùng `Screen.width/height` theo hướng hiện tại, giữ tỉ lệ ⇒ iQOO Neo 9 render 2400×1080.
+  - Hoàn tác art AS-10 (Demon / Unmaker về PPU 97 / 77, giữ nén ASTC của AS-09). AS-09 giữ (ASTC nét hơn ETC2, APK nhỏ hơn).
+  - Đã kiểm: EditMode 42/42; build APK Succeeded (81 MB). Chưa xem trên máy.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

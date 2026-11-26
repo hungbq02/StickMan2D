@@ -1,10 +1,10 @@
 {
  "id": "unmaker",
- "cellWidth": 1176,
- "cellHeight": 1024,
+ "cellWidth": 588,
+ "cellHeight": 512,
  "pivotX": 0.5,
  "pivotY": 0.01171875,
- "pixelsPerUnit": 154,
+ "pixelsPerUnit": 77,
  "anims": [
   {
    "name": "idle",
@@ -204,6 +204,5 @@
    "pivotY": 0.5,
    "pixelsPerUnit": 128
   }
- ],
- "upscale": 2
+ ]
 }

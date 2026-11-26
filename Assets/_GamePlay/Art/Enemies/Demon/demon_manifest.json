@@ -1,10 +1,10 @@
 {
  "id": "demon",
- "cellWidth": 1116,
- "cellHeight": 944,
+ "cellWidth": 558,
+ "cellHeight": 472,
  "pivotX": 0.5,
  "pivotY": 0.012711864406779662,
- "pixelsPerUnit": 194,
+ "pixelsPerUnit": 97,
  "anims": [
   {
    "name": "idle",
@@ -201,6 +201,5 @@
    "endShift": 0.0
   }
  ],
- "fx": [],
- "upscale": 2
+ "fx": []
 }
