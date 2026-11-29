@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**83 xong · 3 làm một phần · 5 còn lại** (tổng 91)
+**84 xong · 3 làm một phần · 5 còn lại** (tổng 92)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, FIX-14 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -446,6 +446,9 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Art: `rig/melee.py` tách 30 frame combo gốc thành thân (đầu + thân + chân) và lớp trên (tay + vũ khí + vệt đòn, tâm = vai) ⇒ 27 lớp (`Art/Player/Melee/melee_ovl_*`); 3 frame đá (fighter_combo_0069–0071) giữ nguyên. Thân đi bộ dùng chung `Data/WalkBodySet` (tách từ BowPoseSet), `WalkCycle` dùng chung.
   - `MeleeWalkRenderer`: frame combo Animator đang phát → nộp thân đi bộ + lớp tay/vũ khí cho `CharacterSpriteLayers` (không thể chồng lớp như WP-05).
   - Test PlayMode +3: Fighter đi khi đánh (tốc độ chung, thân + lớp đúng), frame đá không có lớp chồng, Sword bị đánh lúc đi + đánh không còn lớp cũ.
+- [x] **FIX-14** Cung: rê ngắm trên điện thoại rồi nhả ngón => mũi tên luôn bay ngang (user báo). Gốc: `AimDragButton.OnPointerUp` xoá `Drag` ngay, còn `OnScreenButton` nhả nút đánh qua hàng đợi Input System (trễ 1 frame — FIXME của package) => 0..1 frame không còn rê, `UpdateAim` rơi về D-pad (0°) rồi mới bắn.
+  - `PlayerInputHandler.AimDragHeld` (ngón còn trên nút); `BowAttackHandler` giữ góc rê gần nhất khi nhấc ngón (không về D-pad), hỗ trợ ngắm vẫn áp. Cả trên đất lẫn trên không.
+  - Test PlayMode `DragThenLiftFinger_SameFrame_KeepsTheAim`, `..._DragClearedFrameBeforeRelease_KeepsTheAim` (FAIL 0° trước sửa). Làm bởi agent riêng theo yêu cầu user.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.
