@@ -28,6 +28,9 @@ public class CombatFlowTests
         machine = player.GetComponent<PlayerStateMachine>();
         input = player.GetComponent<PlayerInputHandler>();
         player.WeaponManager.SetWeaponType(WeaponType.Fighter);
+        // chỗ xuất phát x=0 sát tường Map/Wall (1) (layer Ground, từ y 0.47 lên) => dời ra khoảng trống x=4
+        Vector2 open = new Vector2(4f, player.Rigidbody.position.y);
+        player.Rigidbody.position = open; player.transform.position = open;
         yield return Hold(Vector2.zero, 0.6f); // rơi xuống đất
     }
 
@@ -139,5 +142,48 @@ public class CombatFlowTests
         Press("attackPressedTime");
         yield return Hold(Vector2.up, 0.5f, () => maxVy = Mathf.Max(maxVy, dummy.velocity.y));
         Assert.Greater(maxVy, 5f, "lên + đánh phải hất enemy lên");
+    }
+
+    [UnityTest]
+    public IEnumerator DiveKick_HitsMidDive_ThenBounces()
+    {
+        // enemy đứng dưới đất phía trước-dưới; player nhảy lên cao rồi đá chéo trúng giữa quãng lao
+        var dummy = PlaceDummy(2.6f);
+        yield return Hold(Vector2.zero, 0.4f);
+        Vector2 start = player.Rigidbody.position + new Vector2(0f, 1.6f);
+        player.Rigidbody.position = start; player.transform.position = start; player.Rigidbody.velocity = Vector2.zero;
+        yield return Hold(Vector2.zero, 0.06f); // chờ bước vật lý cập nhật IsGrounded
+        Assert.IsFalse(player.GroundCheck.IsGrounded, "phải đang trên không");
+        var dmg = dummy.GetComponent<Health>();
+        int hp0 = dmg.Current;
+        Press("attackPressedTime");
+        bool bounced = false;
+        yield return Hold(Vector2.zero, 0.6f, () => bounced |= machine.CurrentState == player.States.Fall && player.Rigidbody.velocity.y > 3f);
+        Assert.Less(dmg.Current, hp0, "đá chéo phải trúng enemy (trước đây chỉ kiểm ở frame đầu)");
+        Assert.IsTrue(bounced, "trúng thì bật lên");
+    }
+
+    [UnityTest]
+    public IEnumerator DownAttackInAir_Slams_AndImpactHitsNearbyEnemy()
+    {
+        var dummy = PlaceDummy(1.0f);
+        yield return Hold(Vector2.zero, 0.4f);
+        Vector2 start = player.Rigidbody.position + new Vector2(0f, 3f);
+        player.Rigidbody.position = start; player.transform.position = start; player.Rigidbody.velocity = Vector2.zero;
+        yield return Hold(Vector2.zero, 0.06f); // chờ bước vật lý cập nhật IsGrounded
+        Assert.IsFalse(player.GroundCheck.IsGrounded, "phải đang trên không");
+        var hp = dummy.GetComponent<Health>();
+        int hp0 = hp.Current;
+        float maxVy = 0f;
+        Move(Vector2.down);
+        Press("attackPressedTime");
+        yield return null;
+        yield return null;
+        Assert.AreSame(player.States.AirAttack, machine.CurrentState);
+        Assert.AreSame(player.WeaponAttackManager.GetWeaponData(WeaponType.Fighter).slam.data, player.AnimationAttack.ActiveOverride, "xuống + đánh = đập");
+        yield return Hold(Vector2.zero, 0.6f, () => maxVy = Mathf.Max(maxVy, dummy.velocity.y));
+        Assert.IsTrue(player.GroundCheck.IsGrounded, "đập phải chạm đất");
+        Assert.Less(hp.Current, hp0, "sóng chấn trúng enemy đứng cạnh");
+        Assert.Greater(maxVy, 3f, "sóng chấn hất nhẹ");
     }
 }

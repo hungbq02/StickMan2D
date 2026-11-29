@@ -30,5 +30,5 @@ MonoBehaviour:
     data: {fileID: 11400000, guid: b751c8b63ec4dc34a8b1784daf684bb3, type: 2}
     clipStep: 2
   slam:
-    data: {fileID: 0}
-    clipStep: 1
+    data: {fileID: 11400000, guid: 771508188f80b1a4f85a73bbc18c3e7e, type: 2}
+    clipStep: 0

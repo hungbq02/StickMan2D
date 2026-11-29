@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**74 xong · 3 làm một phần · 5 còn lại** (tổng 82)
+**75 xong · 3 làm một phần · 5 còn lại** (tổng 83)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -395,6 +395,13 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Data mới (DataCombat/<Weapon>/<Weapon>{DashAttack,SlideAttack,Launcher}Data, copy từ đòn cùng clip để giữ hit FX): lướt Fighter 15 dmg / Sword 22, lao 1.2–1.3u trong 0.15s, trần `maxSpeed` 9–9.5 (trường mới: đòn lướt không bị trần 35% chạy); trượt 10 / 15 dmg hất nhẹ 7; hất tung 10 / 15 dmg `launchUp` 11 (trường mới, `KnockbackEffect` gán vy, nhân `launchMultiplier` — Demon / Unmaker = 0, boss không bị hất).
   - `Hitbox.CheckHit(data, facing, alreadyHit)` trả số mục tiêu mới trúng (dùng cho CB-16).
   - Đã kiểm: PlayMode 12/12 (+ dash rồi đánh ⇒ Attack với data đòn lướt + clip 3, đi > 2u, rời đòn xoá data đè; lên + đánh ⇒ MeleeEnemy làm bia bị hất vy > 5). EditMode 73/73. Chưa thử trên máy; art riêng cho 3 đòn chưa có.
+- [x] **CB-16** Cú đá chéo Fighter + đòn đập (user: "tối ưu cú đá chéo"; nhóm 2 #5 xuống + đánh):
+  - Lỗi cũ: clip `airAttack_Fighter` chỉ 1 frame (1/60s) ⇒ animation event gây damage chạy đúng 1 lần ở đầu cú đá, cả quãng lao sau đó không trúng ai; vận tốc chỉ gán lúc vào nên trọng lực kéo lệch hướng; không có kết thúc ngoài chạm đất.
+  - `AirAttackState` viết lại theo kiểu: Shot (súng) / SwordAir (kiếm thường, giữ như cũ) / **Dive** (Fighter thường) / **Slam** (giữ xuống + đánh, melee có `WeaponDataSO.slam`).
+  - Dive: hướng (mặt, −`diveDownRatio` 0.35), vận tốc đều mỗi bước vật lý; hitbox chân kiểm mỗi frame (`PlayerAnimationAttack.CheckDiveHit`, mỗi mục tiêu 1 lần cả cú lao); trúng ⇒ bật lên `diveBounceVelocity` 10 + hồi dash ⇒ Fall (nối đòn trên không, pogo); đụng tường / quá `diveMaxDuration` 0.8s ⇒ Fall; chạm đất ⇒ Land + rung `diveLandShake`.
+  - Slam: lao gần thẳng đứng (`slamSpeedMultiplier` 1.1 × diveSpeed) xuyên qua mục tiêu trên đường, chạm đất ⇒ sóng chấn `slamImpactRadius` 1.6 (`SlamImpact`) + rung `slamLandShake`. Data `<Weapon>SlamData` (Fighter 18 / Sword 28 dmg, `launchUp` 6, copy hit FX đòn trên không), clip = airAttack.
+  - Event đòn trên không bị chặn khi đang lao (`DiveActive`) ⇒ không trúng 2 lần.
+  - Đã kiểm: EditMode 75/75 (+2 `DiveDirectionTests`); PlayMode 14/14 ×2 lần (+ đá chéo trúng enemy giữa quãng lao rồi bật lên; xuống + đánh ⇒ đập, chạm đất sóng chấn trúng + hất enemy đứng cạnh). Test combat dời ra x = 4 (chỗ xuất phát sát tường `Map/Wall (1)` layer Ground làm GroundCheck báo sai khi đặt player lên cao).
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

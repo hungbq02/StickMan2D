@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Kore.Utils.Core;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ public class PlayerAnimationAttack : MonoBehaviour
     // Đòn đặc biệt (dash attack, hất tung, đập...) phát lại clip combo có sẵn nhưng dùng data riêng:
     // AttackState / AirAttackState gán lúc ra đòn, xoá khi rời state. null = data theo bước đòn của clip.
     public AttackDataSO ActiveOverride { get; set; }
+    // Đang đá chéo / đập (AirAttackState kiểm trúng liên tục) => bỏ qua animation event đòn trên không để không trúng 2 lần
+    public bool DiveActive { get; set; }
 
     [Header("Hitboxes")]
     public Hitbox fighterHitbox;
@@ -54,9 +57,37 @@ public class PlayerAnimationAttack : MonoBehaviour
 
     public void FighterAirAttack() => CheckHit(fighterAirHitbox, WeaponType.Fighter, WeaponAttackManager.AirAttackStep);
 
+    // Đá chéo / đập: hitbox chân (fighterAirHitbox) kiểm mỗi frame, mỗi mục tiêu 1 lần cả cú lao. Trả số mục tiêu mới trúng.
+    public int CheckDiveHit(WeaponType weaponType, HashSet<IDamageable> alreadyHit)
+    {
+        if (fighterAirHitbox == null) return 0;
+        if (!TryCreateAttackData(weaponType, WeaponAttackManager.AirAttackStep, out AttackData attackInfo)) return 0;
+        int hits = fighterAirHitbox.CheckHit(attackInfo, player.FacingDirection, alreadyHit);
+        if (hits > 0 && fx != null) fx.PlayAttack(weaponType, WeaponAttackManager.AirAttackStep, player.WeaponAttackManager.GetComboStepCount(weaponType));
+        return hits;
+    }
+
+    // Đập chạm đất: sóng chấn quanh chân, trúng mọi mục tiêu chưa trúng trong lúc lao (data = đòn đập đang đè)
+    public int SlamImpact(WeaponType weaponType, float radius, HashSet<IDamageable> alreadyHit)
+    {
+        if (!TryCreateAttackData(weaponType, WeaponAttackManager.AirAttackStep, out AttackData attackInfo)) return 0;
+        Vector2 feet = player.GroundCheck.FeetPosition;
+        int hits = 0;
+        var cols = Physics2D.OverlapCircleAll(feet + Vector2.up * 0.3f, radius);
+        foreach (Collider2D col in cols)
+        {
+            IDamageable target = col.GetComponent<IDamageable>();
+            if (target == null || col.transform.IsChildOf(player.transform) || !alreadyHit.Add(target)) continue;
+            target.TakeDamage(attackInfo);
+            hits++;
+        }
+        return hits;
+    }
+
     private void CheckHit(Hitbox hitbox, WeaponType weaponType, int attackStep)
     {
         if (hitbox == null) return;
+        if (DiveActive && attackStep == WeaponAttackManager.AirAttackStep) return;
         if (!TryCreateAttackData(weaponType, attackStep, out AttackData attackInfo)) return;
 
         hitbox.CheckHit(attackInfo, player.FacingDirection);

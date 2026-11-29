@@ -1,9 +1,23 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
+// Đòn trên không. Kiểu theo vũ khí + hướng giữ:
+// - Súng: bắn (đạn ra cùng frame tư thế bắn), giữ tư thế hết clip rồi Fall.
+// - Kiếm (thường): chém 1 lần theo animation event, giữ tư thế tới khi chạm đất.
+// - Fighter (thường) = ĐÁ CHÉO: lao chéo xuống vận tốc đều, hitbox chân kiểm liên tục (mỗi mục tiêu 1 lần);
+//   trúng => bật lên (pogo, hồi dash) để nối đòn trên không; đụng tường / quá diveMaxDuration => Fall.
+// - Giữ xuống + đánh (melee có WeaponDataSO.slam) = ĐẬP: lao thẳng xuống xuyên qua mục tiêu trên đường,
+//   chạm đất => sóng chấn quanh chân (slamImpactRadius) + rung.
+// Lúc lao, animation event trên không bị chặn (DiveActive) để không trúng 2 lần.
 public class AirAttackState : State
 {
-    private bool isFighterDive;
-    private bool isSwordAirAttack;
+    private enum Mode { Shot, SwordAir, Dive, Slam }
+
+    private Mode mode;
+    private Vector2 diveVelocity;
+    private float diveTime;
+    private WeaponType weapon;
+    private readonly HashSet<IDamageable> diveHits = new HashSet<IDamageable>();
 
     public override PlayerStateType StateType => PlayerStateType.airAttack;
 
@@ -12,42 +26,96 @@ public class AirAttackState : State
     {
     }
 
+    // Hướng lao (đã chuẩn hoá): đá chéo = (mặt, -downRatio); đập = gần thẳng đứng, lệch nhẹ theo hướng mặt
+    public static Vector2 DiveDirection(int facing, bool slam, float downRatio)
+    {
+        return slam ? new Vector2(facing * 0.25f, -1f).normalized : new Vector2(facing, -downRatio).normalized;
+    }
+
     public override void Enter()
     {
         base.Enter();
+        weapon = player.WeaponManager.CurrentType;
+        WeaponDataSO weaponData = player.WeaponAttackManager.GetWeaponData(weapon);
+        bool ranged = weaponData != null && weaponData.attackStyle == AttackStyle.Ranged;
+        bool wantSlam = !ranged && player.InputHandler.MoveDirectionY < 0 && weaponData != null && weaponData.slam.IsSet;
 
-        WeaponType weapon = player.WeaponManager.CurrentType;
-        isFighterDive = weapon == WeaponType.Fighter;
-        isSwordAirAttack = weapon == WeaponType.Sword;
+        diveHits.Clear();
+        diveTime = 0f;
+        var stats = player.stats;
+        if (ranged) mode = Mode.Shot;
+        else if (wantSlam) mode = Mode.Slam;
+        else if (weapon == WeaponType.Fighter) mode = Mode.Dive;
+        else mode = Mode.SwordAir;
 
-        if (isFighterDive)
+        if (mode == Mode.Dive || mode == Mode.Slam)
         {
-            // Đá chéo xuống theo hướng nhân vật
-            Vector2 diveDirection = new Vector2(player.FacingDirection, -0.2f).normalized;
-            player.Rigidbody.velocity = diveDirection * player.stats.diveSpeed;
+            player.AnimationAttack.DiveActive = true;
+            if (mode == Mode.Slam) player.AnimationAttack.ActiveOverride = weaponData.slam.data;
+            float speed = stats.diveSpeed * (mode == Mode.Slam ? stats.slamSpeedMultiplier : 1f);
+            diveVelocity = DiveDirection(player.FacingDirection, mode == Mode.Slam, stats.diveDownRatio) * speed;
+            player.Rigidbody.velocity = diveVelocity;
         }
 
         player.AnimationController.PlayAirAttack(weapon);
 
         // Vũ khí bắn xa: đạn ra cùng frame với tư thế bắn (xem PlayerAnimationAttack.FireProjectile)
-        WeaponDataSO weaponData = player.WeaponAttackManager.GetWeaponData(weapon);
-        if (weaponData != null && weaponData.attackStyle == AttackStyle.Ranged)
+        if (mode == Mode.Shot)
             player.AnimationAttack.FireProjectile(WeaponAttackManager.AirAttackStep);
+    }
+
+    public override void FixedUpdate()
+    {
+        base.FixedUpdate();
+        if (mode != Mode.Dive && mode != Mode.Slam) return;
+        player.Rigidbody.velocity = diveVelocity; // vận tốc đều, không bị trọng lực kéo lệch hướng
     }
 
     public override void Update()
     {
         base.Update();
+        var groundCheck = player.GroundCheck;
 
-        if (player.GroundCheck.IsGrounded)
+        if (mode == Mode.Dive || mode == Mode.Slam)
         {
-            // Chạm đất thì chuyển về trạng thái Land
+            diveTime += Time.deltaTime;
+            int hits = player.AnimationAttack.CheckDiveHit(weapon, diveHits);
+            if (hits > 0 && mode == Mode.Dive)
+            {
+                // trúng => bật lên, có lại dash, nối được đòn trên không kế tiếp
+                player.ResetDash();
+                player.Rigidbody.velocity = new Vector2(player.FacingDirection * player.stats.moveSpeed * 0.4f, player.stats.diveBounceVelocity);
+                ChangeState(States.Fall);
+                return;
+            }
+        }
+
+        if (groundCheck.IsGrounded)
+        {
+            if (mode == Mode.Slam)
+            {
+                player.AnimationAttack.SlamImpact(weapon, player.stats.slamImpactRadius, diveHits);
+                CameraShake.Add(player.stats.slamLandShake);
+            }
+            else if (mode == Mode.Dive)
+            {
+                CameraShake.Add(player.stats.diveLandShake);
+            }
             player.SetVelocityX(0f);
             ChangeState(States.Land);
             return;
         }
-        // Fighter (đá chéo) / Sword giữ đòn tới khi chạm đất
-        if (isFighterDive || isSwordAirAttack) return;
+
+        if (mode == Mode.Dive || mode == Mode.Slam)
+        {
+            // đụng tường (vận tốc đè vào tường sẽ kẹt) hoặc lao quá lâu (rơi xuống vực) => thả rơi bình thường
+            if (diveTime >= player.stats.diveMaxDuration || (mode == Mode.Dive && groundCheck.IsTouchingWall))
+                ChangeState(States.Fall);
+            return;
+        }
+
+        // Kiếm (thường) giữ đòn tới khi chạm đất
+        if (mode == Mode.SwordAir) return;
 
         // Bắn trên không: giữ tư thế bắn hết clip (đạn ra ở frame đầu) rồi mới rơi —
         // trước đây đổi sang Fall ngay khi vận tốc y < 0 nên tư thế bắn có thể chỉ hiện 1 frame
@@ -55,5 +123,12 @@ public class AirAttackState : State
         {
             ChangeState(States.Fall);
         }
+    }
+
+    public override void Exit()
+    {
+        base.Exit();
+        player.AnimationAttack.DiveActive = false;
+        player.AnimationAttack.ActiveOverride = null;
     }
 }

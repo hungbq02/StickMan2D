@@ -11,6 +11,19 @@ public class PlayerStatsSO : ScriptableObject
     public float coyoteTime = 0.1f;
     [Tooltip("Tốc độ Kickdown (airAttack Fighter)")]
     public float diveSpeed = 25f;
+    [Tooltip("Đá chéo: độ dốc xuống so với ngang (hướng = (mặt, -tỉ lệ này))")]
+    public float diveDownRatio = 0.35f;
+    [Tooltip("Đá chéo trúng => bật lên với vận tốc dọc này (pogo, nối đòn trên không)")]
+    public float diveBounceVelocity = 10f;
+    [Tooltip("Lao tối đa bao lâu (giây) rồi thả rơi thường — rơi xuống vực không lao mãi")]
+    public float diveMaxDuration = 0.8f;
+    [Tooltip("Đập (xuống + đánh trên không): tốc độ = diveSpeed × hệ số này")]
+    public float slamSpeedMultiplier = 1.1f;
+    [Tooltip("Đập chạm đất: bán kính sóng chấn quanh chân")]
+    public float slamImpactRadius = 1.6f;
+    [Tooltip("Rung màn hình khi đá chéo / đập chạm đất (CameraShake trauma)")]
+    public float diveLandShake = 0.2f;
+    public float slamLandShake = 0.45f;
 
 
     [Header("Wall Slide")]
