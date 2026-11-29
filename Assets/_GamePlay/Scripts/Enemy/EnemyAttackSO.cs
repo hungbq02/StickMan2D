@@ -27,9 +27,14 @@ public enum ProjectileOrigin
 public class EnemyAttackSO : ScriptableObject
 {
     [Header("Animation (tên ngắn: 'smash' => state smash_{animSet})")]
-    [Tooltip("Tư thế báo hiệu (để trống = giữ animation đứng yên)")]
+    [Tooltip("Tư thế báo hiệu (để trống = giữ tư thế lấy đà của chính clip đòn, xem telegraphPoseFrame)")]
     public string telegraphAnim;
     public string attackAnim;
+    [Tooltip("Không có telegraphAnim: lúc báo hiệu đứng ở frame này của clip đòn (frame 0 thường giống idle, frame 1 là lấy đà); " +
+             "ra đòn thì clip chạy tiếp từ frame đó (mốc trúng vẫn tính từ đầu clip). -1 = đứng idle (mặc định, enemy thường)")]
+    public int telegraphPoseFrame = -1;
+    [Tooltip("Rung ngang hình lúc báo hiệu, tăng dần tới biên độ này (unit) — đòn đang dồn lực. 0 = không rung")]
+    public float telegraphShake = 0.05f;
 
     [Header("Timing (giây)")]
     [Tooltip("Thời gian báo hiệu trước khi ra đòn — player dựa vào đây để né")]

@@ -13,6 +13,8 @@ public class EnemyAttackState : EnemyState
     private float activeDuration;
     private int nextHit;
     private bool teleported;
+    private float poseTime = -1f;     // >= 0: đang giữ tư thế lấy đà của clip đòn tại thời điểm này
+    private float telegraphTotal;
 
     public EnemyAttackSO Current => attack;
     public bool IsActiveStage => stage == Stage.Active;
@@ -30,15 +32,24 @@ public class EnemyAttackState : EnemyState
         nextHit = 0;
         teleported = false;
         timer = attack.telegraphTime * enemy.TempoMultiplier;
+        telegraphTotal = timer;
+        poseTime = -1f;
         enemy.SetVelocityX(0f);
         if (enemy.HasTarget)
             enemy.FaceTowards(enemy.Target.position.x);
         if (attack.tintTelegraph)
             enemy.SetWindupTint(true);
-        if (string.IsNullOrEmpty(attack.telegraphAnim) || enemy.Anim == null || !enemy.Anim.Has(attack.telegraphAnim))
-            enemy.PlayAnim(enemy.IdleAnim);
-        else
+        var anim = enemy.Anim;
+        if (anim != null && anim.Has(attack.telegraphAnim))
             enemy.PlayAnim(attack.telegraphAnim, restart: true);
+        else if (timer > 0f && attack.telegraphPoseFrame >= 0 && anim != null && anim.Has(attack.attackAnim))
+        {
+            // đứng ở tư thế lấy đà của chính clip đòn thay vì idle => thấy rõ đòn sắp ra, không "nháy" từ idle sang đòn
+            poseTime = anim.FrameTime(attack.attackAnim, attack.telegraphPoseFrame);
+            anim.Hold(attack.attackAnim, poseTime);
+        }
+        else
+            enemy.PlayAnim(enemy.IdleAnim);
 
         if (timer <= 0f)
             BeginActive();
@@ -56,6 +67,11 @@ public class EnemyAttackState : EnemyState
         {
             case Stage.Telegraph:
                 timer -= Time.deltaTime;
+                if (poseTime >= 0f && enemy.Anim != null)
+                {
+                    enemy.Anim.Hold(attack.attackAnim, poseTime);
+                    enemy.Anim.SetShake(attack.telegraphShake * TelegraphProgress(timer, telegraphTotal));
+                }
                 if (timer <= 0f) BeginActive();
                 break;
 
@@ -88,8 +104,15 @@ public class EnemyAttackState : EnemyState
             enemy.SetVelocityX(0f);
     }
 
+    // 0 → 1 theo tiến độ báo hiệu (rung tăng dần)
+    public static float TelegraphProgress(float timeLeft, float total)
+    {
+        return total > 0f ? Mathf.Clamp01(1f - timeLeft / total) : 1f;
+    }
+
     public override void Exit()
     {
+        if (enemy.Anim != null) enemy.Anim.SetShake(0f);
         enemy.SetWindupTint(false);
         // Bị ngắt lúc đang báo hiệu (Hurt / phase) => vẫn tính cooldown để không ra lại ngay
         if (stage == Stage.Telegraph)
@@ -102,7 +125,16 @@ public class EnemyAttackState : EnemyState
         activeTime = 0f;
         enemy.SetWindupTint(false);
         enemy.MarkAttackUsed(attack);
-        enemy.PlayAnim(attack.attackAnim, restart: true);
+        if (poseTime >= 0f && enemy.Anim != null)
+        {
+            // chạy tiếp clip từ tư thế lấy đà: mốc trúng / thời lượng vẫn tính theo thời gian clip
+            enemy.Anim.SetShake(0f);
+            enemy.Anim.PlayFrom(attack.attackAnim, poseTime);
+            activeTime = poseTime;
+            poseTime = -1f;
+        }
+        else
+            enemy.PlayAnim(attack.attackAnim, restart: true);
         activeDuration = attack.ResolveActiveDuration(enemy.AnimLength(attack.attackAnim));
     }
 

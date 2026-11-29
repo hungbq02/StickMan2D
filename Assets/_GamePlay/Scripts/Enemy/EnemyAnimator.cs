@@ -29,6 +29,9 @@ public class EnemyAnimator : MonoBehaviour
     private Animator animator;
     private readonly Dictionary<string, int> hashes = new Dictionary<string, int>();
     private readonly Dictionary<string, float> lengths = new Dictionary<string, float>();
+    private readonly Dictionary<string, float> frameRates = new Dictionary<string, float>();
+    private float shakeAmplitude;
+    private Vector3 shakeBase;
     private Dictionary<int, float> shiftByHash;
 
     private int lastPlayedHash;
@@ -51,7 +54,10 @@ public class EnemyAnimator : MonoBehaviour
         if (animator.runtimeAnimatorController != null)
         {
             foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
                 lengths[clip.name] = clip.length;
+                frameRates[clip.name] = clip.frameRate;
+            }
         }
         return animator;
     }
@@ -106,6 +112,57 @@ public class EnemyAnimator : MonoBehaviour
     }
 
     public void SetSpeed(float speed) => Init().speed = speed;
+
+    // Thời điểm (giây) GIỮA frame thứ `frame` của clip ((frame + 0.5) / fps) — lấy mẫu đúng mép frame dễ rơi về
+    // frame trước do sai số float. frame < 0 hoặc không có clip => 0
+    public float FrameTime(string anim, int frame)
+    {
+        if (string.IsNullOrEmpty(anim) || frame < 0) return 0f;
+        Init();
+        return frameRates.TryGetValue(StateName(anim), out float fps) && fps > 0f ? (frame + 0.5f) / fps : 0f;
+    }
+
+    // Đứng yên ở tư thế tại thời điểm `time` của clip (tua lại mỗi frame — gọi trong Update suốt lúc giữ).
+    // Không đụng animator.speed (FreezeEffect dùng speed và trả lại giá trị cũ => tránh kẹt speed 0).
+    public bool Hold(string anim, float time)
+    {
+        if (!Has(anim)) return false;
+        int hash = Hash(anim);
+        float len = GetLength(anim);
+        if (hash != lastPlayedHash) ApplyEndShift();
+        lastPlayedHash = hash;
+        lastPlayFrame = Time.frameCount;
+        lastPlayedStarted = false;
+        animator.Play(hash, 0, len > 0f ? Mathf.Clamp01(time / len) : 0f);
+        return true;
+    }
+
+    // Phát tiếp clip từ thời điểm `time` (sau khi Hold ở tư thế báo hiệu)
+    public bool PlayFrom(string anim, float time)
+    {
+        if (!Hold(anim, time)) return false;
+        return true;
+    }
+
+    // Rung ngang hình (Visual) biên độ `amplitude` unit — báo hiệu đòn đang dồn lực. 0 = tắt, trả về chỗ cũ
+    public void SetShake(float amplitude)
+    {
+        if (amplitude > 0f && shakeAmplitude <= 0f) shakeBase = transform.localPosition;
+        if (amplitude <= 0f && shakeAmplitude > 0f) transform.localPosition = shakeBase;
+        shakeAmplitude = amplitude;
+    }
+
+    private void LateUpdate()
+    {
+        if (shakeAmplitude <= 0f) return;
+        float x = Mathf.Sin(Time.time * 70f) * shakeAmplitude;
+        transform.localPosition = shakeBase + new Vector3(x, 0f, 0f);
+    }
+
+    private void OnDisable()
+    {
+        SetShake(0f);
+    }
 
     public void SetEndShifts(ClipShift[] shifts)
     {

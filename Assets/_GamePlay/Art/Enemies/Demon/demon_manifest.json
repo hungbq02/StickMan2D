@@ -59,7 +59,7 @@
   },
   {
    "name": "swing",
-   "fps": 6,
+   "fps": 9,
    "loop": false,
    "frames": [
     "demon_swing_00.png",

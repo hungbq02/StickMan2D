@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**76 xong · 3 làm một phần · 5 còn lại** (tổng 84)
+**77 xong · 3 làm một phần · 5 còn lại** (tổng 85)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -408,6 +408,13 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Bóng mờ: `GhostSpriteSpawner.SpawnFor(duration, fade)` (1 bóng ngay + tự dừng; không giành quyền khi dash / slide đang `BeginSpawn`); bật khi nối combo bước ≥ 2, đòn đặc biệt (0.15s) và suốt cú đá chéo / đập.
   - Hit-stop theo đòn: `AttackDataSO.hitStop` → `AttackData.hitStop` → `HitFeedback.StopFor` (0 = mặc định 0.06; chí mạng không ngắn hơn 0.11). Đặt: đòn cuối combo Fighter / Sword 0.1, đòn lướt 0.08, hất tung 0.09, đập 0.1.
   - Đã kiểm: EditMode 79/79 (+4 `HitStopTests`), PlayMode 14/14. Chưa xem trên máy (bóng mờ / hit-stop là cảm giác).
+- [x] **EN-17** Visual skill boss (user: "tối ưu phần visual animation skill cho tất cả các boss, vẽ lại nếu cần thiết"):
+  - Soi 19 clip skill của Demon + Unmaker (ảnh tổng từng frame): art đồng nhất, đọc rõ ⇒ **không cần vẽ lại**. Lỗi chính ở cách phát: 11 / 13 skill không có clip báo hiệu riêng ⇒ pha báo hiệu (0.3–0.6s) boss đứng **idle** chỉ tô đỏ rồi giật sang clip đòn (frame 0 của clip đòn gần giống idle, frame 1 mới là lấy đà).
+  - `EnemyAttackSO.telegraphPoseFrame` (mặc định −1 = như cũ cho enemy thường; bật = 1 cho Demon Swing / Combo / ShieldBash / Shockwave, Unmaker Slash / Beam / WingBurst / Summon / MeteorRain): báo hiệu đứng ở tư thế lấy đà của chính clip đòn + `telegraphShake` 0.05 rung tăng dần; ra đòn thì clip chạy tiếp từ frame đó (mốc trúng / thời lượng vẫn theo thời gian clip, `activeTime` bắt đầu tại tư thế). Demon Smash / Charge giữ clip tell riêng.
+  - `EnemyAnimator.Hold` (tua lại mỗi frame, không đụng `animator.speed` — FreezeEffect đặt speed 0 rồi trả giá trị cũ, dùng speed sẽ kẹt), `PlayFrom`, `FrameTime` (giữa frame: lấy mẫu đúng mép rơi về frame trước), `SetShake` (rung Visual, tự trả chỗ cũ khi tắt / disable).
+  - Demon `swing` 6 → 9 fps (manifest + `SpriteGenRuns/runs/v2_demon/sprite-request.json`), `hitTimes` 0.38 / 0.71 → 0.25 / 0.47 (×6/9). Import Enemy Art.
+  - Đã kiểm: batchmode trên prefab Demon / Unmaker — `Hold(anim, frame 1)` hiện đúng `*_01` kể cả sau 0.5s (swing, combo, slash, wingBurst); `swing_Demon` 9 fps. EditMode 83/83 (+4 `TelegraphTests`), PlayMode 14/14. Chưa xem trên máy.
+  - Đề xuất chưa làm: FX nổ cho `wingBurst` (cần cơ chế gắn FX vào mốc trúng skill enemy + vẽ FX); `tellCharge` 3 frame gần như giống nhau (giờ có tô đỏ; gen lại row nếu vẫn yếu).
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.
