@@ -37,7 +37,7 @@ public class SlideState : State
         slideTime += Time.deltaTime;
         if (slideTime >= player.stats.slideDuration || !player.GroundCheck.IsGrounded)
         {
-            ChangeState(States.Fall);
+            ChangeState(NextAfterMove());
         }
     }
 

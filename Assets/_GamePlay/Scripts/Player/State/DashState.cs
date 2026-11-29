@@ -38,7 +38,7 @@ public class DashState : State
         dashTime += Time.deltaTime;
         if (dashTime >= player.stats.dashDuration)
         {
-            ChangeState(States.Fall);
+            ChangeState(NextAfterMove());
         }
     }
 

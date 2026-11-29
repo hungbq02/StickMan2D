@@ -27,6 +27,25 @@ public abstract class State : IState
 
     protected void ChangeState(State newState) => stateMachine.ChangeState(newState);
 
+    // Hết dash / slide: lệnh bấm trong lúc lướt (còn trong buffer) được dùng ngay, không đi vòng qua Fall / Land
+    // làm hết buffer. Đứng trên đất: đánh > nhảy > Idle; trên không: Fall.
+    protected State NextAfterMove()
+    {
+        var input = player.InputHandler;
+        if (!player.GroundCheck.IsGrounded) return States.Fall;
+        if (input.AttackPressed)
+        {
+            input.ConsumeAttack();
+            return States.Attack;
+        }
+        if (input.JumpPressed && player.CanGroundJump)
+        {
+            input.ConsumeJump();
+            return States.Jump;
+        }
+        return States.Idle;
+    }
+
     // Về state di chuyển mặc định theo việc đang đứng trên đất hay không
     protected void ChangeToDefaultState()
     {

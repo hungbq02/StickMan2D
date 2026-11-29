@@ -129,7 +129,7 @@ public class AttackState : State
         }
 
         // Còn nút đánh đang chờ => ưu tiên đánh tiếp, không chạy
-        if (attackHandler.CanMoveCancel && !input.AttackPressed && MoveHeld() && groundCheck.IsGrounded)
+        if (attackHandler.CanMoveCancel && !input.AttackPressed && !input.AttackHeld && MoveHeld() && groundCheck.IsGrounded)
             Leave(States.Run);
     }
 

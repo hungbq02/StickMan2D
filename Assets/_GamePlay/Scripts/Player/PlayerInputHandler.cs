@@ -1,12 +1,16 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Các nút bấm được giữ (buffer) trong inputBufferTime giây cho tới khi bị Consume,
-// để state kế tiếp vẫn nhận được lệnh bấm hơi sớm (vd: bấm nhảy ngay trước khi chạm đất).
+// Các nút bấm được giữ (buffer) một khoảng cho tới khi bị Consume, để state kế tiếp vẫn nhận được lệnh bấm hơi sớm
+// (vd: bấm nhảy ngay trước khi chạm đất, bấm đánh lúc đang dash). Màn cảm ứng trễ hơn bàn phím => đánh / nhảy giữ lâu hơn.
 public class PlayerInputHandler : MonoBehaviour
 {
-    [Tooltip("Thời gian (giây) giữ lại 1 lần bấm nút cho tới khi được dùng")]
+    [Tooltip("Thời gian (giây) giữ lại 1 lần bấm Dash / Slide cho tới khi được dùng")]
     [SerializeField] private float inputBufferTime = 0.1f;
+    [Tooltip("Buffer riêng cho nút đánh — đủ dài để bấm trong lúc dash (0.15s) / slide (0.2s) vẫn ra đòn khi kết thúc")]
+    [SerializeField] private float attackBufferTime = 0.18f;
+    [Tooltip("Buffer riêng cho nút nhảy")]
+    [SerializeField] private float jumpBufferTime = 0.15f;
 
     [Tooltip("Joystick ngang phải nghiêng quá mức này mới tính là đang ấn trái / phải (MoveDirectionX)")]
     [SerializeField, Range(0.05f, 0.95f)] private float directionDeadZone = 0.5f;
@@ -15,6 +19,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     // Hướng ngang đang ấn: -1 / 0 / 1. Dùng khi cần so với hướng (bám tường...) — joystick analog không bao giờ đúng ±1
     public int MoveDirectionX => ToDirection(MoveInput.x, directionDeadZone);
+    // Hướng dọc đang ấn: -1 / 0 / 1 (đòn theo hướng: lên = hất tung, xuống trên không = đập)
+    public int MoveDirectionY => ToDirection(MoveInput.y, directionDeadZone);
 
     public static int ToDirection(float x, float deadZone)
     {
@@ -22,10 +28,15 @@ public class PlayerInputHandler : MonoBehaviour
         return x > 0f ? 1 : -1;
     }
 
-    public bool JumpPressed => IsBuffered(jumpPressedTime);     //Key "Space"
-    public bool AttackPressed => IsBuffered(attackPressedTime); //Key "Enter"
-    public bool DashPressed => IsBuffered(dashPressedTime);     //Key "Shift"
-    public bool SlidePressed => IsBuffered(slidePressedTime);   //Key "Ctrl"
+    public bool JumpPressed => IsBuffered(jumpPressedTime, jumpBufferTime);       //Key "Space"
+    public bool AttackPressed => IsBuffered(attackPressedTime, attackBufferTime); //Key "Enter"
+    public bool DashPressed => IsBuffered(dashPressedTime, inputBufferTime);      //Key "Shift"
+    public bool SlidePressed => IsBuffered(slidePressedTime, inputBufferTime);    //Key "Ctrl"
+
+    // Nút đánh đang được giữ (giữ = tự ra combo / bắn liên tục). Đọc thẳng action thay vì message để không kẹt "đang giữ"
+    public bool AttackHeld => forceAttackHeld || (attackAction != null && attackAction.IsPressed());
+    private InputAction attackAction;
+    private bool forceAttackHeld; // test (PlayMode) gán qua reflection — không có thiết bị input thật
 
     private float jumpPressedTime = float.NegativeInfinity;
     private float attackPressedTime = float.NegativeInfinity;
@@ -39,6 +50,9 @@ public class PlayerInputHandler : MonoBehaviour
     {
         weaponManager = GetComponent<WeaponManager>();
         health = GetComponent<Health>();
+        var playerInput = GetComponent<PlayerInput>();
+        if (playerInput != null && playerInput.actions != null)
+            attackAction = playerInput.actions.FindAction("Attack");
     }
 
     public void OnMove(InputValue value)
@@ -92,5 +106,5 @@ public class PlayerInputHandler : MonoBehaviour
         ConsumeSlide();
     }
 
-    private bool IsBuffered(float pressedTime) => Time.time - pressedTime <= inputBufferTime;
+    private static bool IsBuffered(float pressedTime, float window) => Time.time - pressedTime <= window;
 }

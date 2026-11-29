@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**71 xong · 3 làm một phần · 5 còn lại** (tổng 79)
+**72 xong · 3 làm một phần · 5 còn lại** (tổng 80)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -380,6 +380,11 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Asmdef test EditMode / PlayMode thêm tham chiếu `Unity.InputSystem`.
   - Đã kiểm: EditMode 69/69 (+9 `TouchDPadTests`: vùng chết, 4 hướng, chéo 45–55° = ngang, 60° = dọc, luôn ra vector đơn vị); PlayMode 7/7 (+`TouchDPadPlayTests` end-to-end: chạm phải → MoveInput (1,0), trượt lên → (0,1), ngón 2 bị bỏ qua, kéo ra ngoài sang trái → (−1,0), thả → 0); chụp HUD 2400×1080 / 1920×1080. Chưa thử trên máy.
   - Không còn dùng (chưa xoá): `ui_joystick_base.png`, `ui_joystick_knob.png`. Chưa làm: nới luật bám / nhảy tường (wall stick, wall-jump buffer) — đề xuất riêng nếu D-pad vẫn khó.
+- [x] **CB-13** Giữ nút đánh tự combo + buffer cho mobile (user: gói "combo mượt", nhóm 1 #1 #2):
+  - `PlayerInputHandler`: buffer riêng `attackBufferTime` 0.18 / `jumpBufferTime` 0.15 (dash / slide giữ `inputBufferTime` 0.1); `AttackHeld` đọc thẳng action `Attack.IsPressed()` (không kẹt "đang giữ" như message); `MoveDirectionY`.
+  - Giữ nút đánh: `MeleeAttackHandler` xếp hàng đòn kế khi đang giữ (vẫn theo mốc trúng + `comboChainDelay` của CB-12); hết combo vẫn giữ ⇒ `GroundedState` vào đòn mới từ 1; súng giữ = bắn liên tục; giữ nút chặn huỷ đòn bằng chạy. Đòn trên không vẫn chỉ ra khi bấm (giữ không spam air attack).
+  - Giữ lệnh qua state: hết dash / slide trên đất ⇒ `State.NextAfterMove` dùng ngay lệnh đánh / nhảy còn trong buffer (trước đây đi vòng Fall → Land làm hết buffer), không có lệnh ⇒ Idle (trước: Fall → Land).
+  - Đã kiểm: PlayMode `CombatFlowTests` (+2): giữ nút 1.5s ⇒ chuỗi đòn bắt đầu 1,2,3 rồi lại 1, thả ⇒ dừng; bấm đánh đầu dash ⇒ ra đòn sau dash. EditMode 69/69, PlayMode 9/9. Chưa thử trên máy.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

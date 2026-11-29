@@ -71,9 +71,9 @@ public class MeleeAttackHandler : IAttackHandler
 
         comboTimer -= Time.deltaTime;
 
-        // Bấm tiếp trong cửa sổ combo => xếp hàng đòn kế
+        // Bấm tiếp (hoặc đang giữ nút đánh) trong cửa sổ combo => xếp hàng đòn kế
         var input = player.InputHandler;
-        if (input.AttackPressed && comboTimer > 0 && comboStep < comboMaxStep)
+        if ((input.AttackPressed || input.AttackHeld) && comboTimer > 0 && comboStep < comboMaxStep)
         {
             input.ConsumeAttack();
             comboQueued = true;
