@@ -1,17 +1,17 @@
 using UnityEngine;
 
-// Hình cung theo góc ngắm: Animator vẫn phát clip draw / shoot (nhịp + IsDone), component này thay sprite ở LateUpdate
-// (sau Animator) bằng frame đúng góc + lực kéo / tiến trình thả lấy từ BowPoseSet. Đặt cùng object với SpriteRenderer nhân vật.
-// Đang đi trên đất lúc kéo dây: sprite chính = thân đi bộ (không tay) theo nhịp bước, lớp tay + cung (overlay, vẽ trên thân)
-// đặt ở vai của frame đó; đi lùi (ngắm một hướng, đi hướng kia) thì bước ngược.
-[RequireComponent(typeof(SpriteRenderer))]
+// Hình cung theo góc ngắm: Animator vẫn phát clip draw / shoot (nhịp + IsDone); mỗi LateUpdate component này NỘP hình
+// đúng góc + lực kéo / tiến trình thả (BowPoseSet) cho CharacterSpriteLayers — không tự bật / tắt renderer nào.
+// Đang đi trên đất lúc kéo dây: thân = thân đi bộ (không tay) theo nhịp bước, lớp phủ WeaponOverlay = tay + cung đặt ở vai
+// của frame đó; đi lùi (ngắm một hướng, đi hướng kia) thì bước ngược. Hide / không Show => không nộp => Animator + lớp phủ trống.
+[RequireComponent(typeof(CharacterSpriteLayers))]
 public class BowPoseRenderer : MonoBehaviour
 {
-    [SerializeField] private BowPoseSet poses;
-    [Tooltip("SpriteRenderer con vẽ lớp tay + cung lúc đi (sortingOrder cao hơn nhân vật)")]
-    [SerializeField] private SpriteRenderer overlay;
+    public const int WeaponOverlay = 0; // chỉ số lớp phủ tay + vũ khí trong CharacterSpriteLayers
 
-    private SpriteRenderer spriteRenderer;
+    [SerializeField] private BowPoseSet poses;
+
+    private CharacterSpriteLayers layers;
     private bool active;
     private bool airborne;
     private bool releasing;
@@ -22,13 +22,9 @@ public class BowPoseRenderer : MonoBehaviour
     private int walkFrame;
 
     public BowPoseSet Poses => poses;
-    public bool IsWalking => active && !airborne && walkDir != 0 && poses != null && poses.HasWalk && overlay != null;
+    public bool IsWalking => active && !airborne && walkDir != 0 && poses != null && poses.HasWalk;
 
-    private void Awake()
-    {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        HideOverlay();
-    }
+    private void Awake() => layers = GetComponent<CharacterSpriteLayers>();
 
     // releasing = false: progress = lực kéo; true: progress = tiến trình clip thả dây 0..1. walk: -1 / 0 / +1 so với hướng mặt
     public void Show(bool inAir, float deg, bool release, float t, int walk = 0)
@@ -45,7 +41,6 @@ public class BowPoseRenderer : MonoBehaviour
     {
         active = false;
         walkDir = 0;
-        HideOverlay();
     }
 
     // Vai trước hiện tại (local) — điểm xuất phát mũi tên bám theo nhịp bước
@@ -66,20 +61,11 @@ public class BowPoseRenderer : MonoBehaviour
             int n = poses.walk.bodies.Length;
             walkTime += Time.deltaTime * walkDir * poses.walk.fps;
             walkFrame = ((Mathf.FloorToInt(walkTime) % n) + n) % n;
-            spriteRenderer.sprite = poses.walk.bodies[walkFrame];
-            overlay.enabled = true;
-            overlay.sprite = poses.WalkOverlay(releasing, angle, progress);
-            overlay.transform.localPosition = poses.walk.shoulders[walkFrame];
+            layers.SubmitBody(poses.walk.bodies[walkFrame]);
+            layers.SubmitOverlay(WeaponOverlay, poses.WalkOverlay(releasing, angle, progress), poses.walk.shoulders[walkFrame]);
             return;
         }
-        HideOverlay();
         BowPoseSet.Stance stance = poses.Get(airborne);
-        Sprite s = releasing ? stance.Release(angle, progress) : stance.Draw(angle, progress);
-        if (s != null) spriteRenderer.sprite = s;
-    }
-
-    private void HideOverlay()
-    {
-        if (overlay != null) overlay.enabled = false;
+        layers.SubmitBody(releasing ? stance.Release(angle, progress) : stance.Draw(angle, progress));
     }
 }

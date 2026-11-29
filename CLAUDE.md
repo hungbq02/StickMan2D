@@ -43,6 +43,7 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Hết máu: `Health.OnDeath` → `DeadState` (animation `death_{Weapon}`) → sau `stats.respawnDelay` gọi `PlayerController.Respawn()` (điểm hồi sinh: `SetSpawnPoint`). `Death` của Player để `deactivateOnDeath = false`.
 - Input: `PlayerInputHandler` buffer nút 0.1s — dùng xong phải `Consume*()`. Coyote time qua `player.CanGroundJump`.
 - Chỉ số: asset `Data/PlayerStats` (`PlayerStatsSO`), truy cập `player.stats.X`.
+- Hình nhiều lớp: `CharacterSpriteLayers` (trên PlayerAnimation) là **nơi duy nhất ghi `SpriteRenderer.enabled`** của thân + lớp phủ, chạy cuối LateUpdate. Nguồn hình (vd `BowPoseRenderer`) **nộp mỗi frame** `SubmitBody` / `SubmitOverlay` — không nộp = thân theo Animator, lớp phủ trống (đổi state không để lại lớp cũ). Nhấp nháy bất tử chỉ đặt `Visible`. Không bật / tắt renderer của nhân vật ở chỗ khác.
 
 ### Combat
 - **Đòn đánh = `AttackData` (struct)** tạo từ `AttackDataSO` lúc ra đòn: crit roll 1 lần, `FinalDamage`, `sourceTeam`, `attackerPosition` (hướng knockback).

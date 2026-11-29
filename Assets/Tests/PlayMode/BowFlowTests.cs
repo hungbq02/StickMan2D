@@ -250,4 +250,30 @@ public class BowFlowTests
         HoldAttack(false);
         yield return null;
     }
+
+    [UnityTest]
+    public IEnumerator HitWhileWalkingAndDrawing_ShowsOnlyOneBow()
+    {
+        HoldAttack(true);
+        yield return Hold(new Vector2(1f, 0f), 0.4f);
+        Assert.IsTrue(player.BowPose.IsWalking, "tiền đề: đang đi + kéo dây");
+        var overlay = player.BowPose.GetComponentsInChildren<SpriteRenderer>(true).First(r => r.gameObject != player.BowPose.gameObject);
+        var body = player.BowPose.GetComponent<SpriteRenderer>();
+
+        var hit = new AttackData(5, 3f, 0f, 1f, 0f, 0f, AttackEffect.None, player.Rigidbody.position + Vector2.right);
+        hit.sourceTeam = Team.Enemy;
+        player.Damageable.TakeDamage(hit);
+        string log = "";
+        bool bad = false, desync = false;
+        yield return Hold(new Vector2(1f, 0f), 0.6f, () =>
+        {
+            log += machine.CurrentState.GetType().Name + ":" + body.sprite.name + (body.enabled ? "" : "(ẩn)") + "/" + (overlay.enabled ? overlay.sprite.name : (overlay.sprite != null ? "(ẩn)" : "-")) + " ";
+            // thứ mắt thấy (trạng thái sau LateUpdate frame trước): lớp cung chỉ hiện trên thân đi bộ không tay
+            bad |= overlay.enabled && !body.sprite.name.StartsWith("bow_walkbody_");  // 2 cung
+            desync |= overlay.sprite != null && overlay.enabled != body.enabled;      // nhấp nháy lệch => mất tay / cung
+        });
+        HoldAttack(false);
+        Assert.IsFalse(bad, "lớp cung chỉ được bật khi đang đi + kéo dây: " + log);
+        Assert.IsFalse(desync, "lớp cung phải nhấp nháy cùng thân: " + log);
+    }
 }

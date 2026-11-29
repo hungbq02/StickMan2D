@@ -908,6 +908,7 @@ GameObject:
   - component: {fileID: 233175610}
   - component: {fileID: 233175611}
   - component: {fileID: 233175612}
+  - component: {fileID: 233175613}
   m_Layer: 6
   m_Name: PlayerAnimation
   m_TagString: Untagged
@@ -1061,7 +1062,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   poses: {fileID: 11400000, guid: 6554a2c922bb8844290b9064779faadb, type: 2}
-  overlay: {fileID: 2091276538}
+--- !u!114 &233175613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233175605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b6f34773225f643815fad22ef3bc1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  overlays:
+  - {fileID: 2091276538}
 --- !u!1 &267787381
 GameObject:
   m_ObjectHideFlags: 0
@@ -4937,7 +4951,7 @@ GameObject:
   - component: {fileID: 2091276539}
   - component: {fileID: 2091276538}
   m_Layer: 6
-  m_Name: BowOverlay
+  m_Name: WeaponOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

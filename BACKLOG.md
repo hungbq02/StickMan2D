@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**81 xong · 3 làm một phần · 5 còn lại** (tổng 89)
+**82 xong · 3 làm một phần · 5 còn lại** (tổng 90)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -436,6 +436,9 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - `AttackState.WalkWhileBow`: D-pad trái / phải ⇒ vận tốc = moveSpeed × `bow.drawMoveSpeedRatio` (0.4), không đi ra mép vực; hướng mặt do ngắm (rê ngón cái) quyết định, không rê thì quay theo hướng đi.
   - Hình 2 lớp: rig sinh 8 thân đi bộ gốc đã xoá tay + vai từng frame và 56 lớp tay + cung theo góc (384px, tâm = vai) ⇒ `BowPoseSet.walk`. `BowPoseRenderer` lúc đi: sprite chính = thân theo nhịp bước (12 fps, đi lùi bước ngược), SpriteRenderer con `BowOverlay` (order +1) = lớp tay + cung đặt ở vai; mũi tên ra từ vai của frame đang hiện.
   - Test PlayMode +2: đi lúc kéo dây (tốc độ, thân đi bộ + lớp cung, vẫn bắn được), ngắm trái đi phải = đi lùi.
+- [x] **WP-05** Sửa 2 cung khi bị đánh lúc đi + kéo dây (user báo). Gốc: `InvulnerabilityBlink` lưu mọi SpriteRenderer con lúc Awake và bật / tắt chúng trong i-frame, cùng lúc `BowPoseRenderer` bật / tắt lớp `BowOverlay` ⇒ blink bật lại lớp cũ trên clip `hit_Bow` (đã có cung) = 2 cung, và tắt lệch lúc đi = mất tay / cung.
+  - `CharacterSpriteLayers` (mới, trên PlayerAnimation, chạy cuối LateUpdate): nơi duy nhất ghi `enabled` của thân + lớp phủ; nguồn hình nộp mỗi frame (`SubmitBody`, `SubmitOverlay`), không nộp = lớp phủ trống. Blink chỉ đặt `Visible` (lớp phủ trống không bao giờ hiện). `BowPoseRenderer` chỉ nộp hình; lớp phủ đổi tên `WeaponOverlay`.
+  - Test PlayMode `HitWhileWalkingAndDrawing_ShowsOnlyOneBow` (FAIL trước sửa, log thấy `hit_Bow` + `bow_ovl`): lớp cung chỉ hiện trên thân đi bộ không tay và nhấp nháy cùng thân.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.
