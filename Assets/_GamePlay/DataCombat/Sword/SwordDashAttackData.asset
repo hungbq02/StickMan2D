@@ -32,3 +32,4 @@ MonoBehaviour:
   cancelIntoJump: 1
   cancelIntoDash: 1
   cancelIntoSlide: 1
+  hitStop: 0.08

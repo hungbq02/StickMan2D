@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**75 xong · 3 làm một phần · 5 còn lại** (tổng 83)
+**76 xong · 3 làm một phần · 5 còn lại** (tổng 84)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -242,6 +242,7 @@ Các thay đổi hành vi có chủ đích — kiểm tra cảm giác chơi, ch�
 | Đánh + di chuyển (CB-12) | Đánh là đứng khựng, hết clip còn đứng chờ | Đang chạy bấm đánh: chậm hẳn lại (≤ 35% tốc độ chạy), mỗi đòn bước tới ngắn; giữ hướng khi đánh bước xa hơn chút, giữ ngược thì quay người giữa combo; đánh xong giữ hướng là chạy ngay; Jump / Dash / Slide ngắt được sau frame trúng; spam đánh vẫn đủ 3 đòn; đứng mép vực đánh không lao xuống. Chỉnh: `lungeDistance` từng đòn, `PlayerStats` attackMoveSpeedRatio / attackLungeHoldMultiplier / attackDeceleration / attackMoveCancelDelay / comboChainDelay |
 | Độ phân giải màn ngang (FIX-13) + nén ASTC (AS-09) | Cả màn vỡ (render ~720×324 trên iQOO Neo 9) | Chữ máu / tên vũ khí, nút, nền, người que, enemy, boss nét như Editor; máy không nóng bất thường. Chỉnh `Bootstrap.maxRenderShortSide` (0 = độ phân giải gốc) |
 | Camera + màn ngang (IN-02) | Player sát đáy màn, ngón tay che | Trên điện thoại: chỉ xoay ngang; player đứng ~ giữa màn, không bị joystick / nút che; nhảy lên thang cao vẫn theo kịp. Chỉnh `CameraFollow.targetScreenY` |
+| Combo mượt (CB-13…16, AN-05) | Phải bấm từng phát; dash / slide nuốt lệnh đánh; đá chéo chỉ trúng lúc vừa đá | Giữ nút đánh ⇒ tự ra 1-2-3 rồi lặp, súng bắn liên tục; bấm đánh lúc dash ⇒ đòn lướt (đi xa), lúc slide ⇒ đòn trượt hất nhẹ; giữ lên + đánh ⇒ hất tung (rồi nhảy đánh tiếp trên không); đá chéo trúng giữa đường thì bật lên nối tiếp; giữ xuống + đánh trên không ⇒ đập, sóng chấn quanh chân; đòn cuối / đòn mạnh khựng lâu hơn, có bóng mờ. Chỉnh từng đòn trong `DataCombat/*` (huỷ đòn, lao, maxSpeed, launchUp, hitStop) + `PlayerStats` (dive*, slam*) |
 | Art FX + Imp + lính thường (EN-14) | FX mờ, Imp sprite tĩnh, MeleeEnemy hình tạm | FX / Imp / Grunt mới có animation. Cần soi: đạn có khớp collider không (sprite đổi tỉ lệ cao/rộng), lửa cột có báo hiệu rõ không, Grunt / Imp đọc được ở cỡ nhỏ không |
 | Art enemy / boss mới (EN-13) | Art sheet cũ, boss 1.5–1.9× player | Thiết kế mới, Demon 2×, Unmaker 2.5× player; collider / hitbox phóng theo. Cần soi: chuyển clip có nhảy cỡ / giật không, hitbox có khớp vệt chém mới không, boss to có che tầm nhìn / chật đấu trường không, mốc trúng (`hitTimes`) có khớp frame va chạm không |
 
@@ -402,6 +403,11 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Slam: lao gần thẳng đứng (`slamSpeedMultiplier` 1.1 × diveSpeed) xuyên qua mục tiêu trên đường, chạm đất ⇒ sóng chấn `slamImpactRadius` 1.6 (`SlamImpact`) + rung `slamLandShake`. Data `<Weapon>SlamData` (Fighter 18 / Sword 28 dmg, `launchUp` 6, copy hit FX đòn trên không), clip = airAttack.
   - Event đòn trên không bị chặn khi đang lao (`DiveActive`) ⇒ không trúng 2 lần.
   - Đã kiểm: EditMode 75/75 (+2 `DiveDirectionTests`); PlayMode 14/14 ×2 lần (+ đá chéo trúng enemy giữa quãng lao rồi bật lên; xuống + đánh ⇒ đập, chạm đất sóng chấn trúng + hất enemy đứng cạnh). Test combat dời ra x = 4 (chỗ xuất phát sát tường `Map/Wall (1)` layer Ground làm GroundCheck báo sai khi đặt player lên cao).
+- [x] **AN-05** Hình ảnh combo (nhóm 3 #7 #8 #9):
+  - `attack3_Sword` 10 → 15 fps (mọi mốc thời gian ×2/3, đòn dài 0.4 → 0.27s, event 0.1 → 0.067s) — đòn kiếm cuối hết giật / ì.
+  - Bóng mờ: `GhostSpriteSpawner.SpawnFor(duration, fade)` (1 bóng ngay + tự dừng; không giành quyền khi dash / slide đang `BeginSpawn`); bật khi nối combo bước ≥ 2, đòn đặc biệt (0.15s) và suốt cú đá chéo / đập.
+  - Hit-stop theo đòn: `AttackDataSO.hitStop` → `AttackData.hitStop` → `HitFeedback.StopFor` (0 = mặc định 0.06; chí mạng không ngắn hơn 0.11). Đặt: đòn cuối combo Fighter / Sword 0.1, đòn lướt 0.08, hất tung 0.09, đập 0.1.
+  - Đã kiểm: EditMode 79/79 (+4 `HitStopTests`), PlayMode 14/14. Chưa xem trên máy (bóng mờ / hit-stop là cảm giác).
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

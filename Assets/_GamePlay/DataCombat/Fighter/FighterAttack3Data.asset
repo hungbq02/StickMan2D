@@ -24,3 +24,4 @@ MonoBehaviour:
   shake: 0.45
   lungeDistance: 0.3
   lungeDuration: 0.18
+  hitStop: 0.1

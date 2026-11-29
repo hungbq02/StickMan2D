@@ -19,6 +19,7 @@ public struct AttackData
     public float hitFxScale;
     public float shake; // rung màn hình khi trúng (CameraShake trauma)
     public float launchUp; // hất tung: vận tốc dọc gán cho mục tiêu (0 = không)
+    public float hitStop;  // hit-stop riêng của đòn (0 = mặc định HitFeedback)
 
     public int FinalDamage => isCritical ? Mathf.RoundToInt(damage * criticalMultiplier) : damage;
 
@@ -38,6 +39,7 @@ public struct AttackData
         this.hitFxScale = 1f;
         this.shake = 0f;
         this.launchUp = 0f;
+        this.hitStop = 0f;
     }
 
     public AttackData(AttackDataSO dataSO, Vector2 attackerPosition)
@@ -54,6 +56,7 @@ public struct AttackData
         hitFxScale = dataSO.hitFxScale > 0f ? dataSO.hitFxScale : 1f;
         shake = dataSO.shake;
         launchUp = dataSO.launchUp;
+        hitStop = dataSO.hitStop;
     }
 
     private static bool RollCritical(float chance)

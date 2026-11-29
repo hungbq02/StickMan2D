@@ -49,9 +49,16 @@ public class HitFeedback : MonoBehaviour
         // hiệu ứng của vũ khí / đòn; chí mạng = to hơn + phủ thêm lớp loé chí mạng
         Spawn(data.hitFx != null ? data.hitFx : reg.hitFx, data, data.isCritical ? scale * 1.25f : scale);
         if (data.isCritical) Spawn(reg.critFx, data, scale);
-        HitStop.Request(data.isCritical ? critHitStop : hitStop);
+        HitStop.Request(StopFor(data, hitStop, critHitStop));
         float shake = Mathf.Max(data.shake, minShake);
         CameraShake.Add(data.isCritical ? shake * critShakeMultiplier : shake);
+    }
+
+    // Hit-stop của 1 đòn: riêng của đòn nếu có, không thì mặc định; chí mạng không ngắn hơn mức chí mạng
+    public static float StopFor(AttackData data, float normal, float crit)
+    {
+        float stop = data.hitStop > 0f ? data.hitStop : normal;
+        return data.isCritical ? Mathf.Max(stop, crit) : stop;
     }
 
     private void HandleBlocked(AttackData data)

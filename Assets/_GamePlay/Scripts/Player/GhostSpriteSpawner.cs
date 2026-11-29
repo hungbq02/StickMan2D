@@ -12,6 +12,7 @@ public class GhostSpriteSpawner : MonoBehaviour
     private float spawnTimer = 0f;
 
     private bool isSpawning = false;
+    private float stopAt = -1f; // SpawnFor: tự dừng lúc này (<0 = chạy tới khi StopSpawn)
     private PlayerController player;
 
     void Awake()
@@ -23,6 +24,11 @@ public class GhostSpriteSpawner : MonoBehaviour
     void Update()
     {
         if (!isSpawning) return;
+        if (stopAt >= 0f && Time.time >= stopAt)
+        {
+            StopSpawn();
+            return;
+        }
 
         spawnTimer += Time.deltaTime;
         if (spawnTimer >= spawnInterval)
@@ -36,12 +42,25 @@ public class GhostSpriteSpawner : MonoBehaviour
     {
         isSpawning = true;
         spawnTimer = 0f;
+        stopAt = -1f;
         fadeDuration = fadeDurationState;
+    }
+
+    // Phun bóng mờ trong `duration` giây (có 1 bóng ngay lập tức) rồi tự dừng — nối combo nhanh, đòn lướt / đập
+    public void SpawnFor(float duration, float fade)
+    {
+        if (isSpawning && stopAt < 0f) return; // đang phun kiểu BeginSpawn (dash / slide) thì để nó tự quản
+        fadeDuration = fade;
+        if (!isSpawning) SpawnGhost();
+        isSpawning = true;
+        spawnTimer = 0f;
+        stopAt = Mathf.Max(stopAt, Time.time + duration);
     }
 
     public void StopSpawn()
     {
         isSpawning = false;
+        stopAt = -1f;
     }
 
     private void SpawnGhost()

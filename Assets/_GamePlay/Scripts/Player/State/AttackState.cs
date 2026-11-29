@@ -109,6 +109,9 @@ public class AttackState : State
         if (held && !special) player.CheckIfShouldFlip(moveX); // đòn đặc biệt giữ hướng lướt
 
         AttackDataSO data = attackHandler.CurrentData;
+        // nối đòn nhanh / đòn đặc biệt: bóng mờ che độ giật của animation vẽ từng frame
+        if ((special || attackHandler.CurrentStep >= 2) && attackHandler is MeleeAttackHandler && player.GhostSpawner != null)
+            player.GhostSpawner.SpawnFor(0.15f, 0.2f);
         if (data == null)
         {
             motion.Stop();

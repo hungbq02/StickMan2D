@@ -55,6 +55,7 @@ public class AirAttackState : State
             float speed = stats.diveSpeed * (mode == Mode.Slam ? stats.slamSpeedMultiplier : 1f);
             diveVelocity = DiveDirection(player.FacingDirection, mode == Mode.Slam, stats.diveDownRatio) * speed;
             player.Rigidbody.velocity = diveVelocity;
+            if (player.GhostSpawner != null) player.GhostSpawner.SpawnFor(stats.diveMaxDuration, 0.18f);
         }
 
         player.AnimationController.PlayAirAttack(weapon);
@@ -128,6 +129,7 @@ public class AirAttackState : State
     public override void Exit()
     {
         base.Exit();
+        if ((mode == Mode.Dive || mode == Mode.Slam) && player.GhostSpawner != null) player.GhostSpawner.StopSpawn();
         player.AnimationAttack.DiveActive = false;
         player.AnimationAttack.ActiveOverride = null;
     }
