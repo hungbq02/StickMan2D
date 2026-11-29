@@ -165,6 +165,33 @@ public class BowFlowTests
         Assert.AreEqual(135f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 3f, "mũi đầy dây bay đúng hướng rê (lên-trái)");
     }
 
+    // Trên máy: nhấc ngón khỏi nút đánh => AimDragButton xoá Drag ngay (EventSystem), còn OnScreenButton xếp event nhả
+    // vào hàng đợi => AttackHeld tắt muộn hơn (cùng frame hoặc frame sau). Mũi tên vẫn phải bay theo góc vừa rê.
+    [UnityTest]
+    public IEnumerator DragThenLiftFinger_SameFrame_KeepsTheAim() => DragThenLiftFinger(0);
+
+    [UnityTest]
+    public IEnumerator DragThenLiftFinger_DragClearedFrameBeforeRelease_KeepsTheAim() => DragThenLiftFinger(1);
+
+    private IEnumerator DragThenLiftFinger(int framesBeforeRelease)
+    {
+        AimDrag(new Vector2(120f, 120f)); // rê lên-phải 45°
+        HoldAttack(true);
+        yield return Hold(Vector2.zero, 0.75f);
+        Assert.AreEqual(1, player.FacingDirection);
+        Assert.AreEqual(45f, player.BowHandler.AimAngle, 0.5f, "tiền đề: đang ngắm 45°");
+        AimDrag(null); // nhấc ngón: hết rê
+        for (int i = 0; i < framesBeforeRelease; i++) yield return null;
+        HoldAttack(false);
+        yield return null;
+        yield return null;
+        Arrow arrow = Arrows().Single();
+        Vector2 p0 = arrow.transform.position;
+        yield return Hold(Vector2.zero, 0.08f);
+        Vector2 d = (Vector2)arrow.transform.position - p0;
+        Assert.AreEqual(45f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 3f, "nhấc ngón bắn đúng góc vừa rê, không về ngang");
+    }
+
     [UnityTest]
     public IEnumerator ArrowStartsAtTheBowHandOfTheAimPose()
     {

@@ -19,6 +19,8 @@ public class BowAttackHandler : IAttackHandler
     private bool airborne;
     private float aimDeg;        // góc ngắm đã hỗ trợ (độ so với hướng mặt, + = lên)
     private Collider2D aimTarget; // mục tiêu hỗ trợ ngắm đang khoá (null = không)
+    private bool dragAimed;       // lần kéo dây này đã ngắm bằng rê ngón cái
+    private float dragRawDeg;     // góc thô của lần rê gần nhất — giữ lại khi nhấc ngón (trước khi AttackHeld kịp tắt)
     private int walkDir;          // AttackState báo: đang đi tới (+1) / lùi (-1) / đứng (0) so với hướng mặt
     private bool fullReached;
     private bool lastShotFull;
@@ -69,6 +71,7 @@ public class BowAttackHandler : IAttackHandler
         charge = 0f;
         fullReached = false;
         airborne = inAir;
+        dragAimed = false;
         StepSerial++;
         PlayDrawClip(0f);
         UpdateAim(); // chạm nhanh (thả ngay frame đầu) vẫn bắn đúng hướng đang rê
@@ -129,6 +132,13 @@ public class BowAttackHandler : IAttackHandler
         if (BowMath.AngleFromDrag(input.AimDrag, airborne, t, player.FacingDirection, out raw, out int dragFacing))
         {
             if (dragFacing != player.FacingDirection) player.Flip();
+            dragAimed = true;
+            dragRawDeg = raw;
+        }
+        else if (dragAimed && !input.AimDragHeld)
+        {
+            // Nhấc ngón: AimDragButton xoá Drag ngay, nút đánh nhả muộn hơn 0..1 frame => giữ góc vừa rê, không về D-pad (ngang)
+            raw = dragRawDeg;
         }
         else
         {

@@ -40,6 +40,9 @@ public class PlayerInputHandler : MonoBehaviour
 
     // Rê ngón cái trên nút đánh (AimDragButton, đơn vị canvas, y lên) — cung dùng làm hướng ngắm. zero = không rê
     public Vector2 AimDrag => forceAimDragActive ? forcedAimDrag : (AimDragButton.Active ? AimDragButton.Drag : Vector2.zero);
+    // Ngón cái còn đặt trên nút đánh (kể cả chưa rê quá vùng chết). Nhấc ngón thì tắt NGAY, sớm hơn AttackHeld
+    // (OnScreenButton xếp event nhả vào hàng đợi Input System) — cung dựa vào đây để giữ góc vừa rê cho phát bắn
+    public bool AimDragHeld => forceAimDragActive || AimDragButton.Active;
     private bool forceAimDragActive; // test (PlayMode) gán qua reflection
     private Vector2 forcedAimDrag;
 
