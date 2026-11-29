@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -185,5 +186,70 @@ public class CombatFlowTests
         Assert.IsTrue(player.GroundCheck.IsGrounded, "đập phải chạm đất");
         Assert.Less(hp.Current, hp0, "sóng chấn trúng enemy đứng cạnh");
         Assert.Greater(maxVy, 3f, "sóng chấn hất nhẹ");
+    }
+
+    // ---- vừa đi vừa đánh (cận chiến) ----
+    private SpriteRenderer BodyRenderer => player.MeleeWalk.GetComponent<SpriteRenderer>();
+    private SpriteRenderer OverlayRenderer => player.MeleeWalk.GetComponentsInChildren<SpriteRenderer>(true).First(r => r.gameObject != player.MeleeWalk.gameObject);
+
+    [UnityTest]
+    public IEnumerator FighterAttackWhileMoving_WalksAtSharedSpeed_WithArmsOverlay()
+    {
+        float x0 = player.Rigidbody.position.x;
+        HoldAttack(true);
+        bool walked = false; float speed = 0f; string seen = "";
+        yield return Hold(new Vector2(1f, 0f), 0.35f, () =>
+        {
+            if (machine.CurrentState != player.States.Attack || !player.MeleeWalk.IsWalking) return;
+            walked = true;
+            speed = player.Rigidbody.velocity.x;
+            seen = BodyRenderer.sprite.name + "/" + (OverlayRenderer.enabled ? OverlayRenderer.sprite.name : "-");
+        });
+        HoldAttack(false);
+        Assert.IsTrue(walked, "đánh + giữ D-pad phải bước");
+        Assert.AreEqual(player.stats.moveSpeed * player.stats.attackMoveSpeedRatio, speed, 0.05f, "tốc độ chung mọi vũ khí");
+        Assert.Greater(player.Rigidbody.position.x, x0 + 0.3f);
+        StringAssert.StartsWith("bow_walkbody_", seen.Split('/')[0], "thân = thân đi bộ không tay");
+        StringAssert.StartsWith("melee_ovl_fighter_combo_", seen.Split('/')[1], "lớp tay theo frame combo đang phát");
+    }
+
+    [UnityTest]
+    public IEnumerator KickFrames_DoNotWalk_ShowFullFrame()
+    {
+        HoldAttack(true);
+        bool kickSeen = false, slid = false;
+        yield return Hold(new Vector2(1f, 0f), 1.2f, () =>
+        {
+            string n = BodyRenderer.sprite.name;
+            if (n == "fighter_combo_0069" || n == "fighter_combo_0070")
+            {
+                kickSeen = true;
+                slid |= OverlayRenderer.enabled;
+            }
+        });
+        HoldAttack(false);
+        Assert.IsTrue(kickSeen, "combo giữ nút phải tới đòn đá");
+        Assert.IsFalse(slid, "frame đá hiện nguyên frame, không có lớp tay chồng");
+    }
+
+    [UnityTest]
+    public IEnumerator SwordHitWhileWalkingAttack_NoStaleOverlay()
+    {
+        player.WeaponManager.SetWeaponType(WeaponType.Sword);
+        HoldAttack(true);
+        yield return Hold(new Vector2(1f, 0f), 0.2f);
+        var hit = new AttackData(5, 3f, 0f, 1f, 0f, 0f, AttackEffect.None, player.Rigidbody.position + Vector2.right);
+        hit.sourceTeam = Team.Enemy;
+        player.Damageable.TakeDamage(hit);
+        bool bad = false, desync = false; string log = "";
+        yield return Hold(new Vector2(1f, 0f), 0.8f, () =>
+        {
+            log += BodyRenderer.sprite.name + "/" + (OverlayRenderer.enabled ? OverlayRenderer.sprite.name : "-") + " ";
+            bad |= OverlayRenderer.enabled && !BodyRenderer.sprite.name.StartsWith("bow_walkbody_");
+            desync |= OverlayRenderer.sprite != null && OverlayRenderer.enabled != BodyRenderer.enabled;
+        });
+        HoldAttack(false);
+        Assert.IsFalse(bad, "lớp tay + kiếm chỉ hiện trên thân đi bộ: " + log);
+        Assert.IsFalse(desync, "nhấp nháy cùng thân: " + log);
     }
 }

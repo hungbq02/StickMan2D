@@ -19,10 +19,6 @@ public class BowTuning
     public float minGroundAngle = -15f;
     public float minAirAngle = -75f;
 
-    [Header("Đi lúc kéo dây (trên đất)")]
-    [Tooltip("Tốc độ đi khi đang kéo dây / vừa bắn = tỉ lệ này × moveSpeed (0 = đứng yên)")]
-    [Range(0f, 1f)] public float drawMoveSpeedRatio = 0.4f;
-
     [Header("Hỗ trợ ngắm")]
     [Tooltip("Mục tiêu lệch hướng ngắm không quá góc này (độ) thì mũi tên nắn về phía nó (0 = tắt)")]
     public float assistCone = 15f;

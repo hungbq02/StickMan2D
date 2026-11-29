@@ -909,6 +909,7 @@ GameObject:
   - component: {fileID: 233175611}
   - component: {fileID: 233175612}
   - component: {fileID: 233175613}
+  - component: {fileID: 233175614}
   m_Layer: 6
   m_Name: PlayerAnimation
   m_TagString: Untagged
@@ -1076,6 +1077,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   overlays:
   - {fileID: 2091276538}
+--- !u!114 &233175614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233175605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d46facddda211844187b764707055b68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  set: {fileID: 11400000, guid: cb7d32525454c004eb4d9c97e55d137c, type: 2}
 --- !u!1 &267787381
 GameObject:
   m_ObjectHideFlags: 0

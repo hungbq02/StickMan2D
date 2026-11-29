@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e41be1192d85314c8590829b209a180, type: 3}
+  m_Name: WalkBodySet
+  m_EditorClassIdentifier: 
+  bodies:
+  - {fileID: 21300000, guid: 599bb20baee8dde47947112ff4450fea, type: 3}
+  - {fileID: 21300000, guid: d44b592c25b5ebe4f90660f52f4218ce, type: 3}
+  - {fileID: 21300000, guid: 53dbf648016cb92449dcdcee4b4c2cae, type: 3}
+  - {fileID: 21300000, guid: 2de1d5636aea5844799c5705cd07be5e, type: 3}
+  - {fileID: 21300000, guid: 2a3e2c3d1125b0740b28bd73eaa5d00c, type: 3}
+  - {fileID: 21300000, guid: 998810297925d594cb9847c65c230650, type: 3}
+  - {fileID: 21300000, guid: 22ebf27264d28f54caa8f47c4165f5b6, type: 3}
+  - {fileID: 21300000, guid: ecb134cb7b16f5146b1880bacf7d424f, type: 3}
+  shoulders:
+  - {x: 0.16, y: -0.53}
+  - {x: 0.16, y: -0.51}
+  - {x: 0.13, y: -0.61}
+  - {x: 0.14, y: -0.66}
+  - {x: 0.16, y: -0.55}
+  - {x: 0.16, y: -0.51}
+  - {x: 0.16, y: -0.55}
+  - {x: 0.16, y: -0.58}
+  fps: 12

@@ -39,7 +39,6 @@ public class BowAttackHandler : IAttackHandler
     public Collider2D AimTarget => aimTarget;
     // Trên đất, đang kéo dây hoặc vừa bắn => được đi chậm (AttackState lo vận tốc)
     public bool CanWalk => phase != Phase.None && !airborne;
-    public float WalkSpeedRatio => Tuning.drawMoveSpeedRatio;
     public void SetWalk(int dirRelativeToFacing) => walkDir = airborne ? 0 : dirRelativeToFacing;
     public int CurrentStep => 1;
     public int StepSerial { get; private set; }

@@ -221,8 +221,8 @@ public class BowFlowTests
         Assert.AreSame(player.States.Attack, machine.CurrentState, "đi lúc kéo dây không huỷ đòn");
         Assert.IsTrue(player.BowHandler.IsDrawing);
         float speed = player.Rigidbody.velocity.x;
-        float expected = player.stats.moveSpeed * player.WeaponAttackManager.GetWeaponData(WeaponType.Bow).bow.drawMoveSpeedRatio;
-        Assert.AreEqual(expected, speed, 0.05f, "đi chậm = moveSpeed × drawMoveSpeedRatio");
+        float expected = player.stats.moveSpeed * player.stats.attackMoveSpeedRatio;
+        Assert.AreEqual(expected, speed, 0.05f, "đi chậm = moveSpeed × attackMoveSpeedRatio (chung mọi vũ khí)");
         Assert.Greater(player.Rigidbody.position.x, x0 + 0.5f);
         Assert.IsTrue(player.BowPose.IsWalking);
         yield return null;

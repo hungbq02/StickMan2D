@@ -5,7 +5,8 @@
 // giữ hướng di chuyển thêm moveCancelDelay thì chạy luôn — độ trễ / cờ cho phép theo từng đòn (AttackDataSO, AttackCancel). Rời đòn chủ động / hết clip => giữ bước combo
 // (bấm lại trong cửa sổ combo đánh tiếp bước sau); bị đánh / đổi vũ khí => Cancel, combo về 1.
 // Cung: handler kéo dây / bắn (BowAttackHandler); đang kéo dây trên không mà chạm đất => vào đây giữ nguyên lực đã kéo.
-// Lúc kéo dây / vừa bắn trên đất: đi chậm theo D-pad (WalkWhileBow), hướng mặt theo ngắm.
+// Vừa đi vừa ra đòn (mọi vũ khí): giữ D-pad trên đất => đi với tốc độ attackMoveSpeedRatio × moveSpeed (chung mọi vũ khí);
+// cung: hướng mặt theo ngắm (WalkWhileBow); cận chiến: chân bước, tay + vũ khí theo frame combo (MeleeWalkRenderer), trừ đòn đặc biệt.
 public class AttackState : State
 {
     private const float MoveDeadZone = 0.01f;
@@ -81,6 +82,7 @@ public class AttackState : State
     {
         base.Exit();
         player.AnimationAttack.ActiveOverride = null;
+        if (player.MeleeWalk != null) player.MeleeWalk.SetWalk(0);
         // Bị ngắt giữa chừng (Hurt / Stun / đổi vũ khí / chết) => handler không kẹt ở trạng thái đang đánh, combo về 1
         if (released) attackHandler?.Release();
         else attackHandler?.Cancel();
@@ -99,20 +101,29 @@ public class AttackState : State
         AttackDataSO data = attackHandler?.CurrentData;
         float cap = data != null && data.maxSpeed > 0f ? data.maxSpeed : stats.moveSpeed * stats.attackMoveSpeedRatio;
         float vx = motion.Step(player.Rigidbody.velocity.x, facing, Time.fixedDeltaTime, stats.attackDeceleration, cap);
-        // Không lao / trượt ra khỏi mép vực
-        if (vx * facing > 0f && !player.GroundCheck.HasGroundAhead(facing))
+        // Giữ hướng di chuyển: đi đều theo hướng giữ thay vì hãm về 0 (bước lao đầu đòn vẫn giữ nếu cùng hướng)
+        int moveDir = player.InputHandler.MoveDirectionX;
+        bool walking = moveDir != 0 && player.GroundCheck.IsGrounded && !(attackHandler is MeleeAttackHandler m && m.IsSpecial)
+                       && (player.MeleeWalk == null || player.MeleeWalk.FrameWalkable); // frame đá: chân là vũ khí, không bước
+        if (walking && !(motion.IsLunging && moveDir == facing)) vx = moveDir * WalkSpeed();
+        // Không lao / trượt / đi ra khỏi mép vực
+        if (vx != 0f && !player.GroundCheck.HasGroundAhead(vx > 0f ? 1 : -1))
         {
             motion.Stop();
             vx = 0f;
         }
         player.SetVelocityX(vx);
+        if (player.MeleeWalk != null) player.MeleeWalk.SetWalk(walking && vx != 0f ? moveDir * facing : 0);
     }
+
+    // Tốc độ vừa đi vừa ra đòn — chung mọi vũ khí
+    private float WalkSpeed() => player.stats.moveSpeed * player.stats.attackMoveSpeedRatio;
 
     // Cung: đang kéo dây / vừa bắn vẫn đi chậm theo D-pad. Hướng mặt do ngắm quyết định (rê ngón cái), nên có thể đi lùi.
     private void WalkWhileBow(BowAttackHandler bow, int facing)
     {
         int dir = player.InputHandler.MoveDirectionX;
-        float vx = dir * player.stats.moveSpeed * bow.WalkSpeedRatio;
+        float vx = dir * WalkSpeed();
         if (vx != 0f && !player.GroundCheck.HasGroundAhead(dir)) vx = 0f; // không đi ra khỏi mép vực
         motion.Stop();
         player.SetVelocityX(vx);

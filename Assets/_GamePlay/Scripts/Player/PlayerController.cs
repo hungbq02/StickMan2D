@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     public BowAttackHandler BowHandler { get; private set; }
     public BowAimPreview BowPreview { get; private set; }
     public BowPoseRenderer BowPose { get; private set; }
+    public MeleeWalkRenderer MeleeWalk { get; private set; }
     public PlayerFx Fx { get; private set; }
 
     public PlayerStates States { get; private set; }
@@ -71,6 +72,7 @@ public class PlayerController : MonoBehaviour
         AnimationAttack = GetComponentInChildren<PlayerAnimationAttack>();
         BowPreview = GetComponentInChildren<BowAimPreview>();
         BowPose = GetComponentInChildren<BowPoseRenderer>();
+        MeleeWalk = GetComponentInChildren<MeleeWalkRenderer>();
         Fx = GetComponent<PlayerFx>();
         Damageable = GetComponent<Damageable>();
         Health = GetComponent<Health>();

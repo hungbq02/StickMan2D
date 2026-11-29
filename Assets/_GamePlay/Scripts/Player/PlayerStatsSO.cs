@@ -63,7 +63,8 @@ public class PlayerStatsSO : ScriptableObject
     public float attackComboCooldown = 0.4f;
     [Tooltip("Giữ hướng tiến khi ra đòn => quãng bước (AttackDataSO.lungeDistance) nhân hệ số này")]
     public float attackLungeHoldMultiplier = 1.25f;
-    [Tooltip("Trần tốc độ ngang trong lúc đánh = tỉ lệ này × moveSpeed (đang chạy vào đòn => tụt ngay về trần)")]
+    [Tooltip("Trần tốc độ ngang trong lúc đánh = tỉ lệ này × moveSpeed (đang chạy vào đòn => tụt ngay về trần). " +
+             "Cũng là tốc độ vừa đi vừa ra đòn (giữ D-pad) — chung cho mọi vũ khí")]
     [Range(0f, 1f)] public float attackMoveSpeedRatio = 0.35f;
     [Tooltip("Gia tốc hãm ngang (unit/s²) sau khi hết bước tới")]
     public float attackDeceleration = 30f;

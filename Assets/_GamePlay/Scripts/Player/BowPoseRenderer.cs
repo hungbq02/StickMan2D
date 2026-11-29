@@ -18,8 +18,7 @@ public class BowPoseRenderer : MonoBehaviour
     private float angle;
     private float progress;
     private int walkDir;      // 0 đứng, +1 đi tới, -1 đi lùi (so với hướng mặt)
-    private float walkTime;
-    private int walkFrame;
+    private readonly WalkCycle cycle = new WalkCycle();
 
     public BowPoseSet Poses => poses;
     public bool IsWalking => active && !airborne && walkDir != 0 && poses != null && poses.HasWalk;
@@ -47,7 +46,7 @@ public class BowPoseRenderer : MonoBehaviour
     public Vector2 CurrentShoulder(bool inAir)
     {
         if (poses == null) return Vector2.zero;
-        if (IsWalking) return poses.walk.shoulders[walkFrame];
+        if (IsWalking) return poses.walk.body.shoulders[cycle.Frame];
         return poses.Get(inAir).shoulder;
     }
 
@@ -58,11 +57,10 @@ public class BowPoseRenderer : MonoBehaviour
         if (!active || poses == null) return;
         if (IsWalking)
         {
-            int n = poses.walk.bodies.Length;
-            walkTime += Time.deltaTime * walkDir * poses.walk.fps;
-            walkFrame = ((Mathf.FloorToInt(walkTime) % n) + n) % n;
-            layers.SubmitBody(poses.walk.bodies[walkFrame]);
-            layers.SubmitOverlay(WeaponOverlay, poses.WalkOverlay(releasing, angle, progress), poses.walk.shoulders[walkFrame]);
+            WalkBodySet body = poses.walk.body;
+            cycle.Advance(walkDir, body.fps, body.bodies.Length, Time.deltaTime);
+            layers.SubmitBody(body.bodies[cycle.Frame]);
+            layers.SubmitOverlay(WeaponOverlay, poses.WalkOverlay(releasing, angle, progress), body.shoulders[cycle.Frame]);
             return;
         }
         BowPoseSet.Stance stance = poses.Get(airborne);

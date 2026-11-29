@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**82 xong · 3 làm một phần · 5 còn lại** (tổng 90)
+**83 xong · 3 làm một phần · 5 còn lại** (tổng 91)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -243,6 +243,7 @@ Các thay đổi hành vi có chủ đích — kiểm tra cảm giác chơi, ch�
 | Độ phân giải màn ngang (FIX-13) + nén ASTC (AS-09) | Cả màn vỡ (render ~720×324 trên iQOO Neo 9) | Chữ máu / tên vũ khí, nút, nền, người que, enemy, boss nét như Editor; máy không nóng bất thường. Chỉnh `Bootstrap.maxRenderShortSide` (0 = độ phân giải gốc) |
 | Camera + màn ngang (IN-02) | Player sát đáy màn, ngón tay che | Trên điện thoại: chỉ xoay ngang; player đứng ~ giữa màn, không bị joystick / nút che; nhảy lên thang cao vẫn theo kịp. Chỉnh `CameraFollow.targetScreenY` |
 | Combo mượt (CB-13…16, AN-05) | Phải bấm từng phát; dash / slide nuốt lệnh đánh; đá chéo chỉ trúng lúc vừa đá | Giữ nút đánh ⇒ tự ra 1-2-3 rồi lặp, bấm đánh lúc dash ⇒ đòn lướt (đi xa), lúc slide ⇒ đòn trượt hất nhẹ; giữ lên + đánh ⇒ hất tung (rồi nhảy đánh tiếp trên không); đá chéo trúng giữa đường thì bật lên nối tiếp; giữ xuống + đánh trên không ⇒ đập, sóng chấn quanh chân; đòn cuối / đòn mạnh khựng lâu hơn, có bóng mờ. Chỉnh từng đòn trong `DataCombat/*` (huỷ đòn, lao, maxSpeed, launchUp, hitStop) + `PlayerStats` (dive*, slam*) |
+| Vừa đi vừa đánh (WP-04, WP-06) | Đánh thì chân đứng tấn, trượt theo bước lao | Đánh / kéo dây mà giữ D-pad ⇒ chân bước, tay + vũ khí theo đòn, cả 3 vũ khí cùng tốc độ (`PlayerStats.attackMoveSpeedRatio`); đòn đá của Fighter vẫn đứng tấn. Cần soi: chỗ nối tay–vai khi bước có giật không, vệt chém kiếm có lệch khỏi tay không, frame đá chuyển sang / về có khựng không |
 | Cung thay súng (WP-01) | Súng bấm bắn ngang | Chạm nút ⇒ mũi yếu cầu vồng; giữ ⇒ kéo dây (vạch ngắm dài dần, đầy dây loé sáng + rung) rồi thả ⇒ mũi thẳng xuyên 3 mục tiêu, cắm tường đứng lên được; rê ngón cái trên nút đánh khi kéo ⇒ bắn theo hướng rê (WP-03, núm chạy theo ngón), mục tiêu gần hướng ngắm được nắn về (hỗ trợ ngắm); không rê thì D-pad lên / xuống; đang kéo dây vẫn đi chậm bằng D-pad, ngắm ngược hướng đi thì đi lùi (WP-04); kéo dây trên không rơi chậm; trái / phải lúc kéo quay người. Cần soi: cung nghiêng có tự nhiên không, tay kéo dây đọc rõ không; rê ngắm có dễ không (dead zone 40, `dragDeadZone`), hỗ trợ ngắm có quá dính / quá lỏng không (`assistCone` 15°, `assistRange` 14), góc 75–90° tay đi ngang mặt có chấp nhận được không, bậc mũi tên có dễ đứng không. Chỉnh `BowWeaponData` (`bow`: fullDrawTime, tốc độ, trọng lực, airHang…) + `BowShotData` / `BowChargedShotData` |
 | Art FX + Imp + lính thường (EN-14) | FX mờ, Imp sprite tĩnh, MeleeEnemy hình tạm | FX / Imp / Grunt mới có animation. Cần soi: đạn có khớp collider không (sprite đổi tỉ lệ cao/rộng), lửa cột có báo hiệu rõ không, Grunt / Imp đọc được ở cỡ nhỏ không |
 | Art enemy / boss mới (EN-13) | Art sheet cũ, boss 1.5–1.9× player | Thiết kế mới, Demon 2×, Unmaker 2.5× player; collider / hitbox phóng theo. Cần soi: chuyển clip có nhảy cỡ / giật không, hitbox có khớp vệt chém mới không, boss to có che tầm nhìn / chật đấu trường không, mốc trúng (`hitTimes`) có khớp frame va chạm không |
@@ -439,6 +440,12 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
 - [x] **WP-05** Sửa 2 cung khi bị đánh lúc đi + kéo dây (user báo). Gốc: `InvulnerabilityBlink` lưu mọi SpriteRenderer con lúc Awake và bật / tắt chúng trong i-frame, cùng lúc `BowPoseRenderer` bật / tắt lớp `BowOverlay` ⇒ blink bật lại lớp cũ trên clip `hit_Bow` (đã có cung) = 2 cung, và tắt lệch lúc đi = mất tay / cung.
   - `CharacterSpriteLayers` (mới, trên PlayerAnimation, chạy cuối LateUpdate): nơi duy nhất ghi `enabled` của thân + lớp phủ; nguồn hình nộp mỗi frame (`SubmitBody`, `SubmitOverlay`), không nộp = lớp phủ trống. Blink chỉ đặt `Visible` (lớp phủ trống không bao giờ hiện). `BowPoseRenderer` chỉ nộp hình; lớp phủ đổi tên `WeaponOverlay`.
   - Test PlayMode `HitWhileWalkingAndDrawing_ShowsOnlyOneBow` (FAIL trước sửa, log thấy `hit_Bow` + `bow_ovl`): lớp cung chỉ hiện trên thân đi bộ không tay và nhấp nháy cùng thân.
+- [x] **WP-06** Vừa đi vừa đánh cho Fighter / Sword (giống cung), tốc độ chung mọi vũ khí.
+  - Tốc độ vừa đi vừa ra đòn = `PlayerStats.attackMoveSpeedRatio` × moveSpeed cho cả 3 vũ khí (user: "đồng bộ nhau, đều bị giảm"); bỏ `bow.drawMoveSpeedRatio`.
+  - `AttackState`: giữ D-pad trên đất lúc đánh ⇒ đi đều theo hướng giữ (bước lao đầu đòn vẫn giữ nếu cùng hướng), không ra mép vực; đòn đặc biệt và frame đá không đi.
+  - Art: `rig/melee.py` tách 30 frame combo gốc thành thân (đầu + thân + chân) và lớp trên (tay + vũ khí + vệt đòn, tâm = vai) ⇒ 27 lớp (`Art/Player/Melee/melee_ovl_*`); 3 frame đá (fighter_combo_0069–0071) giữ nguyên. Thân đi bộ dùng chung `Data/WalkBodySet` (tách từ BowPoseSet), `WalkCycle` dùng chung.
+  - `MeleeWalkRenderer`: frame combo Animator đang phát → nộp thân đi bộ + lớp tay/vũ khí cho `CharacterSpriteLayers` (không thể chồng lớp như WP-05).
+  - Test PlayMode +3: Fighter đi khi đánh (tốc độ chung, thân + lớp đúng), frame đá không có lớp chồng, Sword bị đánh lúc đi + đánh không còn lớp cũ.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

@@ -49,20 +49,16 @@ public class BowPoseSet : ScriptableObject
         }
     }
 
-    // Kéo dây lúc đi trên đất: thân = frame đi bộ gốc đã xoá tay, lớp tay + cung (tâm ảnh = vai) đặt ở vai từng frame.
+    // Kéo dây lúc đi trên đất: thân = WalkBodySet (dùng chung mọi vũ khí), lớp tay + cung (tâm ảnh = vai) đặt ở vai từng frame.
     // Góc / số bước theo ground.
     [Serializable]
     public class Walk
     {
-        public Sprite[] bodies = new Sprite[0];
-        [Tooltip("Vai trước của từng frame thân (local, unit) — cùng thứ tự bodies")]
-        public Vector2[] shoulders = new Vector2[0];
+        public WalkBodySet body;
         [Tooltip("ground.angles.Length × ground.drawSteps")]
         public Sprite[] draw = new Sprite[0];
         [Tooltip("ground.angles.Length × ground.releaseSteps")]
         public Sprite[] release = new Sprite[0];
-        [Tooltip("Nhịp bước khi đi lúc kéo dây (frame/giây)")]
-        public float fps = 12f;
     }
 
     public Stance ground = new Stance();
@@ -71,7 +67,7 @@ public class BowPoseSet : ScriptableObject
 
     public Stance Get(bool airborne) => airborne ? air : ground;
 
-    public bool HasWalk => walk.bodies.Length > 0 && walk.shoulders.Length == walk.bodies.Length
+    public bool HasWalk => walk.body != null && walk.body.IsValid
         && walk.draw.Length == ground.angles.Length * ground.drawSteps && walk.release.Length == ground.angles.Length * ground.releaseSteps;
 
     public Sprite WalkOverlay(bool release, float deg, float t)

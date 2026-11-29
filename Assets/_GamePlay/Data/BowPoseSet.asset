@@ -165,24 +165,7 @@ MonoBehaviour:
     shoulder: {x: 0.18, y: -0.64}
     armLength: 0.5165
   walk:
-    bodies:
-    - {fileID: 21300000, guid: 599bb20baee8dde47947112ff4450fea, type: 3}
-    - {fileID: 21300000, guid: d44b592c25b5ebe4f90660f52f4218ce, type: 3}
-    - {fileID: 21300000, guid: 53dbf648016cb92449dcdcee4b4c2cae, type: 3}
-    - {fileID: 21300000, guid: 2de1d5636aea5844799c5705cd07be5e, type: 3}
-    - {fileID: 21300000, guid: 2a3e2c3d1125b0740b28bd73eaa5d00c, type: 3}
-    - {fileID: 21300000, guid: 998810297925d594cb9847c65c230650, type: 3}
-    - {fileID: 21300000, guid: 22ebf27264d28f54caa8f47c4165f5b6, type: 3}
-    - {fileID: 21300000, guid: ecb134cb7b16f5146b1880bacf7d424f, type: 3}
-    shoulders:
-    - {x: 0.16, y: -0.53}
-    - {x: 0.16, y: -0.51}
-    - {x: 0.13, y: -0.61}
-    - {x: 0.14, y: -0.66}
-    - {x: 0.16, y: -0.55}
-    - {x: 0.16, y: -0.51}
-    - {x: 0.16, y: -0.55}
-    - {x: 0.16, y: -0.58}
+    body: {fileID: 11400000, guid: eb74c901fa7520f4a937e984df18b501, type: 2}
     draw:
     - {fileID: 21300000, guid: a66f1b00753af7445985bf28bfa22712, type: 3}
     - {fileID: 21300000, guid: 2afa6eb2f7d24a347bdf7a2a5ee7e37d, type: 3}
@@ -241,4 +224,3 @@ MonoBehaviour:
     - {fileID: 21300000, guid: b5081efbfa07ef346a76db8c9cb5521a, type: 3}
     - {fileID: 21300000, guid: ed32345ffcefd4c46b8c5635d7865bf6, type: 3}
     - {fileID: 21300000, guid: 2c6d1e750695243448db12a2fc68fbf2, type: 3}
-    fps: 12
