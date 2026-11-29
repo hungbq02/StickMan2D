@@ -1,0 +1,72 @@
+{
+ "id": "exploder",
+ "cellWidth": 274,
+ "cellHeight": 324,
+ "pivotX": 0.5,
+ "pivotY": 0.018518518518518517,
+ "pixelsPerUnit": 226,
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 7,
+   "loop": true,
+   "frames": [
+    "exploder_idle_00.png",
+    "exploder_idle_01.png",
+    "exploder_idle_02.png",
+    "exploder_idle_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "run",
+   "fps": 12,
+   "loop": true,
+   "frames": [
+    "exploder_run_00.png",
+    "exploder_run_01.png",
+    "exploder_run_02.png",
+    "exploder_run_03.png",
+    "exploder_run_04.png",
+    "exploder_run_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "fuse",
+   "fps": 10,
+   "loop": true,
+   "frames": [
+    "exploder_fuse_00.png",
+    "exploder_fuse_01.png",
+    "exploder_fuse_02.png",
+    "exploder_fuse_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "exploder_hit_00.png",
+    "exploder_hit_01.png",
+    "exploder_hit_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "death",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "exploder_death_00.png",
+    "exploder_death_01.png",
+    "exploder_death_02.png",
+    "exploder_death_03.png"
+   ],
+   "endShift": 0.0
+  }
+ ],
+ "fx": []
+}

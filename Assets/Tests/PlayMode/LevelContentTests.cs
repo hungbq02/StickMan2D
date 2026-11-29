@@ -1,0 +1,145 @@
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+// Nội dung màn (LV): bẫy, vật phá được, đền checkpoint, bia + cổng, enemy đặc biệt / tinh anh — trên SampleScene thật.
+public class LevelContentTests
+{
+    private PlayerController player;
+
+    [UnitySetUp]
+    public IEnumerator SetUp()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return SceneManager.LoadSceneAsync("SampleScene", LoadSceneMode.Single);
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        player = Object.FindObjectOfType<PlayerController>();
+        foreach (var e in Object.FindObjectsOfType<EnemyController>()) e.gameObject.SetActive(false);
+    }
+
+    private static T Find<T>() where T : Component => Object.FindObjectsOfType<T>(true).First();
+
+    private void Teleport(Vector2 p)
+    {
+        player.Rigidbody.position = p; player.transform.position = p; player.Rigidbody.velocity = Vector2.zero;
+    }
+
+    private static AttackData Hit(int dmg, Vector2 from, Team team, bool projectile = false)
+    {
+        var a = new AttackData(dmg, 1f, 0f, 1f, 0f, 0f, AttackEffect.None, from) { sourceTeam = team, projectile = projectile };
+        return a;
+    }
+
+    [UnityTest]
+    public IEnumerator SpikeTrap_HurtsPlayerWhenUp()
+    {
+        var spike = Find<SpikeTrap>();
+        int hp = player.Health.Current;
+        Teleport((Vector2)spike.transform.position + Vector2.up * 0.6f);
+        float end = Time.time + 3.5f;
+        while (Time.time < end && player.Health.Current == hp) yield return null;
+        Assert.Less(player.Health.Current, hp, "gai trồi phải gây damage");
+    }
+
+    [UnityTest]
+    public IEnumerator Crate_BreaksAndDisappears()
+    {
+        var crate = Object.FindObjectsOfType<Breakable>().First(b => b.name.StartsWith("Crate"));
+        crate.GetComponent<Damageable>().TakeDamage(Hit(50, (Vector2)crate.transform.position + Vector2.left, Team.Player));
+        yield return null;
+        Assert.IsFalse(crate.gameObject.activeSelf, "thùng hết máu phải vỡ");
+    }
+
+    [UnityTest]
+    public IEnumerator Shrine_SetsSpawnPointAndHeals()
+    {
+        var shrine = Find<CheckpointShrine>();
+        player.Damageable.TakeDamage(Hit(40, (Vector2)player.transform.position + Vector2.right, Team.Enemy));
+        yield return new WaitForSeconds(1f);
+        int hp = player.Health.Current;
+        Teleport((Vector2)shrine.transform.position + Vector2.up * 0.8f);
+        yield return new WaitForSeconds(0.3f);
+        Assert.IsTrue(shrine.IsActive);
+        Assert.Greater(player.Health.Current, hp, "đền hồi máu");
+        var spawn = (Vector2)typeof(PlayerController).GetField("spawnPoint", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
+        Assert.Less(Vector2.Distance(spawn, shrine.transform.position), 0.1f, "điểm hồi sinh = đền");
+    }
+
+    [UnityTest]
+    public IEnumerator BowTarget_OnlyArrowsOpenTheGate()
+    {
+        var target = Find<BowTarget>();
+        var gate = Find<Gate>();
+        target.TakeDamage(Hit(10, target.transform.position, Team.Player));
+        yield return new WaitForSeconds(0.2f);
+        Assert.IsFalse(target.Triggered, "đòn cận chiến không kích hoạt bia");
+        target.TakeDamage(Hit(10, target.transform.position, Team.Player, projectile: true));
+        yield return new WaitForSeconds(1.2f);
+        Assert.IsTrue(gate.IsOpen, "mũi tên trúng bia => cổng mở");
+    }
+
+    [UnityTest]
+    public IEnumerator Shieldbearer_BlocksFront_ChargedArrowPierces()
+    {
+        var shield = Object.FindObjectsOfType<EnemyController>(true).First(e => e.name.StartsWith("Shieldbearer"));
+        shield.gameObject.SetActive(true);
+        yield return null;
+        shield.Suspended = true;
+        var dmg = shield.GetComponent<Damageable>();
+        int hp = shield.Health.Current;
+        Vector2 front = (Vector2)shield.transform.position + Vector2.right * shield.FacingDirection;
+        dmg.TakeDamage(Hit(10, front, Team.Player));
+        Assert.AreEqual(hp, shield.Health.Current, "khiên chặn đòn phía trước");
+        dmg.TakeDamage(Hit(24, front, Team.Player, projectile: true));
+        Assert.Less(shield.Health.Current, hp, "mũi tên kéo đầy xuyên khiên");
+    }
+
+    [UnityTest]
+    public IEnumerator EliteEnemy_HasMoreHealth()
+    {
+        var grunt = Object.FindObjectsOfType<EnemyController>(true).First(e => e.name.StartsWith("MeleeEnemy"));
+        typeof(EnemyController).GetField("forceElite", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(grunt, true);
+        grunt.gameObject.SetActive(true);
+        yield return null;
+        Assert.IsTrue(grunt.IsElite);
+        Assert.AreEqual(Mathf.RoundToInt(50 * 2.5f), grunt.Health.Max, "máu tinh anh = 2.5 lần");
+    }
+
+    [UnityTest]
+    public IEnumerator Exploder_DeathBlastHurtsNearbyEnemy()
+    {
+        var all = Object.FindObjectsOfType<EnemyController>(true);
+        var boom = all.First(e => e.name.StartsWith("Exploder"));
+        var victim = all.First(e => e.name.StartsWith("MeleeEnemy"));
+        boom.gameObject.SetActive(true); victim.gameObject.SetActive(true);
+        yield return null;
+        boom.Suspended = true; victim.Suspended = true;
+        victim.transform.position = boom.transform.position + Vector3.right * 1f;
+        victim.Rigidbody.position = victim.transform.position;
+        Physics2D.SyncTransforms();
+        int hp = victim.Health.Current;
+        boom.Health.TakeDamage(boom.Health.Current); // chết => nổ
+        yield return null;
+        Assert.Less(victim.Health.Current, hp, "nổ trúng cả enemy cạnh bên");
+    }
+
+    [UnityTest]
+    public IEnumerator Spider_HangsThenDropsWhenHit()
+    {
+        var spider = Object.FindObjectsOfType<EnemyController>(true).First(e => e.name.StartsWith("Spider"));
+        spider.gameObject.SetActive(true);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(spider.Suspended, "nhện treo: AI tạm dừng");
+        Assert.AreEqual(RigidbodyType2D.Kinematic, spider.Rigidbody.bodyType);
+        spider.GetComponent<Damageable>().TakeDamage(Hit(1, (Vector2)spider.transform.position + Vector2.left, Team.Player));
+        yield return null;
+        Assert.IsFalse(spider.Suspended, "bị đánh lúc treo => rơi xuống, AI chạy lại");
+        Assert.AreEqual(RigidbodyType2D.Dynamic, spider.Rigidbody.bodyType);
+    }
+}

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Hỗ trợ ngắm cung (mobile): mục tiêu còn sống, khác phe, phía trước mặt, trong tầm, không bị địa hình che, mà góc bắn
+// Hỗ trợ ngắm cung (mobile): mục tiêu còn sống, phe địch (không nhắm vật Neutral), phía trước mặt, trong tầm, không bị địa hình che, mà góc bắn
 // trúng nó (tính cả trọng lực mũi tên — BowMath.SolveAngle) lệch hướng đang ngắm ≤ assistCone => nắn về góc đó.
 // Gọi mỗi frame lúc kéo dây (vạch ngắm + tư thế theo góc đã nắn) và lúc thả.
 public static class BowAimAssist
@@ -20,7 +20,8 @@ public static class BowAimAssist
         {
             Collider2D col = buffer[i];
             var damageable = col.GetComponentInParent<Damageable>();
-            if (damageable == null || damageable.Team == sourceTeam) continue;
+            // chỉ nhắm enemy: bỏ cùng phe và phe Neutral (thùng, hũ, bẫy)
+            if (damageable == null || damageable.Team == sourceTeam || damageable.Team == Team.Neutral) continue;
             var health = damageable.GetComponent<Health>();
             if (health != null && !health.IsAlive) continue;
 

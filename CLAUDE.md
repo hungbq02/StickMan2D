@@ -65,6 +65,12 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Mốc trúng của đòn còn kích hoạt: `EnemyShooter` (`projectile`: từ muzzle hoặc rơi trên đầu mục tiêu), `EnemyHazardCaster` (`hazard`: `GroundHazard` báo trước → gây damage), `EnemySummoner` (`summon`, giới hạn `maxSummons`). `EnemyGuard` + `guardFront`: chặn đòn phía trước lúc ra đòn đỡ.
 - Boss: `BossEncounter` (object có trigger trong scene, tham chiếu boss) cho boss ngủ tới khi player vào → bật `arenaWalls`, event `Started` → `BossHealthBar` (HUD) hiện. Boss chết → `Ended`; player chết → boss reset về chỗ cũ đầy máu. Scene: `Scenes/SampleScene` (enemy thường x 9–23 → Demon x≈30.5–41.5 → Unmaker x≈42.5–52.3, tường `WallEnd` cuối map x=57).
 
+### Nội dung màn (LV-01)
+- `Scripts/Level/`: `HazardDamage` (damage vùng phe Neutral, cooldown mỗi mục tiêu), `SpikeTrap`, `Pendulum`, `CrumblePlatform`, `ArrowTurret`, `CheckpointShrine` (SetSpawnPoint + hồi máu), `Breakable` (thùng / hũ / thùng nổ, rơi `HealthPickup`, mảnh `DebrisPiece`), `BowTarget` (chỉ nhận `AttackData.projectile`) + `Gate`. Prefab ở `Prefabs/Level/`, data damage `DataCombat/Level/`. Vật phá được / bia / tháp đặt layer Enemy để hitbox & mũi tên quét trúng.
+- Enemy đặc biệt (`Scripts/Enemy/Special/`): `TowerShield` (Khiên thủ, chặn phía trước, mũi kéo đầy xuyên), `EnemyBombThrower` + `EnemyBomb` + `FirePool` (Lính ném bom), `CeilingAmbush` (Nhện treo trần, `EnemyController.Suspended`), `SelfDestruct` (Lính tự nổ, chết cũng nổ). Prefab `Prefabs/Enemy/{Shieldbearer,Bomber,Spider,Exploder}`.
+- Tinh anh: `EnemyController.forceElite / eliteChance` + `PrefabRegistrySO.elite` (`Data/EliteSettings`): máu / damage / cỡ nhân, viền cam đỏ nhấp nháy, chết rơi bình máu.
+- SampleScene: nội dung dưới `LevelContent` (x 15–29.6 + đền x42). Đoạn x 0–14 để trống cho PlayMode test (thang x≈12.4, điểm test x=4).
+
 ### Service & prefab
 - `Bootstrap` (prefab trong scene) đăng ký `Service.Set<Bootstrap>` và `Service.Set<PrefabRegistrySO>`. Lấy prefab runtime: `Service.Get<PrefabRegistrySO>().hitFx`.
 - Spawn/huỷ object lặp lại (đạn, popup, ghost, enemy) qua `ObjectPool.Spawn/Recycle`, không `Instantiate/Destroy`.

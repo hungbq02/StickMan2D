@@ -6,6 +6,13 @@ public class PrefabRegistrySO : ScriptableObject
 {
     public DamagePopup damagePopup;
     public GameObject ghostSprite;
+    [Header("Màn chơi")]
+    [Tooltip("Mảnh vỡ dùng chung (thùng, hũ, sàn sụp)")]
+    public DebrisPiece debris;
+    [Tooltip("Bình máu rơi từ thùng / enemy tinh anh")]
+    public HealthPickup healthPickup;
+    [Tooltip("Thông số enemy tinh anh")]
+    public EliteSettingsSO elite;
     [Header("Hiệu ứng trúng đòn (HitFeedback)")]
     public HitFx hitFx;
     public HitFx critFx;

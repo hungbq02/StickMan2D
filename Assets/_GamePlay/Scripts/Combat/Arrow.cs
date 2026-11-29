@@ -64,6 +64,7 @@ public class Arrow : MonoBehaviour
         velocity = launchVelocity;
         gravity = launchGravity;
         attackData = data;
+        attackData.projectile = true;
         hasAttackData = true;
         pierceLeft = Mathf.Max(1, pierce);
         canStick = full && tuning.stickToWalls;

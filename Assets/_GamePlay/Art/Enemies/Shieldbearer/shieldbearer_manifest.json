@@ -1,0 +1,96 @@
+{
+ "id": "shieldbearer",
+ "cellWidth": 454,
+ "cellHeight": 266,
+ "pivotX": 0.5,
+ "pivotY": 0.022556390977443608,
+ "pixelsPerUnit": 117,
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 6,
+   "loop": true,
+   "frames": [
+    "shieldbearer_idle_00.png",
+    "shieldbearer_idle_01.png",
+    "shieldbearer_idle_02.png",
+    "shieldbearer_idle_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "walk",
+   "fps": 7,
+   "loop": true,
+   "frames": [
+    "shieldbearer_walk_00.png",
+    "shieldbearer_walk_01.png",
+    "shieldbearer_walk_02.png",
+    "shieldbearer_walk_03.png",
+    "shieldbearer_walk_04.png",
+    "shieldbearer_walk_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "tellBash",
+   "fps": 7,
+   "loop": false,
+   "frames": [
+    "shieldbearer_tellBash_00.png",
+    "shieldbearer_tellBash_01.png",
+    "shieldbearer_tellBash_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "bash",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "shieldbearer_bash_00.png",
+    "shieldbearer_bash_01.png",
+    "shieldbearer_bash_02.png",
+    "shieldbearer_bash_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "block",
+   "fps": 6,
+   "loop": true,
+   "frames": [
+    "shieldbearer_block_00.png",
+    "shieldbearer_block_01.png",
+    "shieldbearer_block_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "shieldbearer_hit_00.png",
+    "shieldbearer_hit_01.png",
+    "shieldbearer_hit_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "death",
+   "fps": 9,
+   "loop": false,
+   "frames": [
+    "shieldbearer_death_00.png",
+    "shieldbearer_death_01.png",
+    "shieldbearer_death_02.png",
+    "shieldbearer_death_03.png",
+    "shieldbearer_death_04.png",
+    "shieldbearer_death_05.png"
+   ],
+   "endShift": 0.0
+  }
+ ],
+ "fx": []
+}

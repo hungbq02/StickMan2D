@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Kore.Utils.Core;
 using UnityEngine;
 
 // Component khác trên enemy (bắn đạn, sinh vùng nguy hiểm, triệu hồi...) nhận mốc trúng của đòn
@@ -24,6 +25,15 @@ public class EnemyController : MonoBehaviour
     [Tooltip("Layer mặt đất + tường (dò mép vực / vật cản phía trước)")]
     [SerializeField] private LayerMask obstacleLayer;
     [SerializeField] private Color windupTint = new Color(1f, 0.35f, 0.35f);
+    [Header("Tinh anh (PrefabRegistrySO.elite) — to, nhiều máu, đánh mạnh, viền cam đỏ, rơi bình máu")]
+    [SerializeField] private bool forceElite;
+    [Tooltip("Xác suất thành tinh anh mỗi lần xuất hiện")]
+    [SerializeField, Range(0f, 1f)] private float eliteChance;
+    public bool IsElite { get; private set; }
+    // Tạm dừng AI (state machine không chạy) mà không tắt component — vd nhện treo trên trần (CeilingAmbush)
+    public bool Suspended { get; set; }
+    private EliteSettingsSO elite;
+    private Vector3 baseScale;
 
     private StateMachine<EnemyState> machine;
     private Collider2D bodyCollider;
@@ -96,6 +106,7 @@ public class EnemyController : MonoBehaviour
         death = GetComponent<Death>();
         attackHandlers = GetComponentsInChildren<IEnemyAttackHandler>(true);
         baseBodyType = Rigidbody.bodyType;
+        baseScale = transform.localScale;
 
         machine = new StateMachine<EnemyState>(name);
         Patrol = new EnemyPatrolState(this);
@@ -126,7 +137,9 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
-        Health.SetMaxHealth(data.maxHealth);
+        Suspended = false;
+        RollElite();
+        Health.SetMaxHealth(IsElite ? Mathf.RoundToInt(data.maxHealth * elite.healthMultiplier) : data.maxHealth);
         Health.OnDeath += HandleDeath;
         HomeX = transform.position.x;
         LastAttackTime = float.NegativeInfinity;
@@ -162,16 +175,37 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        if (IsElite) ApplyTint(); // viền tinh anh nhấp nháy
+        if (Suspended) return;
         machine.Update();
+    }
+
+    private void RollElite()
+    {
+        var registry = Service.Get<PrefabRegistrySO>();
+        elite = registry != null ? registry.elite : null;
+        IsElite = elite != null && (forceElite || (eliteChance > 0f && Random.value < eliteChance));
+        transform.localScale = IsElite ? baseScale * elite.scaleMultiplier : baseScale;
+    }
+
+    private void DropEliteLoot()
+    {
+        if (!IsElite) return;
+        var registry = Service.Get<PrefabRegistrySO>();
+        if (registry == null || registry.healthPickup == null) return;
+        for (int i = 0; i < elite.healthDrops; i++)
+            ObjectPool.Spawn(registry.healthPickup, transform.position + new Vector3((i - (elite.healthDrops - 1) * 0.5f) * 0.4f, 0.5f), Quaternion.identity);
     }
 
     private void FixedUpdate()
     {
+        if (Suspended) return;
         machine.FixedUpdate();
     }
 
     private void HandleDeath()
     {
+        DropEliteLoot();
         // Death không có delay có thể đã tắt object trước khi tới đây
         if (isActiveAndEnabled)
             machine.ChangeState(Dead);
@@ -286,6 +320,7 @@ public class EnemyController : MonoBehaviour
     {
         var attackData = new AttackData(so, transform.position);
         attackData.sourceTeam = Damageable.Team;
+        if (IsElite) attackData.damage = Mathf.RoundToInt(attackData.damage * elite.damageMultiplier);
         return attackData;
     }
 
@@ -423,6 +458,7 @@ public class EnemyController : MonoBehaviour
         {
             Color c = baseColors[i] * phaseTint;
             if (windup) c *= windupTint;
+            if (IsElite) c *= Color.Lerp(Color.white, elite.tint, 0.5f + 0.5f * Mathf.Sin(Time.time * elite.pulseSpeed));
             c.a = baseColors[i].a * fade;
             renderers[i].color = c;
         }

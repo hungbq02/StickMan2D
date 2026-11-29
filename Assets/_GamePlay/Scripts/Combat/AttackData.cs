@@ -14,6 +14,8 @@ public struct AttackData
     public Team sourceTeam;
     // Roll 1 lần lúc tạo đòn đánh (phía người tấn công) => mọi mục tiêu trúng cùng kết quả, UI/VFX biết là crit
     public bool isCritical;
+    // Đòn từ đạn / mũi tên (bia bắn mở cổng chỉ nhận loại này)
+    public bool projectile;
     // Hiệu ứng trúng đòn theo vũ khí / đòn (null = hiệu ứng mặc định trong PrefabRegistrySO)
     public HitFx hitFx;
     public float hitFxScale;
@@ -40,6 +42,7 @@ public struct AttackData
         this.shake = 0f;
         this.launchUp = 0f;
         this.hitStop = 0f;
+        this.projectile = false;
     }
 
     public AttackData(AttackDataSO dataSO, Vector2 attackerPosition)
