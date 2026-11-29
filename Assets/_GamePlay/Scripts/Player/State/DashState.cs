@@ -36,6 +36,14 @@ public class DashState : State
     {
         base.Update();
         dashTime += Time.deltaTime;
+        // bấm đánh lúc đang lướt trên đất => đòn lướt (dash attack) ngay, giữ đà
+        var input = player.InputHandler;
+        if (input.AttackPressed && player.GroundCheck.IsGrounded)
+        {
+            input.ConsumeAttack();
+            EnterAttack(w => w.dashAttack);
+            return;
+        }
         if (dashTime >= player.stats.dashDuration)
         {
             ChangeState(NextAfterMove());

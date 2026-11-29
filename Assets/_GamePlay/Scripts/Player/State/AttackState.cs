@@ -12,6 +12,7 @@ public class AttackState : State
     private AttackMotion motion;
     private int lastStepSerial;
     private bool released;
+    private SpecialMove pendingSpecial;
 
     public override PlayerStateType StateType => PlayerStateType.attack;
 
@@ -20,17 +21,31 @@ public class AttackState : State
     {
     }
 
+    // Gọi ngay trước ChangeState(States.Attack): lần vào kế tiếp ra đòn đặc biệt (dash / slide attack, hất tung)
+    // thay cho combo. Vũ khí không phải melee / không có đòn đó => đánh thường.
+    public void QueueSpecial(SpecialMove move) => pendingSpecial = move;
+
     public override void Enter()
     {
         base.Enter();
         player.ResetWallJumpLock();
         released = false;
         motion.Stop();
+        SpecialMove special = pendingSpecial;
+        pendingSpecial = null;
 
         attackHandler = GetAttackHandler();
         if (attackHandler == null) return;
         lastStepSerial = attackHandler.StepSerial;
-        attackHandler.Attack();
+        if (special != null && special.IsSet && attackHandler is MeleeAttackHandler melee)
+        {
+            player.AnimationAttack.ActiveOverride = special.data;
+            melee.AttackSpecial(special);
+        }
+        else
+        {
+            attackHandler.Attack();
+        }
         BeginStepIfNew();
     }
 
@@ -59,6 +74,7 @@ public class AttackState : State
     public override void Exit()
     {
         base.Exit();
+        player.AnimationAttack.ActiveOverride = null;
         // Bị ngắt giữa chừng (Hurt / Stun / đổi vũ khí / chết) => handler không kẹt ở trạng thái đang đánh, combo về 1
         if (released) attackHandler?.Release();
         else attackHandler?.Cancel();
@@ -69,8 +85,9 @@ public class AttackState : State
         base.FixedUpdate();
         int facing = player.FacingDirection;
         var stats = player.stats;
-        float vx = motion.Step(player.Rigidbody.velocity.x, facing, Time.fixedDeltaTime, stats.attackDeceleration,
-            stats.moveSpeed * stats.attackMoveSpeedRatio);
+        AttackDataSO data = attackHandler?.CurrentData;
+        float cap = data != null && data.maxSpeed > 0f ? data.maxSpeed : stats.moveSpeed * stats.attackMoveSpeedRatio;
+        float vx = motion.Step(player.Rigidbody.velocity.x, facing, Time.fixedDeltaTime, stats.attackDeceleration, cap);
         // Không lao / trượt ra khỏi mép vực
         if (vx * facing > 0f && !player.GroundCheck.HasGroundAhead(facing))
         {
@@ -88,9 +105,10 @@ public class AttackState : State
 
         float moveX = player.InputHandler.MoveInput.x;
         bool held = Mathf.Abs(moveX) > MoveDeadZone;
-        if (held) player.CheckIfShouldFlip(moveX);
+        bool special = attackHandler is MeleeAttackHandler m && m.IsSpecial;
+        if (held && !special) player.CheckIfShouldFlip(moveX); // đòn đặc biệt giữ hướng lướt
 
-        AttackDataSO data = player.WeaponAttackManager.GetAttackData(player.WeaponManager.CurrentType, attackHandler.CurrentStep);
+        AttackDataSO data = attackHandler.CurrentData;
         if (data == null)
         {
             motion.Stop();

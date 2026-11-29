@@ -35,6 +35,14 @@ public class SlideState : State
     {
         base.Update();
         slideTime += Time.deltaTime;
+        // bấm đánh lúc đang trượt => đòn trượt (slide attack) ngay
+        var input = player.InputHandler;
+        if (input.AttackPressed && player.GroundCheck.IsGrounded)
+        {
+            input.ConsumeAttack();
+            EnterAttack(w => w.slideAttack);
+            return;
+        }
         if (slideTime >= player.stats.slideDuration || !player.GroundCheck.IsGrounded)
         {
             ChangeState(NextAfterMove());

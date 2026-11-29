@@ -27,6 +27,18 @@ public abstract class State : IState
 
     protected void ChangeState(State newState) => stateMachine.ChangeState(newState);
 
+    // Vào AttackState, ra đòn đặc biệt của vũ khí hiện tại nếu có (melee + data được gán), không thì đánh thường
+    protected void EnterAttack(System.Func<WeaponDataSO, SpecialMove> pick)
+    {
+        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(player.WeaponManager.CurrentType);
+        if (weapon != null && weapon.attackStyle == AttackStyle.Melee)
+        {
+            SpecialMove move = pick(weapon);
+            if (move != null && move.IsSet) States.Attack.QueueSpecial(move);
+        }
+        ChangeState(States.Attack);
+    }
+
     // Hết dash / slide: lệnh bấm trong lúc lướt (còn trong buffer) được dùng ngay, không đi vòng qua Fall / Land
     // làm hết buffer. Đứng trên đất: đánh > nhảy > Idle; trên không: Fall.
     protected State NextAfterMove()

@@ -23,6 +23,11 @@ public class AttackDataSO : ScriptableObject
     public float lungeDistance;
     [Tooltip("Thời gian lao (giây)")]
     public float lungeDuration = 0.08f;
+    [Tooltip("Trần tốc độ ngang khi ra đòn này (unit/s). 0 = theo PlayerStats.attackMoveSpeedRatio. Đòn lướt (dash attack) cần cao để giữ đà")]
+    public float maxSpeed;
+
+    [Tooltip("Hất tung: vận tốc dọc (unit/s) gán cho mục tiêu khi trúng (0 = không). Nhân KnockbackEffect.launchMultiplier của mục tiêu")]
+    public float launchUp;
 
     [Header("Player: huỷ đòn — tính từ mốc trúng (melee: animation event, súng: lúc bắn)")]
     [Tooltip("Đã bấm đòn kế: ra đòn kế sau mốc trúng bao lâu (giây) — đủ thấy tư thế trúng")]

@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**73 xong · 3 làm một phần · 5 còn lại** (tổng 81)
+**74 xong · 3 làm một phần · 5 còn lại** (tổng 82)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -389,6 +389,12 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - `AttackDataSO` (Header "Player: huỷ đòn"): `comboChainDelay` 0.06, `actionCancelDelay` 0, `moveCancelDelay` 0.08, `cancelIntoJump / Dash / Slide` = true — mặc định bằng giá trị cũ nên cảm giác không đổi; súng `GunAttackData.moveCancelDelay` 0.1 (trước là `stats.gunMoveCancelDelay`). Bỏ `PlayerStatsSO.comboChainDelay / attackMoveCancelDelay / gunMoveCancelDelay`.
   - Luật gom về `Combat/AttackCancel.Allows(data, CancelAction, sinceHit)` (chỉ sau mốc trúng); `IAttackHandler` lộ `CurrentData`, `TimeSinceHit`, `NextStepQueued` thay cho `CanActionCancel / CanMoveCancel`; `AttackState.TryCancel` + `MeleeAttackHandler` đọc data. Chỉnh cảm giác từng đòn trong Inspector, không sửa code.
   - Đã kiểm: EditMode 73/73 (+4 `AttackCancelTests`: trước mốc không huỷ, mặc định = cũ, độ trễ / cờ riêng, data null), PlayMode 10/10 (+ nhảy sau mốc trúng ⇒ Jump).
+- [x] **CB-15** Đòn đặc biệt: dash → đánh, slide → đánh, lên + đánh = hất tung (nhóm 2 #5 #6; xuống + đánh trên không = đập làm cùng cú đá chéo ở CB-16):
+  - `WeaponDataSO.SpecialMove {data, clipStep}`: `dashAttack / slideAttack / launcher / slam` — data riêng, **phát lại clip combo có sẵn** (chưa có art riêng: Fighter / Sword lướt = clip attack3, trượt = attack1, hất tung = attack2). `PlayerAnimationAttack.ActiveOverride` cho animation event dùng data đè; `MeleeAttackHandler.AttackSpecial` (1 đòn lẻ, không nối combo); `AttackState.QueueSpecial` + `State.EnterAttack`; Gun / thiếu data ⇒ đánh thường.
+  - Lối vào: bấm đánh lúc dash / slide trên đất ⇒ ra đòn ngay (giữ hướng lướt, không quay mặt); giữ lên + đánh trên đất ⇒ hất tung (đứng ở thang thì lên = leo, xét trước).
+  - Data mới (DataCombat/<Weapon>/<Weapon>{DashAttack,SlideAttack,Launcher}Data, copy từ đòn cùng clip để giữ hit FX): lướt Fighter 15 dmg / Sword 22, lao 1.2–1.3u trong 0.15s, trần `maxSpeed` 9–9.5 (trường mới: đòn lướt không bị trần 35% chạy); trượt 10 / 15 dmg hất nhẹ 7; hất tung 10 / 15 dmg `launchUp` 11 (trường mới, `KnockbackEffect` gán vy, nhân `launchMultiplier` — Demon / Unmaker = 0, boss không bị hất).
+  - `Hitbox.CheckHit(data, facing, alreadyHit)` trả số mục tiêu mới trúng (dùng cho CB-16).
+  - Đã kiểm: PlayMode 12/12 (+ dash rồi đánh ⇒ Attack với data đòn lướt + clip 3, đi > 2u, rời đòn xoá data đè; lên + đánh ⇒ MeleeEnemy làm bia bị hất vy > 5). EditMode 73/73. Chưa thử trên máy; art riêng cho 3 đòn chưa có.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

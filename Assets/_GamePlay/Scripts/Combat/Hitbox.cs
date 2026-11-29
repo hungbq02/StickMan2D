@@ -26,6 +26,14 @@ public class Hitbox : MonoBehaviour
     public void CheckHit(AttackData attackData, int facingDirection = 1)
     {
         hitTargets.Clear();
+        CheckHit(attackData, facingDirection, hitTargets);
+    }
+
+    // Kiểm trúng với tập "đã trúng" do bên gọi giữ (đòn kiểm nhiều lần như cú đá chéo: mỗi mục tiêu 1 lần / cả đòn).
+    // Trả về số mục tiêu MỚI trúng lần này.
+    public int CheckHit(AttackData attackData, int facingDirection, HashSet<IDamageable> alreadyHit)
+    {
+        int hits = 0;
         ContactFilter2D filter = CreateFilter();
 
         if (hitboxType == HitboxType.OverlapCircle)
@@ -33,7 +41,7 @@ public class Hitbox : MonoBehaviour
             Physics2D.OverlapCircle(transform.position, radius, filter, overlapResults);
             foreach (Collider2D collider in overlapResults)
             {
-                TryHit(collider, attackData);
+                if (TryHit(collider, attackData, alreadyHit)) hits++;
             }
         }
         else if (hitboxType == HitboxType.CircleCast)
@@ -41,9 +49,10 @@ public class Hitbox : MonoBehaviour
             Physics2D.CircleCast(transform.position, radius, GetCastDirection(facingDirection), filter, castResults, castDistance);
             foreach (RaycastHit2D hit in castResults)
             {
-                TryHit(hit.collider, attackData);
+                if (TryHit(hit.collider, attackData, alreadyHit)) hits++;
             }
         }
+        return hits;
     }
 
     private ContactFilter2D CreateFilter()
@@ -60,13 +69,12 @@ public class Hitbox : MonoBehaviour
         return new Vector2(facingDirection, castDirection.y).normalized;
     }
 
-    private void TryHit(Collider2D collider, AttackData attackData)
+    private static bool TryHit(Collider2D collider, AttackData attackData, HashSet<IDamageable> alreadyHit)
     {
         IDamageable iDamageable = collider.GetComponent<IDamageable>();
-        if (iDamageable != null && hitTargets.Add(iDamageable))
-        {
-            iDamageable.TakeDamage(attackData);
-        }
+        if (iDamageable == null || !alreadyHit.Add(iDamageable)) return false;
+        iDamageable.TakeDamage(attackData);
+        return true;
     }
 
     private void OnDrawGizmos()

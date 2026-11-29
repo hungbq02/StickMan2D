@@ -20,3 +20,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 23a9532ca05facd4a8eaf297499b7708, type: 2}
   airAttack: {fileID: 11400000, guid: 2632547274e20a144ba9395655a52037, type: 2}
   projectile: {fileID: 0}
+  dashAttack:
+    data: {fileID: 11400000, guid: 5b0d8fa8c0925fc44930272b45ec80be, type: 2}
+    clipStep: 3
+  slideAttack:
+    data: {fileID: 11400000, guid: bc6aee8bc967f964db6756e25e44b729, type: 2}
+    clipStep: 1
+  launcher:
+    data: {fileID: 11400000, guid: b751c8b63ec4dc34a8b1784daf684bb3, type: 2}
+    clipStep: 2
+  slam:
+    data: {fileID: 0}
+    clipStep: 1

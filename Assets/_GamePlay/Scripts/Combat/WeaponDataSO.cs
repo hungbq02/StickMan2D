@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,4 +23,25 @@ public class WeaponDataSO : ScriptableObject
 
     [Tooltip("Chỉ dùng cho Ranged — để trống => dùng bullet trong PrefabRegistry")]
     public Bullet projectile;
+
+    [Header("Đòn đặc biệt (melee) — data riêng, dùng lại clip có sẵn. Trống data = không có đòn đó")]
+    [Tooltip("Bấm đánh lúc đang dash trên đất")]
+    public SpecialMove dashAttack = new SpecialMove();
+    [Tooltip("Bấm đánh lúc đang slide")]
+    public SpecialMove slideAttack = new SpecialMove();
+    [Tooltip("Giữ lên + đánh trên đất: hất tung (AttackDataSO.launchUp)")]
+    public SpecialMove launcher = new SpecialMove();
+    [Tooltip("Giữ xuống + đánh trên không: đập thẳng xuống (clipStep 0 = clip airAttack)")]
+    public SpecialMove slam = new SpecialMove();
+}
+
+// Một đòn đặc biệt: data damage / lao tới / huỷ đòn riêng, phát lại clip combo có sẵn (chưa có art riêng)
+[Serializable]
+public class SpecialMove
+{
+    public AttackDataSO data;
+    [Tooltip("Clip dùng lại: bước combo 1..N (attack{n}_{Weapon}); 0 = clip trên không (airAttack_{Weapon})")]
+    public int clipStep = 1;
+
+    public bool IsSet => data != null;
 }

@@ -18,11 +18,15 @@ public class MeleeAttackHandler : IAttackHandler
     private int lastStep;
     private float lastStepStartTime = float.NegativeInfinity;
     private WeaponType lastWeapon;
+    // Đòn đặc biệt đang ra (dash attack / slide attack / hất tung): data riêng, 1 đòn lẻ không nối combo
+    private AttackDataSO specialData;
 
     public bool IsDone => !isAttacking;
     public int CurrentStep => comboStep;
     public int StepSerial { get; private set; }
-    public AttackDataSO CurrentData => isAttacking ? player.WeaponAttackManager.GetAttackData(lastWeapon, comboStep) : null;
+    public AttackDataSO CurrentData => !isAttacking ? null
+        : specialData != null ? specialData : player.WeaponAttackManager.GetAttackData(lastWeapon, comboStep);
+    public bool IsSpecial => isAttacking && specialData != null;
     public float TimeSinceHit => isAttacking && hitDone ? Time.time - hitTime : -1f;
     public bool NextStepQueued => comboQueued;
 
@@ -43,8 +47,21 @@ public class MeleeAttackHandler : IAttackHandler
         return 1;
     }
 
+    // Đòn đặc biệt: phát clip attack{clipStep} với data riêng; xong đòn không nối tiếp combo (bấm lại = combo từ 1)
+    public void AttackSpecial(SpecialMove move)
+    {
+        WeaponType weapon = player.WeaponManager.CurrentType;
+        specialData = move.data;
+        comboMaxStep = 0;
+        comboStep = Mathf.Max(1, move.clipStep);
+        isAttacking = true;
+        StartStep(weapon);
+        lastStep = 0; // không cho Attack() sau đó "đánh tiếp" từ bước của clip mượn
+    }
+
     public void Attack()
     {
+        specialData = null;
         WeaponType weapon = player.WeaponManager.CurrentType;
         comboMaxStep = player.WeaponAttackManager.GetComboStepCount(weapon);
         int resumeFrom = weapon == lastWeapon ? lastStep : 0;
@@ -105,12 +122,14 @@ public class MeleeAttackHandler : IAttackHandler
     {
         isAttacking = false;
         comboQueued = false;
+        specialData = null;
     }
 
     public void Cancel()
     {
         isAttacking = false;
         comboQueued = false;
+        specialData = null;
         comboStep = 0;
         comboTimer = 0f;
         lastStep = 0;

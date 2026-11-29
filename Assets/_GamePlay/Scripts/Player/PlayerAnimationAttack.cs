@@ -13,6 +13,10 @@ public class PlayerAnimationAttack : MonoBehaviour
     [Tooltip("Đầu nòng ở frame bắn của airAttack_Gun — để trống => dùng bulletSpawnPoint")]
     public Transform airBulletSpawnPoint;
 
+    // Đòn đặc biệt (dash attack, hất tung, đập...) phát lại clip combo có sẵn nhưng dùng data riêng:
+    // AttackState / AirAttackState gán lúc ra đòn, xoá khi rời state. null = data theo bước đòn của clip.
+    public AttackDataSO ActiveOverride { get; set; }
+
     [Header("Hitboxes")]
     public Hitbox fighterHitbox;
     public Hitbox fighterAirHitbox;
@@ -63,7 +67,7 @@ public class PlayerAnimationAttack : MonoBehaviour
 
     private bool TryCreateAttackData(WeaponType weaponType, int attackStep, out AttackData attackInfo)
     {
-        AttackDataSO attackDataSO = player.WeaponAttackManager.GetAttackData(weaponType, attackStep);
+        AttackDataSO attackDataSO = ActiveOverride != null ? ActiveOverride : player.WeaponAttackManager.GetAttackData(weaponType, attackStep);
         if (attackDataSO == null)
         {
             Debug.LogWarning($"[PlayerAnimationAttack] Không có AttackData cho {weaponType} step {attackStep}", this);
