@@ -38,7 +38,8 @@ public class PlayerAnimationAttack : MonoBehaviour
         BowPoseSet poses = bowPose != null ? bowPose.Poses : null;
         if (poses == null) return (Vector2)transform.position + dir * arrowSpawnReach;
         BowPoseSet.Stance stance = poses.Get(airborne);
-        Vector2 shoulder = transform.TransformPoint(stance.shoulder); // nhân vật lật bằng xoay 180° => TransformPoint tự lật
+        // vai theo frame đang hiện (đi lúc kéo dây: vai bám nhịp bước); nhân vật lật bằng xoay 180° => TransformPoint tự lật
+        Vector2 shoulder = transform.TransformPoint(bowPose.CurrentShoulder(airborne));
         return shoulder + dir * (stance.armLength + arrowSpawnReach);
     }
 

@@ -19,6 +19,7 @@ public class BowAttackHandler : IAttackHandler
     private bool airborne;
     private float aimDeg;        // góc ngắm đã hỗ trợ (độ so với hướng mặt, + = lên)
     private Collider2D aimTarget; // mục tiêu hỗ trợ ngắm đang khoá (null = không)
+    private int walkDir;          // AttackState báo: đang đi tới (+1) / lùi (-1) / đứng (0) so với hướng mặt
     private bool fullReached;
     private bool lastShotFull;
     // Rơi chậm trên không: đã dùng bao nhiêu kể từ lần chạm đất gần nhất
@@ -36,6 +37,10 @@ public class BowAttackHandler : IAttackHandler
     public float Charge => charge;
     public float AimAngle => aimDeg;
     public Collider2D AimTarget => aimTarget;
+    // Trên đất, đang kéo dây hoặc vừa bắn => được đi chậm (AttackState lo vận tốc)
+    public bool CanWalk => phase != Phase.None && !airborne;
+    public float WalkSpeedRatio => Tuning.drawMoveSpeedRatio;
+    public void SetWalk(int dirRelativeToFacing) => walkDir = airborne ? 0 : dirRelativeToFacing;
     public int CurrentStep => 1;
     public int StepSerial { get; private set; }
     public bool NextStepQueued => false;
@@ -92,7 +97,7 @@ public class BowAttackHandler : IAttackHandler
             HidePose();
             return;
         }
-        if (player.BowPose != null) player.BowPose.Show(airborne, aimDeg, true, animationController.CurrentNormalizedTime());
+        if (player.BowPose != null) player.BowPose.Show(airborne, aimDeg, true, animationController.CurrentNormalizedTime(), walkDir);
     }
 
     private void UpdateDrawing()
@@ -111,7 +116,7 @@ public class BowAttackHandler : IAttackHandler
         if (player.BowPreview != null)
             player.BowPreview.Show(origin, BowMath.Direction(aimDeg, player.FacingDirection) * BowMath.Speed(charge, t),
                 BowMath.Gravity(charge, t), charge, fullReached ? t.fullDrawShake : 0f);
-        if (player.BowPose != null) player.BowPose.Show(airborne, aimDeg, false, charge);
+        if (player.BowPose != null) player.BowPose.Show(airborne, aimDeg, false, charge, walkDir);
 
         if (!player.InputHandler.AttackHeld) Fire();
     }
@@ -152,7 +157,7 @@ public class BowAttackHandler : IAttackHandler
         shotTime = Time.time;
         HidePreview();
         animationController.PlayClip(airborne ? "airShoot" : "shoot", 0f);
-        if (player.BowPose != null) player.BowPose.Show(airborne, aimDeg, true, 0f);
+        if (player.BowPose != null) player.BowPose.Show(airborne, aimDeg, true, 0f, walkDir);
     }
 
     // Trên không lúc kéo dây (AirAttackState.FixedUpdate): rơi chậm, hãm đà lên / ngang — tổng airHangTime mỗi lần rời đất
@@ -189,6 +194,7 @@ public class BowAttackHandler : IAttackHandler
     private void Stop()
     {
         phase = Phase.None;
+        walkDir = 0;
         HidePreview();
         HidePose();
     }

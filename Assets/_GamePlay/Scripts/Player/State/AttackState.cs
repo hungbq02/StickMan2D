@@ -5,6 +5,7 @@
 // giữ hướng di chuyển thêm moveCancelDelay thì chạy luôn — độ trễ / cờ cho phép theo từng đòn (AttackDataSO, AttackCancel). Rời đòn chủ động / hết clip => giữ bước combo
 // (bấm lại trong cửa sổ combo đánh tiếp bước sau); bị đánh / đổi vũ khí => Cancel, combo về 1.
 // Cung: handler kéo dây / bắn (BowAttackHandler); đang kéo dây trên không mà chạm đất => vào đây giữ nguyên lực đã kéo.
+// Lúc kéo dây / vừa bắn trên đất: đi chậm theo D-pad (WalkWhileBow), hướng mặt theo ngắm.
 public class AttackState : State
 {
     private const float MoveDeadZone = 0.01f;
@@ -90,6 +91,11 @@ public class AttackState : State
         base.FixedUpdate();
         int facing = player.FacingDirection;
         var stats = player.stats;
+        if (attackHandler is BowAttackHandler bow && bow.CanWalk)
+        {
+            WalkWhileBow(bow, facing);
+            return;
+        }
         AttackDataSO data = attackHandler?.CurrentData;
         float cap = data != null && data.maxSpeed > 0f ? data.maxSpeed : stats.moveSpeed * stats.attackMoveSpeedRatio;
         float vx = motion.Step(player.Rigidbody.velocity.x, facing, Time.fixedDeltaTime, stats.attackDeceleration, cap);
@@ -100,6 +106,17 @@ public class AttackState : State
             vx = 0f;
         }
         player.SetVelocityX(vx);
+    }
+
+    // Cung: đang kéo dây / vừa bắn vẫn đi chậm theo D-pad. Hướng mặt do ngắm quyết định (rê ngón cái), nên có thể đi lùi.
+    private void WalkWhileBow(BowAttackHandler bow, int facing)
+    {
+        int dir = player.InputHandler.MoveDirectionX;
+        float vx = dir * player.stats.moveSpeed * bow.WalkSpeedRatio;
+        if (vx != 0f && !player.GroundCheck.HasGroundAhead(dir)) vx = 0f; // không đi ra khỏi mép vực
+        motion.Stop();
+        player.SetVelocityX(vx);
+        bow.SetWalk(vx == 0f ? 0 : dir * facing);
     }
 
     // Bước đòn mới bắt đầu (đòn đầu hoặc combo kế): quay theo hướng giữ rồi lao tới

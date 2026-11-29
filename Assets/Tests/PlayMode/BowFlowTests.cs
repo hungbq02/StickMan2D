@@ -211,4 +211,43 @@ public class BowFlowTests
         HoldAttack(false);
         yield return null;
     }
+
+    [UnityTest]
+    public IEnumerator WalkWhileDrawing_MovesSlowly_WithWalkBodyAndBowOverlay()
+    {
+        float x0 = player.Rigidbody.position.x;
+        HoldAttack(true);
+        yield return Hold(new Vector2(1f, 0f), 0.6f);
+        Assert.AreSame(player.States.Attack, machine.CurrentState, "đi lúc kéo dây không huỷ đòn");
+        Assert.IsTrue(player.BowHandler.IsDrawing);
+        float speed = player.Rigidbody.velocity.x;
+        float expected = player.stats.moveSpeed * player.WeaponAttackManager.GetWeaponData(WeaponType.Bow).bow.drawMoveSpeedRatio;
+        Assert.AreEqual(expected, speed, 0.05f, "đi chậm = moveSpeed × drawMoveSpeedRatio");
+        Assert.Greater(player.Rigidbody.position.x, x0 + 0.5f);
+        Assert.IsTrue(player.BowPose.IsWalking);
+        yield return null;
+        StringAssert.StartsWith("bow_walkbody_", player.BowPose.GetComponent<SpriteRenderer>().sprite.name, "thân = frame đi bộ không tay");
+        var overlay = player.BowPose.GetComponentsInChildren<SpriteRenderer>().First(r => r.gameObject != player.BowPose.gameObject);
+        Assert.IsTrue(overlay.enabled);
+        StringAssert.StartsWith("bow_ovl_", overlay.sprite.name, "lớp tay + cung theo góc");
+        Vector2 expectOrigin = player.AnimationAttack.ArrowOrigin(false, player.BowHandler.AimAngle);
+        Assert.Less(Vector2.Distance(overlay.transform.position, expectOrigin), 0.8f, "lớp tay đặt ở vai, gần điểm xuất phát");
+        HoldAttack(false);
+        yield return null;
+        yield return null;
+        Assert.AreEqual(1, Arrows().Length, "đi vẫn bắn được");
+    }
+
+    [UnityTest]
+    public IEnumerator DragAimBack_WhileWalkingForward_WalksBackwards()
+    {
+        AimDrag(new Vector2(-120f, 20f)); // ngắm sang trái
+        HoldAttack(true);
+        yield return Hold(new Vector2(1f, 0f), 0.5f); // đi sang phải
+        Assert.AreEqual(-1, player.FacingDirection, "mặt theo hướng ngắm");
+        Assert.Greater(player.Rigidbody.velocity.x, 0.5f, "vẫn đi sang phải (lùi)");
+        Assert.IsTrue(player.BowPose.IsWalking);
+        HoldAttack(false);
+        yield return null;
+    }
 }

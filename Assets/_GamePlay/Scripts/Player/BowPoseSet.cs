@@ -49,8 +49,42 @@ public class BowPoseSet : ScriptableObject
         }
     }
 
+    // Kéo dây lúc đi trên đất: thân = frame đi bộ gốc đã xoá tay, lớp tay + cung (tâm ảnh = vai) đặt ở vai từng frame.
+    // Góc / số bước theo ground.
+    [Serializable]
+    public class Walk
+    {
+        public Sprite[] bodies = new Sprite[0];
+        [Tooltip("Vai trước của từng frame thân (local, unit) — cùng thứ tự bodies")]
+        public Vector2[] shoulders = new Vector2[0];
+        [Tooltip("ground.angles.Length × ground.drawSteps")]
+        public Sprite[] draw = new Sprite[0];
+        [Tooltip("ground.angles.Length × ground.releaseSteps")]
+        public Sprite[] release = new Sprite[0];
+        [Tooltip("Nhịp bước khi đi lúc kéo dây (frame/giây)")]
+        public float fps = 12f;
+    }
+
     public Stance ground = new Stance();
     public Stance air = new Stance();
+    public Walk walk = new Walk();
 
     public Stance Get(bool airborne) => airborne ? air : ground;
+
+    public bool HasWalk => walk.bodies.Length > 0 && walk.shoulders.Length == walk.bodies.Length
+        && walk.draw.Length == ground.angles.Length * ground.drawSteps && walk.release.Length == ground.angles.Length * ground.releaseSteps;
+
+    public Sprite WalkOverlay(bool release, float deg, float t)
+    {
+        int a = ground.NearestAngleIndex(deg);
+        if (release)
+        {
+            int steps = Mathf.Max(1, ground.releaseSteps);
+            int step = Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(t) * steps), 0, steps - 1);
+            return walk.release[a * steps + step];
+        }
+        int ds = Mathf.Max(1, ground.drawSteps);
+        int d = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(t) * (ds - 1)), 0, ds - 1);
+        return walk.draw[a * ds + d];
+    }
 }
