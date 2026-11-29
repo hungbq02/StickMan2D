@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Nhện bám trần: lúc đầu treo trên sợi tơ (AI tạm dừng — EnemyController.Suspended, kinematic, anim `hang`), sợi tơ vẽ từ điểm bám tới thân.
+// Nhện bám trần: lúc đầu treo LỘN NGƯỢC trên sợi tơ (AI tạm dừng — EnemyController.Suspended, kinematic, anim `hang` lật dọc: thân trên, chân buông
+// xuống; sprite pivot ở chân nên hình lật nằm dưới gốc => collider dời xuống theo), sợi tơ vẽ từ điểm bám tới lưng (= gốc object).
 // Player đi vào khoảng ngang triggerRange bên dưới (hoặc nhện bị đánh) => thả rơi (anim `drop`), chạm đất bật AI lại.
 [RequireComponent(typeof(EnemyController))]
 public class CeilingAmbush : MonoBehaviour
@@ -14,6 +15,11 @@ public class CeilingAmbush : MonoBehaviour
 
     private EnemyController enemy;
     private Damageable damageable; // tự lấy: OnEnable có thể chạy trước EnemyController.Awake
+    private SpriteRenderer body;
+    private Collider2D bodyCollider;
+    private Vector2 colliderOffset;
+    private float bodyHeight;
+    private bool flipped;
     private Vector3 anchor;
     private bool hanging;
     private Transform player;
@@ -22,6 +28,14 @@ public class CeilingAmbush : MonoBehaviour
     {
         enemy = GetComponent<EnemyController>();
         damageable = GetComponent<Damageable>();
+        body = GetComponent<SpriteRenderer>();
+        bodyCollider = GetComponent<Collider2D>();
+        if (bodyCollider != null)
+        {
+            colliderOffset = bodyCollider.offset;
+            bodyHeight = bodyCollider.bounds.size.y > 0f ? bodyCollider.bounds.size.y : 1f;
+            if (bodyCollider is CapsuleCollider2D cap) bodyHeight = cap.size.y;
+        }
     }
 
     private void OnEnable()
@@ -36,6 +50,7 @@ public class CeilingAmbush : MonoBehaviour
     {
         damageable.OnDamaged -= HandleDamaged;
         if (silk != null) silk.enabled = false;
+        SetFlipped(false);
     }
 
     private void Hang()
@@ -45,6 +60,16 @@ public class CeilingAmbush : MonoBehaviour
         enemy.Rigidbody.bodyType = RigidbodyType2D.Kinematic;
         enemy.Rigidbody.velocity = Vector2.zero;
         enemy.PlayAnim(hangAnim, true);
+        SetFlipped(true);
+    }
+
+    // Lật hình + dời collider xuống vùng hình lật (giữ chỗ trúng đòn khớp hình)
+    private void SetFlipped(bool on)
+    {
+        if (flipped == on) return;
+        flipped = on;
+        if (body != null) body.flipY = on;
+        if (bodyCollider != null) bodyCollider.offset = on ? colliderOffset + Vector2.down * bodyHeight : colliderOffset;
     }
 
     private void HandleDamaged(int damage, AttackData data) { if (hanging) Drop(); }
@@ -70,6 +95,14 @@ public class CeilingAmbush : MonoBehaviour
     private void Drop()
     {
         hanging = false;
+        // bỏ lật: hạ gốc xuống 1 thân để hình đứng thẳng nằm đúng chỗ hình lật vừa hiện (không nhảy lên)
+        if (flipped)
+        {
+            SetFlipped(false);
+            Vector2 p = enemy.Rigidbody.position + Vector2.down * bodyHeight;
+            enemy.Rigidbody.position = p;
+            transform.position = p;
+        }
         enemy.Rigidbody.bodyType = RigidbodyType2D.Dynamic;
         enemy.PlayAnim(dropAnim, true);
         enemy.Suspended = false; // AI nhận lại (rơi xuống rồi Patrol / Chase như enemy thường)

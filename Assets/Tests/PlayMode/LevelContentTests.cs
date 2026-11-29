@@ -137,9 +137,16 @@ public class LevelContentTests
         yield return null;
         Assert.IsTrue(spider.Suspended, "nhện treo: AI tạm dừng");
         Assert.AreEqual(RigidbodyType2D.Kinematic, spider.Rigidbody.bodyType);
+        var sr = spider.GetComponent<SpriteRenderer>();
+        var col = spider.GetComponent<Collider2D>();
+        Assert.IsTrue(sr.flipY, "treo lộn ngược");
+        Assert.Less(Mathf.Abs(sr.bounds.center.y - col.bounds.center.y), 0.3f, "collider khớp hình lật");
+        float visualY = sr.bounds.center.y;
         spider.GetComponent<Damageable>().TakeDamage(Hit(1, (Vector2)spider.transform.position + Vector2.left, Team.Player));
         yield return null;
         Assert.IsFalse(spider.Suspended, "bị đánh lúc treo => rơi xuống, AI chạy lại");
         Assert.AreEqual(RigidbodyType2D.Dynamic, spider.Rigidbody.bodyType);
+        Assert.IsFalse(sr.flipY, "rơi thì đứng thẳng lại");
+        Assert.Less(Mathf.Abs(sr.bounds.center.y - visualY), 0.35f, "bỏ lật không làm hình nhảy chỗ");
     }
 }
