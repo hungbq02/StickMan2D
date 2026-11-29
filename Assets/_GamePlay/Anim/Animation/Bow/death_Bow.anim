@@ -21,29 +21,33 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 21300000, guid: 97c0c5a1d3e748e4b90a3e5de225820c, type: 3}
-    - time: 0.083333336
-      value: {fileID: 21300000, guid: 2fe6524c4ec71764eafae55a01c018a1, type: 3}
-    - time: 0.16666667
-      value: {fileID: 21300000, guid: fad4e9529c1a8794e83ecc0595444876, type: 3}
+      value: {fileID: 21300000, guid: 1aea5c50283584c449558598b1637cbe, type: 3}
+    - time: 0.05
+      value: {fileID: 21300000, guid: ad91d9d8cb555c1438b5a37d20485bdb, type: 3}
+    - time: 0.1
+      value: {fileID: 21300000, guid: 4115353457392f247a06781b9332cd42, type: 3}
+    - time: 0.15
+      value: {fileID: 21300000, guid: 28e9ddbe6088c7242b0a9f94210a9f0c, type: 3}
+    - time: 0.2
+      value: {fileID: 21300000, guid: 671088f35e946714dba9925536cf84e3, type: 3}
     - time: 0.25
-      value: {fileID: 21300000, guid: 5ef798ca0e8fc4744b5878319b8304e3, type: 3}
-    - time: 0.33333334
-      value: {fileID: 21300000, guid: 701ce165a1c8114439e6ee0e00b97ee3, type: 3}
-    - time: 0.41666666
-      value: {fileID: 21300000, guid: e171dadf04ed5dd4b92ea61645554032, type: 3}
+      value: {fileID: 21300000, guid: 8b914a5c82b556f4c84fe1188ed0f2a5, type: 3}
+    - time: 0.3
+      value: {fileID: 21300000, guid: b9a28650b3d54e64da4d738eebe1a199, type: 3}
+    - time: 0.35
+      value: {fileID: 21300000, guid: 2156ca4305806414a87523e7e5c74d10, type: 3}
+    - time: 0.4
+      value: {fileID: 21300000, guid: c332ff11c647c7e45ab14368062aba20, type: 3}
+    - time: 0.45
+      value: {fileID: 21300000, guid: c8bbb51c38ffae24ba666aac6968805c, type: 3}
     - time: 0.5
-      value: {fileID: 21300000, guid: b2d67f8b8897f7e45a81c57ed41d33f1, type: 3}
-    - time: 0.5833333
-      value: {fileID: 21300000, guid: 97d47caa0d0241e4f91990dd888e842e, type: 3}
-    - time: 0.6666667
-      value: {fileID: 21300000, guid: 97d47caa0d0241e4f91990dd888e842e, type: 3}
+      value: {fileID: 21300000, guid: c8bbb51c38ffae24ba666aac6968805c, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
-  m_SampleRate: 12
+  m_SampleRate: 20
   m_WrapMode: 0
   m_Bounds:
     m_Center: {x: 0, y: 0, z: 0}
@@ -60,21 +64,23 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: 97c0c5a1d3e748e4b90a3e5de225820c, type: 3}
-    - {fileID: 21300000, guid: 2fe6524c4ec71764eafae55a01c018a1, type: 3}
-    - {fileID: 21300000, guid: fad4e9529c1a8794e83ecc0595444876, type: 3}
-    - {fileID: 21300000, guid: 5ef798ca0e8fc4744b5878319b8304e3, type: 3}
-    - {fileID: 21300000, guid: 701ce165a1c8114439e6ee0e00b97ee3, type: 3}
-    - {fileID: 21300000, guid: e171dadf04ed5dd4b92ea61645554032, type: 3}
-    - {fileID: 21300000, guid: b2d67f8b8897f7e45a81c57ed41d33f1, type: 3}
-    - {fileID: 21300000, guid: 97d47caa0d0241e4f91990dd888e842e, type: 3}
-    - {fileID: 21300000, guid: 97d47caa0d0241e4f91990dd888e842e, type: 3}
+    - {fileID: 21300000, guid: 1aea5c50283584c449558598b1637cbe, type: 3}
+    - {fileID: 21300000, guid: ad91d9d8cb555c1438b5a37d20485bdb, type: 3}
+    - {fileID: 21300000, guid: 4115353457392f247a06781b9332cd42, type: 3}
+    - {fileID: 21300000, guid: 28e9ddbe6088c7242b0a9f94210a9f0c, type: 3}
+    - {fileID: 21300000, guid: 671088f35e946714dba9925536cf84e3, type: 3}
+    - {fileID: 21300000, guid: 8b914a5c82b556f4c84fe1188ed0f2a5, type: 3}
+    - {fileID: 21300000, guid: b9a28650b3d54e64da4d738eebe1a199, type: 3}
+    - {fileID: 21300000, guid: 2156ca4305806414a87523e7e5c74d10, type: 3}
+    - {fileID: 21300000, guid: c332ff11c647c7e45ab14368062aba20, type: 3}
+    - {fileID: 21300000, guid: c8bbb51c38ffae24ba666aac6968805c, type: 3}
+    - {fileID: 21300000, guid: c8bbb51c38ffae24ba666aac6968805c, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.75
+    m_StopTime: 0.5
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
