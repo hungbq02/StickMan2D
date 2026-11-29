@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**72 xong · 3 làm một phần · 5 còn lại** (tổng 80)
+**73 xong · 3 làm một phần · 5 còn lại** (tổng 81)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13 | — | EQ-02, MAP-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14 | — | EQ-02, MAP-02, AS-08 |
 
 ---
 
@@ -385,6 +385,10 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
   - Giữ nút đánh: `MeleeAttackHandler` xếp hàng đòn kế khi đang giữ (vẫn theo mốc trúng + `comboChainDelay` của CB-12); hết combo vẫn giữ ⇒ `GroundedState` vào đòn mới từ 1; súng giữ = bắn liên tục; giữ nút chặn huỷ đòn bằng chạy. Đòn trên không vẫn chỉ ra khi bấm (giữ không spam air attack).
   - Giữ lệnh qua state: hết dash / slide trên đất ⇒ `State.NextAfterMove` dùng ngay lệnh đánh / nhảy còn trong buffer (trước đây đi vòng Fall → Land làm hết buffer), không có lệnh ⇒ Idle (trước: Fall → Land).
   - Đã kiểm: PlayMode `CombatFlowTests` (+2): giữ nút 1.5s ⇒ chuỗi đòn bắt đầu 1,2,3 rồi lại 1, thả ⇒ dừng; bấm đánh đầu dash ⇒ ra đòn sau dash. EditMode 69/69, PlayMode 9/9. Chưa thử trên máy.
+- [x] **CB-14** Bảng huỷ đòn theo data (nhóm 2 #4):
+  - `AttackDataSO` (Header "Player: huỷ đòn"): `comboChainDelay` 0.06, `actionCancelDelay` 0, `moveCancelDelay` 0.08, `cancelIntoJump / Dash / Slide` = true — mặc định bằng giá trị cũ nên cảm giác không đổi; súng `GunAttackData.moveCancelDelay` 0.1 (trước là `stats.gunMoveCancelDelay`). Bỏ `PlayerStatsSO.comboChainDelay / attackMoveCancelDelay / gunMoveCancelDelay`.
+  - Luật gom về `Combat/AttackCancel.Allows(data, CancelAction, sinceHit)` (chỉ sau mốc trúng); `IAttackHandler` lộ `CurrentData`, `TimeSinceHit`, `NextStepQueued` thay cho `CanActionCancel / CanMoveCancel`; `AttackState.TryCancel` + `MeleeAttackHandler` đọc data. Chỉnh cảm giác từng đòn trong Inspector, không sửa code.
+  - Đã kiểm: EditMode 73/73 (+4 `AttackCancelTests`: trước mốc không huỷ, mặc định = cũ, độ trễ / cờ riêng, data null), PlayMode 10/10 (+ nhảy sau mốc trúng ⇒ Jump).
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **GS-04** (đã có ở Phase 6) ⏸ chờ user: nguồn âm thanh (user có sẵn / CC0). Ưu tiên SFX trúng đòn theo vũ khí (khớp hit FX mới), nhảy / dash, enemy đánh, BGM 3 màn.

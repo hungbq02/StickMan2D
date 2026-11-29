@@ -23,4 +23,15 @@ public class AttackDataSO : ScriptableObject
     public float lungeDistance;
     [Tooltip("Thời gian lao (giây)")]
     public float lungeDuration = 0.08f;
+
+    [Header("Player: huỷ đòn — tính từ mốc trúng (melee: animation event, súng: lúc bắn)")]
+    [Tooltip("Đã bấm đòn kế: ra đòn kế sau mốc trúng bao lâu (giây) — đủ thấy tư thế trúng")]
+    public float comboChainDelay = 0.06f;
+    [Tooltip("Sau mốc trúng bao lâu được huỷ bằng Jump / Dash / Slide")]
+    public float actionCancelDelay = 0f;
+    [Tooltip("Sau mốc trúng bao lâu giữ hướng di chuyển thì huỷ phần thu đòn để chạy")]
+    public float moveCancelDelay = 0.08f;
+    public bool cancelIntoJump = true;
+    public bool cancelIntoDash = true;
+    public bool cancelIntoSlide = true;
 }

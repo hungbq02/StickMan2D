@@ -22,9 +22,9 @@ public class MeleeAttackHandler : IAttackHandler
     public bool IsDone => !isAttacking;
     public int CurrentStep => comboStep;
     public int StepSerial { get; private set; }
-    public bool CanActionCancel => isAttacking && hitDone;
-    public bool CanMoveCancel => isAttacking && hitDone && !comboQueued
-                                 && Time.time - hitTime >= player.stats.attackMoveCancelDelay;
+    public AttackDataSO CurrentData => isAttacking ? player.WeaponAttackManager.GetAttackData(lastWeapon, comboStep) : null;
+    public float TimeSinceHit => isAttacking && hitDone ? Time.time - hitTime : -1f;
+    public bool NextStepQueued => comboQueued;
 
     // Thời gian cho phép để bấm tiếp combo (tính từ lúc bắt đầu bước đòn)
     private float ComboWindow => player.stats.attackComboCooldown;
@@ -82,7 +82,7 @@ public class MeleeAttackHandler : IAttackHandler
         bool clipDone = animationController.IsDone();
 
         // Ra đòn kế khi đòn hiện tại đã trúng (không cắt ngang trước frame trúng); clip thiếu event => chờ hết clip
-        if (comboQueued && ((hitDone && Time.time - hitTime >= player.stats.comboChainDelay) || clipDone))
+        if (comboQueued && ((hitDone && Time.time - hitTime >= AttackCancel.ChainDelay(CurrentData)) || clipDone))
         {
             comboStep++;
             StartStep(player.WeaponManager.CurrentType);

@@ -11,9 +11,10 @@ public class GunAttackHandler : IAttackHandler
     public bool IsDone => !isShooting;
     public int CurrentStep => 1;
     public int StepSerial { get; private set; }
-    // Đạn ra ngay frame đầu => nhảy / dash / trượt ngắt được luôn
-    public bool CanActionCancel => isShooting;
-    public bool CanMoveCancel => isShooting && Time.time - shotTime >= player.stats.gunMoveCancelDelay;
+    // Mốc trúng = lúc bắn (đạn ra ngay frame đầu); luật huỷ theo data phát bắn (moveCancelDelay của GunAttack1Data)
+    public AttackDataSO CurrentData => isShooting ? player.WeaponAttackManager.GetAttackData(player.WeaponManager.CurrentType, 1) : null;
+    public float TimeSinceHit => isShooting ? Time.time - shotTime : -1f;
+    public bool NextStepQueued => false;
 
     public GunAttackHandler(PlayerController player, AnimationController anim)
     {

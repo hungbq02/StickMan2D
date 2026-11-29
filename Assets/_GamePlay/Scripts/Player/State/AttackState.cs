@@ -2,7 +2,7 @@
 
 // Đánh trên mặt đất. Mỗi bước đòn: quay theo hướng đang giữ, bước tới (AttackDataSO.lunge*, giữ hướng => xa hơn),
 // tốc độ trong lúc đánh ≤ attackMoveSpeedRatio × moveSpeed rồi hãm dần (AttackMotion). Qua frame trúng: Jump / Dash / Slide ngắt được phần thu đòn,
-// giữ hướng di chuyển thêm stats.attackMoveCancelDelay thì chạy luôn. Rời đòn chủ động / hết clip => giữ bước combo
+// giữ hướng di chuyển thêm moveCancelDelay thì chạy luôn — độ trễ / cờ cho phép theo từng đòn (AttackDataSO, AttackCancel). Rời đòn chủ động / hết clip => giữ bước combo
 // (bấm lại trong cửa sổ combo đánh tiếp bước sau); bị đánh / đổi vũ khí => Cancel, combo về 1.
 public class AttackState : State
 {
@@ -105,31 +105,31 @@ public class AttackState : State
     {
         var input = player.InputHandler;
         var groundCheck = player.GroundCheck;
+        AttackDataSO data = attackHandler.CurrentData;
+        float sinceHit = attackHandler.TimeSinceHit;
 
-        if (attackHandler.CanActionCancel)
+        if (input.JumpPressed && player.CanGroundJump && AttackCancel.Allows(data, CancelAction.Jump, sinceHit))
         {
-            if (input.JumpPressed && player.CanGroundJump)
-            {
-                input.ConsumeJump();
-                Leave(States.Jump);
-                return;
-            }
-            if (input.DashPressed && groundCheck.IsGrounded)
-            {
-                input.ConsumeDash();
-                Leave(States.Dash);
-                return;
-            }
-            if (input.SlidePressed && groundCheck.IsGrounded)
-            {
-                input.ConsumeSlide();
-                Leave(States.Slide);
-                return;
-            }
+            input.ConsumeJump();
+            Leave(States.Jump);
+            return;
+        }
+        if (input.DashPressed && groundCheck.IsGrounded && AttackCancel.Allows(data, CancelAction.Dash, sinceHit))
+        {
+            input.ConsumeDash();
+            Leave(States.Dash);
+            return;
+        }
+        if (input.SlidePressed && groundCheck.IsGrounded && AttackCancel.Allows(data, CancelAction.Slide, sinceHit))
+        {
+            input.ConsumeSlide();
+            Leave(States.Slide);
+            return;
         }
 
-        // Còn nút đánh đang chờ => ưu tiên đánh tiếp, không chạy
-        if (attackHandler.CanMoveCancel && !input.AttackPressed && !input.AttackHeld && MoveHeld() && groundCheck.IsGrounded)
+        // Còn nút đánh đang chờ / đang giữ / đã xếp hàng đòn kế => ưu tiên đánh tiếp, không chạy
+        if (!attackHandler.NextStepQueued && !input.AttackPressed && !input.AttackHeld && MoveHeld() && groundCheck.IsGrounded
+            && AttackCancel.Allows(data, CancelAction.Move, sinceHit))
             Leave(States.Run);
     }
 

@@ -76,4 +76,21 @@ public class CombatFlowTests
         yield return Hold(Vector2.zero, 0.6f, () => attacked |= machine.CurrentState == player.States.Attack);
         Assert.IsTrue(attacked, "bấm đánh trong lúc dash phải ra đòn sau dash");
     }
+
+    [UnityTest]
+    public IEnumerator JumpAfterHitFrame_CancelsRecovery()
+    {
+        Press("attackPressedTime");
+        yield return null;
+        yield return null;
+        Assert.AreSame(player.States.Attack, machine.CurrentState);
+        // chờ tới mốc trúng (event FighterAttack ở 0.05s của attack1) rồi bấm nhảy
+        float t0 = Time.time;
+        while (player.MeleeHandler.TimeSinceHit < 0f && Time.time - t0 < 0.5f) yield return null;
+        Assert.GreaterOrEqual(player.MeleeHandler.TimeSinceHit, 0f, "phải tới mốc trúng");
+        Press("jumpPressedTime");
+        yield return null;
+        yield return null;
+        Assert.AreSame(player.States.Jump, machine.CurrentState, "nhảy huỷ phần thu đòn sau mốc trúng");
+    }
 }
