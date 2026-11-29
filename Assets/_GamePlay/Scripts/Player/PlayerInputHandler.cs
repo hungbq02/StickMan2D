@@ -38,6 +38,11 @@ public class PlayerInputHandler : MonoBehaviour
     private InputAction attackAction;
     private bool forceAttackHeld; // test (PlayMode) gán qua reflection — không có thiết bị input thật
 
+    // Rê ngón cái trên nút đánh (AimDragButton, đơn vị canvas, y lên) — cung dùng làm hướng ngắm. zero = không rê
+    public Vector2 AimDrag => forceAimDragActive ? forcedAimDrag : (AimDragButton.Active ? AimDragButton.Drag : Vector2.zero);
+    private bool forceAimDragActive; // test (PlayMode) gán qua reflection
+    private Vector2 forcedAimDrag;
+
     private float jumpPressedTime = float.NegativeInfinity;
     private float attackPressedTime = float.NegativeInfinity;
     private float dashPressedTime = float.NegativeInfinity;

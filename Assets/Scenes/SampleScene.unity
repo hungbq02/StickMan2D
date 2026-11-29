@@ -907,6 +907,7 @@ GameObject:
   - component: {fileID: 233175609}
   - component: {fileID: 233175610}
   - component: {fileID: 233175611}
+  - component: {fileID: 233175612}
   m_Layer: 6
   m_Name: PlayerAnimation
   m_TagString: Untagged
@@ -927,7 +928,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1889611955}
   - {fileID: 1204111649}
   - {fileID: 1027402358}
   - {fileID: 132587555}
@@ -1043,11 +1043,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d38c666c0ca19df49be33613110e11a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  arrowSpawnPoint: {fileID: 1889611955}
   arrowSpawnReach: 0.1
   fighterHitbox: {fileID: 1204111650}
   fighterAirHitbox: {fileID: 1027402359}
   swordHitbox: {fileID: 132587556}
+--- !u!114 &233175612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233175605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5969c26d94da4b4b9d06bb272c166a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  poses: {fileID: 11400000, guid: 6554a2c922bb8844290b9064779faadb, type: 2}
 --- !u!1 &267787381
 GameObject:
   m_ObjectHideFlags: 0
@@ -4665,37 +4677,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 394561213}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1889611954
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1889611955}
-  m_Layer: 6
-  m_Name: ArrowSpawn
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1889611955
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1889611954}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.659, y: -0.58, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 233175606}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1897585287
 GameObject:

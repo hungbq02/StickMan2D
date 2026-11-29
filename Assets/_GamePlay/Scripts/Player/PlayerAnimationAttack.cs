@@ -8,10 +8,9 @@ public class PlayerAnimationAttack : MonoBehaviour
 {
     private PlayerController player;
     private PlayerFx fx;
-    [Tooltip("Tay cầm cung ở tư thế kéo dây ngang — mũi tên xuất phát từ đây (lệch theo hướng ngắm)")]
-    public Transform arrowSpawnPoint;
     [Tooltip("Mũi tên xuất phát cách tay cầm cung bao nhiêu theo hướng ngắm (unit)")]
     [SerializeField] private float arrowSpawnReach = 0.1f;
+    private BowPoseRenderer bowPose;
 
     // Đòn đặc biệt (dash attack, hất tung, đập...) phát lại clip combo có sẵn nhưng dùng data riêng:
     // AttackState / AirAttackState gán lúc ra đòn, xoá khi rời state. null = data theo bước đòn của clip.
@@ -28,20 +27,24 @@ public class PlayerAnimationAttack : MonoBehaviour
     {
         player = GetComponentInParent<PlayerController>();
         fx = GetComponentInParent<PlayerFx>();
+        bowPose = GetComponent<BowPoseRenderer>();
     }
 
-    // Điểm xuất phát mũi tên theo hướng ngắm (vạch ngắm dùng chung)
-    public Vector2 ArrowOrigin(BowAim aim)
+    // Điểm xuất phát mũi tên = tay cầm cung trong hình tư thế đúng góc: vai (BowPoseSet) + hướng ngắm × độ dài tay
+    // (hình xoay tay quanh vai) — vạch ngắm, hỗ trợ ngắm, FX dùng chung
+    public Vector2 ArrowOrigin(bool airborne, float aimDeg)
     {
-        Vector2 hand = arrowSpawnPoint != null ? (Vector2)arrowSpawnPoint.position : (Vector2)player.transform.position;
-        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(WeaponType.Bow);
-        if (weapon == null) return hand;
-        return hand + BowMath.Direction(aim, player.FacingDirection, weapon.bow) * arrowSpawnReach;
+        Vector2 dir = BowMath.Direction(aimDeg, player.FacingDirection);
+        BowPoseSet poses = bowPose != null ? bowPose.Poses : null;
+        if (poses == null) return (Vector2)transform.position + dir * arrowSpawnReach;
+        BowPoseSet.Stance stance = poses.Get(airborne);
+        Vector2 shoulder = transform.TransformPoint(stance.shoulder); // nhân vật lật bằng xoay 180° => TransformPoint tự lật
+        return shoulder + dir * (stance.armLength + arrowSpawnReach);
     }
 
     // Thả dây (BowAttackHandler): lực kéo 0..1 => tốc độ, trọng lực, số mục tiêu xuyên; damage / knockback nội suy
     // giữa mũi bắn nhanh (comboSteps[0]) và mũi kéo đầy (chargedShot); đầy dây dùng hẳn data chargedShot.
-    public void FireArrow(BowAim aim, float charge)
+    public void FireArrow(Vector2 origin, Vector2 direction, float charge)
     {
         WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(WeaponType.Bow);
         if (weapon == null || weapon.projectile == null)
@@ -68,8 +71,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         attack.sourceTeam = player.Damageable != null ? player.Damageable.Team : Team.Player;
 
         BowTuning t = weapon.bow;
-        Vector2 origin = ArrowOrigin(aim);
-        Vector2 velocity = BowMath.Direction(aim, player.FacingDirection, t) * BowMath.Speed(charge, t);
+        Vector2 velocity = direction.normalized * BowMath.Speed(charge, t);
         Arrow arrow = ObjectPool.Spawn(weapon.projectile, origin, Quaternion.identity);
         arrow.Launch(velocity, BowMath.Gravity(charge, t), attack, BowMath.Pierce(charge, t), full, t);
         if (fx != null) fx.PlayBowRelease(origin, full);

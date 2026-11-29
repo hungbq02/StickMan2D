@@ -35,12 +35,21 @@ public class BowFlowTests
     [TearDown]
     public void TearDown()
     {
-        if (input != null) HoldAttack(false);
+        if (input != null)
+        {
+            HoldAttack(false);
+            AimDrag(null);
+        }
     }
 
     private void Move(Vector2 v) => typeof(PlayerInputHandler).GetProperty("MoveInput").GetSetMethod(true).Invoke(input, new object[] { v });
     private void Press(string field) => typeof(PlayerInputHandler).GetField(field, Priv).SetValue(input, Time.time);
     private void HoldAttack(bool held) => typeof(PlayerInputHandler).GetField("forceAttackHeld", Priv).SetValue(input, held);
+    private void AimDrag(Vector2? drag)
+    {
+        typeof(PlayerInputHandler).GetField("forceAimDragActive", Priv).SetValue(input, drag.HasValue);
+        typeof(PlayerInputHandler).GetField("forcedAimDrag", Priv).SetValue(input, drag ?? Vector2.zero);
+    }
 
     private IEnumerator Hold(Vector2 move, float seconds, System.Action perFrame = null)
     {
@@ -133,5 +142,73 @@ public class BowFlowTests
         yield return null;
         yield return null;
         Assert.AreEqual(1, Arrows().Length);
+    }
+
+    [UnityTest]
+    public IEnumerator DragOnAttackButton_AimsTheShot()
+    {
+        AimDrag(new Vector2(-120f, 120f)); // rê lên-trái 45° => quay mặt trái, bắn chéo lên
+        HoldAttack(true);
+        yield return Hold(Vector2.zero, 0.75f);
+        Assert.AreEqual(-1, player.FacingDirection, "rê sang trái phải quay người");
+        Assert.AreEqual(45f, player.BowHandler.AimAngle, 0.5f);
+        yield return null; // LateUpdate của BowPoseRenderer đã chạy
+        string shown = player.BowPose.GetComponent<SpriteRenderer>().sprite.name;
+        Assert.AreEqual("bow_aim_g_135_d3", shown, "hình = tư thế 45°, kéo đầy (frame cuối)");
+        HoldAttack(false);
+        yield return null;
+        yield return null;
+        Arrow arrow = Arrows().Single();
+        Vector2 p0 = arrow.transform.position;
+        yield return Hold(Vector2.zero, 0.08f);
+        Vector2 d = (Vector2)arrow.transform.position - p0;
+        Assert.AreEqual(135f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 3f, "mũi đầy dây bay đúng hướng rê (lên-trái)");
+    }
+
+    [UnityTest]
+    public IEnumerator ArrowStartsAtTheBowHandOfTheAimPose()
+    {
+        AimDrag(new Vector2(100f, 100f));
+        HoldAttack(true);
+        yield return Hold(Vector2.zero, 0.3f);
+        Vector2 expected = player.AnimationAttack.ArrowOrigin(false, player.BowHandler.AimAngle);
+        BowPoseSet.Stance stance = player.BowPose.Poses.ground;
+        Assert.IsTrue(stance.IsValid, "BowPoseSet trên đất đủ frame");
+        Vector2 shoulder = player.BowPose.transform.TransformPoint(stance.shoulder);
+        Assert.AreEqual(stance.armLength + 0.1f, Vector2.Distance(shoulder, expected), 0.02f, "điểm xuất phát = vai + tay theo hướng ngắm");
+        HoldAttack(false);
+        yield return null;
+        yield return null;
+        Arrow arrow = Arrows().Single();
+        Assert.Less(Vector2.Distance(expected, arrow.transform.position), 0.6f, "mũi tên ra ở tay cầm cung");
+    }
+
+    [UnityTest]
+    public IEnumerator AimAssist_BendsTheShotTowardANearbyEnemy()
+    {
+        EnemyController enemy = Resources.FindObjectsOfTypeAll<EnemyController>().First(e => e.gameObject.scene.IsValid());
+        enemy.gameObject.SetActive(true);
+        enemy.enabled = false; // đứng yên làm bia
+        var body = enemy.GetComponent<Rigidbody2D>();
+        if (body != null) body.bodyType = RigidbodyType2D.Kinematic;
+        // đặt sao cho tâm collider bia cao hơn điểm xuất phát mũi ngang ~8° (trong cone 15°)
+        Collider2D col = enemy.GetComponent<Collider2D>();
+        Vector2 offset = (Vector2)col.bounds.center - (Vector2)enemy.transform.position;
+        Vector2 want = player.AnimationAttack.ArrowOrigin(false, 0f) + new Vector2(6.5f, 0.9f);
+        Vector2 spot = want - offset;
+        if (body != null) body.position = spot;
+        enemy.transform.position = spot;
+        Physics2D.SyncTransforms();
+        yield return null;
+
+        HoldAttack(true); // không rê, không D-pad => ngắm ngang; bia lệch vài độ => nắn về bia
+        yield return Hold(Vector2.zero, 0.75f);
+        Assert.IsNotNull(player.BowHandler.AimTarget, "bia trong ±15° phải được khoá");
+        Vector2 origin = player.AnimationAttack.ArrowOrigin(false, player.BowHandler.AimAngle);
+        Vector2 to = (Vector2)player.BowHandler.AimTarget.bounds.center - origin;
+        Assert.AreEqual(Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg, player.BowHandler.AimAngle, 1.5f, "đầy dây bay thẳng => góc = hướng tới bia");
+        Assert.AreNotEqual(0f, player.BowHandler.AimAngle);
+        HoldAttack(false);
+        yield return null;
     }
 }

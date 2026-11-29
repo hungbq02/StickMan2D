@@ -82,6 +82,13 @@ public class AnimationController : MonoBehaviour
         return info.normalizedTime >= 1f && !animator.IsInTransition(0);
     }
 
+    // Tiến trình 0..1 của animation vừa Play (chưa vào state thì 0)
+    public float CurrentNormalizedTime()
+    {
+        AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+        return info.shortNameHash == lastPlayedHash ? Mathf.Clamp01(info.normalizedTime) : 0f;
+    }
+
     private int CreateHash(string stateName)
     {
         int hash = Animator.StringToHash(stateName);

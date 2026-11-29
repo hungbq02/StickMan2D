@@ -27,6 +27,7 @@ public class PlayerController : MonoBehaviour
     public IAttackHandler MeleeHandler { get; private set; }
     public BowAttackHandler BowHandler { get; private set; }
     public BowAimPreview BowPreview { get; private set; }
+    public BowPoseRenderer BowPose { get; private set; }
     public PlayerFx Fx { get; private set; }
 
     public PlayerStates States { get; private set; }
@@ -69,6 +70,7 @@ public class PlayerController : MonoBehaviour
         GhostSpawner = GetComponentInChildren<GhostSpriteSpawner>();
         AnimationAttack = GetComponentInChildren<PlayerAnimationAttack>();
         BowPreview = GetComponentInChildren<BowAimPreview>();
+        BowPose = GetComponentInChildren<BowPoseRenderer>();
         Fx = GetComponent<PlayerFx>();
         Damageable = GetComponent<Damageable>();
         Health = GetComponent<Health>();
