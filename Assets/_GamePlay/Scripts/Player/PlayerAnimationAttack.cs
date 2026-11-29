@@ -1,18 +1,17 @@
 using System.Collections.Generic;
-using Kore.Utils.Core;
 using UnityEngine;
 
 // FighterAttack / SwordAttack / FighterAirAttack được gọi từ Animation Event — không đổi tên.
 // Tham số int của event = bước đòn của clip: 0 = đòn trên không, 1..3 = bước combo (xem WeaponAttackManager).
-// Súng: FireProjectile gọi từ code (xem chú thích bên dưới).
+// Cung: FireArrow gọi từ code (BowAttackHandler lúc thả dây), không qua animation event.
 public class PlayerAnimationAttack : MonoBehaviour
 {
     private PlayerController player;
     private PlayerFx fx;
-    [Tooltip("Đầu nòng ở frame bắn của attack_Gun (đuôi viên đạn trùng đầu nòng)")]
-    public Transform bulletSpawnPoint;
-    [Tooltip("Đầu nòng ở frame bắn của airAttack_Gun — để trống => dùng bulletSpawnPoint")]
-    public Transform airBulletSpawnPoint;
+    [Tooltip("Tay cầm cung ở tư thế kéo dây ngang — mũi tên xuất phát từ đây (lệch theo hướng ngắm)")]
+    public Transform arrowSpawnPoint;
+    [Tooltip("Mũi tên xuất phát cách tay cầm cung bao nhiêu theo hướng ngắm (unit)")]
+    [SerializeField] private float arrowSpawnReach = 0.1f;
 
     // Đòn đặc biệt (dash attack, hất tung, đập...) phát lại clip combo có sẵn nhưng dùng data riêng:
     // AttackState / AirAttackState gán lúc ra đòn, xoá khi rời state. null = data theo bước đòn của clip.
@@ -31,24 +30,49 @@ public class PlayerAnimationAttack : MonoBehaviour
         fx = GetComponentInParent<PlayerFx>();
     }
 
-    // Gọi từ code (GunAttackHandler / AirAttackState) ngay lúc phát animation bắn, KHÔNG qua animation event:
-    // event ở đầu clip không chắc bắn lại khi phát lại cùng state => có lúc ra animation mà không ra đạn.
-    // Animator cập nhật trong cùng frame trước khi render => đạn và frame giật súng hiện cùng lúc.
-    public void FireProjectile(int attackStep)
+    // Điểm xuất phát mũi tên theo hướng ngắm (vạch ngắm dùng chung)
+    public Vector2 ArrowOrigin(BowAim aim)
     {
-        if (!TryCreateAttackData(WeaponType.Gun, attackStep, out AttackData attackInfo)) return;
+        Vector2 hand = arrowSpawnPoint != null ? (Vector2)arrowSpawnPoint.position : (Vector2)player.transform.position;
+        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(WeaponType.Bow);
+        if (weapon == null) return hand;
+        return hand + BowMath.Direction(aim, player.FacingDirection, weapon.bow) * arrowSpawnReach;
+    }
 
-        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(WeaponType.Gun);
-        Bullet prefab = weapon != null && weapon.projectile != null ? weapon.projectile : Service.Get<PrefabRegistrySO>().bullet;
+    // Thả dây (BowAttackHandler): lực kéo 0..1 => tốc độ, trọng lực, số mục tiêu xuyên; damage / knockback nội suy
+    // giữa mũi bắn nhanh (comboSteps[0]) và mũi kéo đầy (chargedShot); đầy dây dùng hẳn data chargedShot.
+    public void FireArrow(BowAim aim, float charge)
+    {
+        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(WeaponType.Bow);
+        if (weapon == null || weapon.projectile == null)
+        {
+            Debug.LogWarning("[PlayerAnimationAttack] Cung chưa có WeaponDataSO / prefab mũi tên", this);
+            return;
+        }
+        AttackDataSO quick = player.WeaponAttackManager.GetAttackData(WeaponType.Bow, 1);
+        bool full = BowMath.IsFull(charge);
+        AttackDataSO charged = weapon.chargedShot;
+        AttackDataSO source = full && charged != null ? charged : quick;
+        if (source == null)
+        {
+            Debug.LogWarning("[PlayerAnimationAttack] Cung chưa có AttackData (comboSteps[0])", this);
+            return;
+        }
 
-        Transform muzzle = attackStep == WeaponAttackManager.AirAttackStep && airBulletSpawnPoint != null
-            ? airBulletSpawnPoint
-            : bulletSpawnPoint;
-        // Spawn point là con của nhân vật (đã lật theo hướng mặt) => rotation khớp hướng sprite đạn;
-        // hướng bay tính theo world, không phụ thuộc rotation
-        Bullet bullet = ObjectPool.Spawn(prefab, muzzle.position, muzzle.rotation);
-        bullet.Launch(Vector2.right * player.FacingDirection, attackInfo);
-        if (fx != null) fx.PlayMuzzle(muzzle.position);
+        AttackData attack = new AttackData(source, player.transform.position);
+        if (!full && charged != null && quick != null)
+        {
+            attack.damage = Mathf.RoundToInt(Mathf.Lerp(quick.damage, charged.damage, charge));
+            attack.knockbackForce = Mathf.Lerp(quick.knockbackForce, charged.knockbackForce, charge);
+        }
+        attack.sourceTeam = player.Damageable != null ? player.Damageable.Team : Team.Player;
+
+        BowTuning t = weapon.bow;
+        Vector2 origin = ArrowOrigin(aim);
+        Vector2 velocity = BowMath.Direction(aim, player.FacingDirection, t) * BowMath.Speed(charge, t);
+        Arrow arrow = ObjectPool.Spawn(weapon.projectile, origin, Quaternion.identity);
+        arrow.Launch(velocity, BowMath.Gravity(charge, t), attack, BowMath.Pierce(charge, t), full, t);
+        if (fx != null) fx.PlayBowRelease(origin, full);
     }
 
     public void FighterAttack(int attackStep) => CheckHit(fighterHitbox, WeaponType.Fighter, attackStep);

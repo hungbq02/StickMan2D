@@ -4,6 +4,7 @@
 // tốc độ trong lúc đánh ≤ attackMoveSpeedRatio × moveSpeed rồi hãm dần (AttackMotion). Qua frame trúng: Jump / Dash / Slide ngắt được phần thu đòn,
 // giữ hướng di chuyển thêm moveCancelDelay thì chạy luôn — độ trễ / cờ cho phép theo từng đòn (AttackDataSO, AttackCancel). Rời đòn chủ động / hết clip => giữ bước combo
 // (bấm lại trong cửa sổ combo đánh tiếp bước sau); bị đánh / đổi vũ khí => Cancel, combo về 1.
+// Cung: handler kéo dây / bắn (BowAttackHandler); đang kéo dây trên không mà chạm đất => vào đây giữ nguyên lực đã kéo.
 public class AttackState : State
 {
     private const float MoveDeadZone = 0.01f;
@@ -37,7 +38,11 @@ public class AttackState : State
         attackHandler = GetAttackHandler();
         if (attackHandler == null) return;
         lastStepSerial = attackHandler.StepSerial;
-        if (special != null && special.IsSet && attackHandler is MeleeAttackHandler melee)
+        if (attackHandler is BowAttackHandler bow && bow.IsDrawing)
+        {
+            bow.SetAirborne(false);
+        }
+        else if (special != null && special.IsSet && attackHandler is MeleeAttackHandler melee)
         {
             player.AnimationAttack.ActiveOverride = special.data;
             melee.AttackSpecial(special);
@@ -175,7 +180,7 @@ public class AttackState : State
             Debug.LogWarning($"[AttackState] Không có WeaponDataSO cho {weaponType}");
             return null;
         }
-        return weapon.attackStyle == AttackStyle.Ranged ? player.GunHandler : player.MeleeHandler;
+        return weapon.attackStyle == AttackStyle.Ranged ? player.BowHandler : player.MeleeHandler;
     }
 
     public void CancelAttack()

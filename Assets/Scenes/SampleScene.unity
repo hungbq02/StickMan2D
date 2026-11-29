@@ -392,6 +392,162 @@ MonoBehaviour:
     m_Bits: 128
   castDirection: {x: 1, y: -0.3}
   castDistance: 2
+--- !u!1 &147926997
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 147926998}
+  - component: {fileID: 147927000}
+  - component: {fileID: 147926999}
+  m_Layer: 0
+  m_Name: BowAim
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &147926998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147926997}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1276027035}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &147926999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147926997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f79dcb7e768a52458a2f1e6de0a4471, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  visual: {fileID: 233175606}
+  blockLayer:
+    serializedVersion: 2
+    m_Bits: 1280
+  segments: 18
+  minPreviewTime: 0.12
+  maxPreviewTime: 0.32
+  drawColor: {r: 1, g: 1, b: 1, a: 0.35}
+  fullColor: {r: 0.88, g: 0.4, b: 0.16, a: 0.85}
+--- !u!120 &147927000
+LineRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147926997}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 20
+  m_Positions: []
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 0.05
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 1}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
+    numCornerVertices: 0
+    numCapVertices: 2
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_MaskInteraction: 0
+  m_UseWorldSpace: 1
+  m_Loop: 0
+  m_ApplyActiveColorSpace: 1
 --- !u!1 &148530082
 GameObject:
   m_ObjectHideFlags: 0
@@ -775,7 +931,6 @@ Transform:
   - {fileID: 1204111649}
   - {fileID: 1027402358}
   - {fileID: 132587555}
-  - {fileID: 814593492}
   m_Father: {fileID: 1276027035}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &233175607
@@ -888,8 +1043,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d38c666c0ca19df49be33613110e11a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bulletSpawnPoint: {fileID: 1889611955}
-  airBulletSpawnPoint: {fileID: 814593492}
+  arrowSpawnPoint: {fileID: 1889611955}
+  arrowSpawnReach: 0.1
   fighterHitbox: {fileID: 1204111650}
   fighterAirHitbox: {fileID: 1027402359}
   swordHitbox: {fileID: 132587556}
@@ -2711,37 +2866,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1276027035}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &814593491
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 814593492}
-  m_Layer: 0
-  m_Name: AirSpawnPointBullet
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &814593492
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 814593491}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.371, y: -0.375, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 233175606}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &923687490
 GameObject:
   m_ObjectHideFlags: 0
@@ -3229,6 +3353,7 @@ Transform:
   - {fileID: 53172177}
   - {fileID: 672216537}
   - {fileID: 806758592}
+  - {fileID: 147926998}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &1276027036
@@ -3336,6 +3461,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inputBufferTime: 0.1
+  attackBufferTime: 0.18
+  jumpBufferTime: 0.15
+  directionDeadZone: 0.5
 --- !u!114 &1276027041
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3483,6 +3611,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0d1eed82ff24df419ab710cb78b4d7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  launchMultiplier: 1
 --- !u!114 &1276027051
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3565,7 +3694,9 @@ MonoBehaviour:
   - {fileID: 5196109145416205173, guid: d1dbe97028c6496458a144b25497fc41, type: 3}
   - {fileID: 5196109145416205173, guid: 54c0a0bba85a56844ab2f536e71a6ce1, type: 3}
   swordAir: {fileID: 5196109145416205173, guid: 209f93cfa5592fb43beb9c2edef254e2, type: 3}
-  muzzleFlash: {fileID: 5196109145416205173, guid: 8fa1be7de1cb4c740bea8f29dc68167d, type: 3}
+  bowFullDraw: {fileID: 5196109145416205173, guid: ee151dcd1bc3d2f47be7530955b4463b, type: 3}
+  bowRelease: {fileID: 5196109145416205173, guid: c641c0a6e99cc394fbb40fea4a4d0aa3, type: 3}
+  bowFullReleaseScale: 1.5
   attackOffset: {x: 0.55, y: 0.1}
   finisherScale: 1.25
   runDustInterval: 0.28
@@ -4545,7 +4676,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1889611955}
   m_Layer: 6
-  m_Name: SpawnPointBullet
+  m_Name: ArrowSpawn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4560,7 +4691,7 @@ Transform:
   m_GameObject: {fileID: 1889611954}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.311, y: -0.251, z: 0}
+  m_LocalPosition: {x: 0.84, y: -0.14, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

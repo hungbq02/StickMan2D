@@ -31,7 +31,7 @@ public class AttackDataSO : ScriptableObject
     [Tooltip("Hất tung: vận tốc dọc (unit/s) gán cho mục tiêu khi trúng (0 = không). Nhân KnockbackEffect.launchMultiplier của mục tiêu")]
     public float launchUp;
 
-    [Header("Player: huỷ đòn — tính từ mốc trúng (melee: animation event, súng: lúc bắn)")]
+    [Header("Player: huỷ đòn — tính từ mốc trúng (melee: animation event, cung: lúc bắt đầu kéo dây / lúc thả)")]
     [Tooltip("Đã bấm đòn kế: ra đòn kế sau mốc trúng bao lâu (giây) — đủ thấy tư thế trúng")]
     public float comboChainDelay = 0.06f;
     [Tooltip("Sau mốc trúng bao lâu được huỷ bằng Jump / Dash / Slide")]

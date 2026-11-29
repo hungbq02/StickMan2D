@@ -5,7 +5,7 @@ using UnityEngine;
 public enum AttackStyle
 {
     Melee,  // combo nhiều đòn, damage qua Hitbox (MeleeAttackHandler)
-    Ranged, // bắn projectile (GunAttackHandler)
+    Ranged, // cung: giữ để kéo dây, thả để bắn (BowAttackHandler)
 }
 
 // Data 1 vũ khí: kiểu đánh, các đòn (combo + trên không), projectile. Thêm vũ khí mới = thêm asset + clip animation.
@@ -15,14 +15,18 @@ public class WeaponDataSO : ScriptableObject
     public WeaponType weaponType;
     public AttackStyle attackStyle = AttackStyle.Melee;
 
-    [Tooltip("Các đòn trên mặt đất theo thứ tự combo (Ranged: 1 phần tử = bắn thường)")]
+    [Tooltip("Các đòn trên mặt đất theo thứ tự combo (Ranged: 1 phần tử = mũi bắn nhanh / chưa kéo đầy)")]
     public List<AttackDataSO> comboSteps = new List<AttackDataSO>();
 
     [Tooltip("Đòn trên không")]
     public AttackDataSO airAttack;
 
-    [Tooltip("Chỉ dùng cho Ranged — để trống => dùng bullet trong PrefabRegistry")]
-    public Bullet projectile;
+    [Header("Ranged (cung)")]
+    [Tooltip("Prefab mũi tên")]
+    public Arrow projectile;
+    [Tooltip("Data mũi kéo đầy dây (xuyên, cắm tường). Kéo dở: damage / knockback nội suy giữa comboSteps[0] và data này")]
+    public AttackDataSO chargedShot;
+    public BowTuning bow = new BowTuning();
 
     [Header("Đòn đặc biệt (melee) — data riêng, dùng lại clip có sẵn. Trống data = không có đòn đó")]
     [Tooltip("Bấm đánh lúc đang dash trên đất")]

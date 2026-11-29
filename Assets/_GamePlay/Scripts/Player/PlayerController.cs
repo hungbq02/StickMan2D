@@ -25,7 +25,9 @@ public class PlayerController : MonoBehaviour
     public WeaponAttackManager WeaponAttackManager { get; private set; }
 
     public IAttackHandler MeleeHandler { get; private set; }
-    public IAttackHandler GunHandler { get; private set; }
+    public BowAttackHandler BowHandler { get; private set; }
+    public BowAimPreview BowPreview { get; private set; }
+    public PlayerFx Fx { get; private set; }
 
     public PlayerStates States { get; private set; }
     private PlayerStateMachine stateMachine;
@@ -66,6 +68,8 @@ public class PlayerController : MonoBehaviour
         AnimationController = GetComponentInChildren<AnimationController>();
         GhostSpawner = GetComponentInChildren<GhostSpriteSpawner>();
         AnimationAttack = GetComponentInChildren<PlayerAnimationAttack>();
+        BowPreview = GetComponentInChildren<BowAimPreview>();
+        Fx = GetComponent<PlayerFx>();
         Damageable = GetComponent<Damageable>();
         Health = GetComponent<Health>();
         stunEffect = GetComponent<StunEffect>();
@@ -81,7 +85,7 @@ public class PlayerController : MonoBehaviour
             Health.OnDeath += HandleDeath;
 
         MeleeHandler = new MeleeAttackHandler(this, AnimationController);
-        GunHandler = new GunAttackHandler(this, AnimationController);
+        BowHandler = new BowAttackHandler(this, AnimationController);
 
         States = new PlayerStates(stateMachine, this);
     }

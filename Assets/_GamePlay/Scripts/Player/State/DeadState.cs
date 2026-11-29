@@ -18,7 +18,7 @@ public class DeadState : State
         base.Enter();
         timer = player.stats.respawnDelay;
         player.MeleeHandler.Cancel();
-        player.GunHandler.Cancel();
+        player.BowHandler.Cancel();
         player.AnimationController.Play(StateType);
     }
 

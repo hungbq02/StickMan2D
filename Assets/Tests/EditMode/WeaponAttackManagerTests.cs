@@ -64,8 +64,8 @@ public class WeaponAttackManagerTests
     [Test]
     public void UnknownWeapon_ReturnsNull_AndZeroCombo()
     {
-        Assert.IsNull(manager.GetAttackData(WeaponType.Gun, 1));
-        Assert.AreEqual(0, manager.GetComboStepCount(WeaponType.Gun));
+        Assert.IsNull(manager.GetAttackData(WeaponType.Bow, 1));
+        Assert.AreEqual(0, manager.GetComboStepCount(WeaponType.Bow));
         Assert.AreEqual(3, manager.GetComboStepCount(WeaponType.Sword));
     }
 }

@@ -16,7 +16,7 @@ public class WeaponManager : MonoBehaviour
         OnWeaponChanged?.Invoke(type);
     }
 
-    // Nút đổi vũ khí (cảm ứng / Q / RB): xoay vòng Fighter -> Sword -> Gun -> Fighter
+    // Nút đổi vũ khí (cảm ứng / Q / RB): xoay vòng Fighter -> Sword -> Bow -> Fighter
     public void CycleWeapon()
     {
         var types = (WeaponType[])Enum.GetValues(typeof(WeaponType));

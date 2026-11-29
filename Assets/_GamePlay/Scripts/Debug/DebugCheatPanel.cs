@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-// Phím cheat khi test: F1 Fighter · F2 Sword · F3 Gun.
+// Phím cheat khi test: F1 Fighter · F2 Sword · F3 Bow.
 // Class luôn tồn tại (component gắn trong scene không bị "missing script" ở release),
 // nhưng toàn bộ logic chỉ có trong Editor / Development Build.
 public class DebugCheatPanel : MonoBehaviour
@@ -28,7 +28,7 @@ public class DebugCheatPanel : MonoBehaviour
         else if (keyboard.f2Key.wasPressedThisFrame)
             player.WeaponManager.SetWeaponType(WeaponType.Sword);
         else if (keyboard.f3Key.wasPressedThisFrame)
-            player.WeaponManager.SetWeaponType(WeaponType.Gun);
+            player.WeaponManager.SetWeaponType(WeaponType.Bow);
     }
 #endif
 }

@@ -2,7 +2,8 @@
 using UnityEngine;
 
 // Đòn trên không. Kiểu theo vũ khí + hướng giữ:
-// - Súng: bắn (đạn ra cùng frame tư thế bắn), giữ tư thế hết clip rồi Fall.
+// - Cung: kéo dây trên không (rơi chậm airHangTime), thả = bắn, giữ tư thế bắn hết clip rồi Fall;
+//   chạm đất lúc còn kéo dây => AttackState kéo tiếp (giữ lực), chạm đất sau khi bắn => Land.
 // - Kiếm (thường): chém 1 lần theo animation event, giữ tư thế tới khi chạm đất.
 // - Fighter (thường) = ĐÁ CHÉO: lao chéo xuống vận tốc đều, hitbox chân kiểm liên tục (mỗi mục tiêu 1 lần);
 //   trúng => bật lên (pogo, hồi dash) để nối đòn trên không; đụng tường / quá diveMaxDuration => Fall.
@@ -11,13 +12,14 @@ using UnityEngine;
 // Lúc lao, animation event trên không bị chặn (DiveActive) để không trúng 2 lần.
 public class AirAttackState : State
 {
-    private enum Mode { Shot, SwordAir, Dive, Slam }
+    private enum Mode { Bow, SwordAir, Dive, Slam }
 
     private Mode mode;
     private Vector2 diveVelocity;
     private float diveTime;
     private WeaponType weapon;
     private readonly HashSet<IDamageable> diveHits = new HashSet<IDamageable>();
+    private bool handOffDraw; // chạm đất lúc đang kéo dây: AttackState nhận tiếp, không huỷ dây
 
     public override PlayerStateType StateType => PlayerStateType.airAttack;
 
@@ -42,8 +44,9 @@ public class AirAttackState : State
 
         diveHits.Clear();
         diveTime = 0f;
+        handOffDraw = false;
         var stats = player.stats;
-        if (ranged) mode = Mode.Shot;
+        if (ranged) mode = Mode.Bow;
         else if (wantSlam) mode = Mode.Slam;
         else if (weapon == WeaponType.Fighter) mode = Mode.Dive;
         else mode = Mode.SwordAir;
@@ -58,16 +61,14 @@ public class AirAttackState : State
             if (player.GhostSpawner != null) player.GhostSpawner.SpawnFor(stats.diveMaxDuration, 0.18f);
         }
 
-        player.AnimationController.PlayAirAttack(weapon);
-
-        // Vũ khí bắn xa: đạn ra cùng frame với tư thế bắn (xem PlayerAnimationAttack.FireProjectile)
-        if (mode == Mode.Shot)
-            player.AnimationAttack.FireProjectile(WeaponAttackManager.AirAttackStep);
+        if (mode == Mode.Bow) player.BowHandler.BeginDraw(true);
+        else player.AnimationController.PlayAirAttack(weapon);
     }
 
     public override void FixedUpdate()
     {
         base.FixedUpdate();
+        if (mode == Mode.Bow) player.BowHandler.ApplyAirHang(player.Rigidbody);
         if (mode != Mode.Dive && mode != Mode.Slam) return;
         player.Rigidbody.velocity = diveVelocity; // vận tốc đều, không bị trọng lực kéo lệch hướng
     }
@@ -76,6 +77,12 @@ public class AirAttackState : State
     {
         base.Update();
         var groundCheck = player.GroundCheck;
+
+        if (mode == Mode.Bow)
+        {
+            UpdateBow(groundCheck);
+            return;
+        }
 
         if (mode == Mode.Dive || mode == Mode.Slam)
         {
@@ -116,14 +123,26 @@ public class AirAttackState : State
         }
 
         // Kiếm (thường) giữ đòn tới khi chạm đất
-        if (mode == Mode.SwordAir) return;
+    }
 
-        // Bắn trên không: giữ tư thế bắn hết clip (đạn ra ở frame đầu) rồi mới rơi —
-        // trước đây đổi sang Fall ngay khi vận tốc y < 0 nên tư thế bắn có thể chỉ hiện 1 frame
-        if (player.AnimationController.IsDone())
+    private void UpdateBow(GroundCheck groundCheck)
+    {
+        BowAttackHandler bow = player.BowHandler;
+        bow.Update();
+        if (groundCheck.IsGrounded)
         {
-            ChangeState(States.Fall);
+            if (bow.IsDrawing)
+            {
+                handOffDraw = true;
+                ChangeState(States.Attack);
+                return;
+            }
+            player.SetVelocityX(0f);
+            ChangeState(States.Land);
+            return;
         }
+        // Bắn xong: giữ tư thế bắn hết clip rồi mới rơi
+        if (bow.IsDone) ChangeState(States.Fall);
     }
 
     public override void Exit()
@@ -132,5 +151,7 @@ public class AirAttackState : State
         if ((mode == Mode.Dive || mode == Mode.Slam) && player.GhostSpawner != null) player.GhostSpawner.StopSpawn();
         player.AnimationAttack.DiveActive = false;
         player.AnimationAttack.ActiveOverride = null;
+        // Rời state lúc đang kéo dây (bị đánh, chết...) => bỏ dây; chạm đất thì AttackState kéo tiếp
+        if (mode == Mode.Bow && !handOffDraw) player.BowHandler.Release();
     }
 }

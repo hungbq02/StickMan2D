@@ -9,7 +9,7 @@ public class AnimationController : MonoBehaviour
     // Cache hash theo key: chỉ ghép string ở lần đầu, các lần Play sau không cấp phát
     private static readonly Dictionary<(PlayerStateType, WeaponType), int> stateHashes = new Dictionary<(PlayerStateType, WeaponType), int>();
     private static readonly Dictionary<(int, WeaponType), int> comboHashes = new Dictionary<(int, WeaponType), int>();
-    private static readonly Dictionary<WeaponType, int> attackHashes = new Dictionary<WeaponType, int>();
+    private static readonly Dictionary<(string, WeaponType), int> clipHashes = new Dictionary<(string, WeaponType), int>();
     private static readonly Dictionary<WeaponType, int> airAttackHashes = new Dictionary<WeaponType, int>();
 
     // State vừa Play và animator đã thực sự vào state đó chưa (dùng cho IsDone)
@@ -32,12 +32,13 @@ public class AnimationController : MonoBehaviour
         PlayHash(hash, restart: true);
     }
 
-    // Phát animation tấn công cho vũ khí (ranged weapon, vd súng): "attack_{weapon}"
-    public void PlayAttack(WeaponType weaponType)
+    // Phát clip riêng của vũ khí hiện tại "{clip}_{weapon}" từ vị trí normalizedTime (cung: draw / shoot / airDrawUp...)
+    public void PlayClip(string clip, float normalizedTime)
     {
-        if (!attackHashes.TryGetValue(weaponType, out int hash))
-            attackHashes[weaponType] = hash = CreateHash($"attack_{weaponType}");
-        PlayHash(hash, restart: true);
+        var key = (clip, weaponManager.CurrentType);
+        if (!clipHashes.TryGetValue(key, out int hash))
+            clipHashes[key] = hash = CreateHash($"{clip}_{weaponManager.CurrentType}");
+        PlayHash(hash, restart: true, normalizedTime);
     }
 
     // Phát animation tấn công trên không: "airAttack_{weapon}"
@@ -90,15 +91,15 @@ public class AnimationController : MonoBehaviour
     }
 
     // restart = true: luôn phát lại từ đầu, kể cả khi đang ở đúng state đó (đòn đánh / phát bắn liên tiếp)
-    // => animation event (Fire, FighterAttack...) chắc chắn bắn lại mỗi lần
-    private void PlayHash(int hash, bool restart = false)
+    // => animation event (FighterAttack...) chắc chắn bắn lại mỗi lần
+    private void PlayHash(int hash, bool restart = false, float normalizedTime = 0f)
     {
         lastPlayedHash = hash;
         lastPlayFrame = Time.frameCount;
         // State không tồn tại thì coi như đã xong, tránh treo state đang chờ IsDone
         lastPlayedStarted = !animator.HasState(0, hash);
         if (restart)
-            animator.Play(hash, 0, 0f);
+            animator.Play(hash, 0, normalizedTime);
         else
             animator.Play(hash);
     }

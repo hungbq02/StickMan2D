@@ -1,8 +1,8 @@
 using Kore.Utils.Core;
 using UnityEngine;
 
-// Hiệu ứng chuyển động của player: bụi (nhảy / tiếp đất / chạy / dash / slide), tia trượt tường, vệt đòn, loé nòng.
-// Bụi + tia: theo dõi state hiện tại (không sửa state). Vệt đòn / loé nòng: PlayerAnimationAttack gọi lúc ra đòn.
+// Hiệu ứng chuyển động của player: bụi (nhảy / tiếp đất / chạy / dash / slide), tia trượt tường, vệt đòn, cung (đầy dây / thả dây).
+// Bụi + tia: theo dõi state hiện tại (không sửa state). Vệt đòn / cung: PlayerAnimationAttack / BowAttackHandler gọi lúc ra đòn.
 // Prefab dùng HitFx (pool, phát 1 lần rồi tự Recycle); sprite vẽ hướng +x, bụi có pivot ở chân.
 [RequireComponent(typeof(PlayerController))]
 public class PlayerFx : MonoBehaviour
@@ -21,7 +21,12 @@ public class PlayerFx : MonoBehaviour
     [Tooltip("Theo bước combo 1..N")]
     [SerializeField] private HitFx[] swordSlashes;
     [SerializeField] private HitFx swordAir;
-    [SerializeField] private HitFx muzzleFlash;
+    [Header("Cung (pivot giữa)")]
+    [Tooltip("Loé sáng ở tay cầm cung lúc vừa kéo đầy dây")]
+    [SerializeField] private HitFx bowFullDraw;
+    [Tooltip("Bật dây lúc thả (mũi kéo đầy to hơn)")]
+    [SerializeField] private HitFx bowRelease;
+    [SerializeField] private float bowFullReleaseScale = 1.5f;
     [Tooltip("Tâm vệt đòn so với tâm collider (x theo hướng mặt)")]
     [SerializeField] private Vector2 attackOffset = new Vector2(0.55f, 0.1f);
     [Tooltip("Cỡ vệt ở bước combo cuối")]
@@ -87,8 +92,11 @@ public class PlayerFx : MonoBehaviour
         Spawn(prefab, center + new Vector2(attackOffset.x * player.FacingDirection, attackOffset.y), scale);
     }
 
-    /// <summary>Loé nòng ở đầu nòng lúc bắn.</summary>
-    public void PlayMuzzle(Vector2 muzzle) => Spawn(muzzleFlash, muzzle);
+    /// <summary>Vừa kéo đầy dây.</summary>
+    public void PlayFullDraw(Vector2 hand) => Spawn(bowFullDraw, hand);
+
+    /// <summary>Thả dây tại điểm xuất phát mũi tên.</summary>
+    public void PlayBowRelease(Vector2 origin, bool full) => Spawn(bowRelease, origin, full ? bowFullReleaseScale : 1f);
 
     private void Repeat(float interval, HitFx prefab, Vector2 point)
     {

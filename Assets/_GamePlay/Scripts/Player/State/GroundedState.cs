@@ -51,7 +51,7 @@ public abstract class GroundedState : State
             return;
         }
         //attack
-        if (input.AttackPressed || input.AttackHeld) // giữ nút = đánh liên tục (combo mới / súng bắn tiếp)
+        if (input.AttackPressed || input.AttackHeld) // giữ nút = đánh liên tục (combo mới) / cung: kéo dây mũi kế
         {
             input.ConsumeAttack();
             // giữ lên + đánh = hất tung (thang đã được xét ở trên: đứng ở thang thì lên = leo)

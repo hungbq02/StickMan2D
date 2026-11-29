@@ -15,7 +15,7 @@
     int StepSerial { get; }
     // Data đòn đang ra (luật huỷ đòn, lao tới...); null nếu không có
     AttackDataSO CurrentData { get; }
-    // Giây kể từ mốc trúng của bước hiện tại (melee: animation event, súng: lúc bắn); âm = chưa tới mốc / không đánh
+    // Giây kể từ mốc trúng của bước hiện tại (melee: animation event, cung: lúc kéo dây / lúc thả); âm = chưa tới mốc / không đánh
     float TimeSinceHit { get; }
     // Đã xếp hàng đòn kế (melee) — AttackState không huỷ bằng chạy
     bool NextStepQueued { get; }

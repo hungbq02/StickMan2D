@@ -1,6 +1,6 @@
 # StickFigure — hướng dẫn project
 
-Game hành động 2D side-scroll (stick figure): chạy, nhảy, leo, bám tường, dash, slide; 3 vũ khí (Fighter, Sword, Gun) có combo; enemy AI cận chiến.
+Game hành động 2D side-scroll (stick figure): chạy, nhảy, leo, bám tường, dash, slide; 3 vũ khí: Fighter, Sword (combo cận chiến), Bow (giữ kéo dây / thả bắn); enemy AI cận chiến.
 
 - **Unity** 2022.3.62f2 · Android · **Input System** 1.14 (không dùng `UnityEngine.Input`) · TextMeshPro · DOTween (Plugins)
 - **Framework nội bộ** (`Assets/_GamePlay/Framework`, namespace `Kore.Utils.Core`): `Service` (service locator), `ObjectPool`, `ObserverService`, `SaveGame`, `PopupBase`
@@ -13,8 +13,8 @@ Assets/_GamePlay/
   Scripts/
     Player/        PlayerController, PlayerStateMachine, State + State/*, AnimationController,
                    PlayerAnimationAttack (nhận animation event), PlayerInputHandler, PlayerStatsSO
-    Combat/        AttackData(SO), Hitbox, Bullet, WeaponManager, WeaponAttackManager, WeaponDataSO,
-                   Melee/GunAttackHandler, Shield, Team, DamagePopupSpawner, Effect/*
+    Combat/        AttackData(SO), Hitbox, Arrow, WeaponManager, WeaponAttackManager, WeaponDataSO,
+                   MeleeAttackHandler, BowAttackHandler + BowTuning/BowMath, Shield, Team, DamagePopupSpawner, Effect/*
     Health/        Health, Damageable, Death, InvulnerabilityBlink
     Enemy/         EnemyController, EnemyDataSO, EnemyAttackSO, EnemyAnimator, States/*,
                    EnemyShooter/Projectile, EnemyHazardCaster/GroundHazard, EnemySummoner, EnemyGuard,
@@ -24,7 +24,7 @@ Assets/_GamePlay/
   Framework/       Bootstrap, PrefabRegistrySO, Service, Pool, Observer, ...
   Data/            PlayerStats, PrefabRegistry, Enemy/*Data
   DataCombat/      <Weapon>/<Weapon>WeaponData + *AttackData, Enemy/*AttackData
-  Prefabs/         Bootstrap, bullet, DamagePopup, ghostSpawn, UI/HUD (+ BossBar),
+  Prefabs/         Bootstrap, Arrow, DamagePopup, ghostSpawn, UI/HUD (+ BossBar),
                    Enemy/{MeleeEnemy, Axeman, Knight, Stalker, Demon, Unmaker, Imp}, Enemy/Projectiles, Enemy/Hazards
   Anim/Animation/  <Weapon>/{state}_{Weapon}.anim
   Anim/Enemies/    <Name>/{anim}_{Name}.anim + Animator<Name>.controller (sinh tự động)
@@ -47,7 +47,7 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 ### Combat
 - **Đòn đánh = `AttackData` (struct)** tạo từ `AttackDataSO` lúc ra đòn: crit roll 1 lần, `FinalDamage`, `sourceTeam`, `attackerPosition` (hướng knockback).
 - **Melee**: animation event → `PlayerAnimationAttack.FighterAttack(int)` / `SwordAttack(int)` / `FighterAirAttack()` → `WeaponAttackManager.GetAttackData(weapon, step)` → `Hitbox.CheckHit`. Hitbox dedupe theo `IDamageable` (1 đòn trúng 1 mục tiêu 1 lần).
-- **Ranged**: **không dùng animation event** — `GunAttackHandler.Attack` / `AirAttackState.Enter` gọi `PlayAttack` rồi `PlayerAnimationAttack.FireProjectile(step)` trong cùng frame (event ở đầu clip không chắc bắn lại khi phát lại cùng state). Đạn sinh tại `bulletSpawnPoint` / `airBulletSpawnPoint` = đầu nòng ở frame bắn (đuôi đạn trùng đầu nòng), bay theo world space; prefab đạn = `WeaponDataSO.projectile`.
+- **Cung (Ranged)**: **không dùng animation event** — `BowAttackHandler`: giữ nút = kéo dây (lực 0..1 theo `WeaponDataSO.bow.fullDrawTime`, clip `draw*` dài ≈ thời gian đó nên vị trí clip = lực), hướng ngắm theo D-pad (lên; xuống chỉ trên không), trái / phải lúc kéo = quay người; thả = `PlayerAnimationAttack.FireArrow(aim, charge)` + clip `shoot*`. Chạm nhanh = mũi yếu cầu vồng (`comboSteps[0]`), đầy dây = `chargedShot`: bay thẳng, xuyên `fullPierce`, cắm tường đứng thành bậc one-way (`Arrow`, tối đa `maxStuckArrows`). Trên không (`AirAttackState` mode Bow) rơi chậm `airHangTime` / lần rời đất; chạm đất lúc còn kéo => `AttackState` kéo tiếp, giữ lực. Vạch ngắm `BowAimPreview` (LineRenderer). Mũi tên va chạm bằng raycast giữa 2 frame (`targetLayer` Enemy, `stickLayer` Ground|Wall); xuất phát ở `arrowSpawnPoint` (tay cầm cung, frame kéo đầy).
 - **Nhận damage**: `Damageable.TakeDamage` theo thứ tự: chết / i-frame / cùng team → bỏ qua · `IDamageBlocker` (Shield) chặn → `OnBlocked` · trừ `Health` → `OnDamaged`. Popup, knockback, status effect, Hurt đều **nghe `OnDamaged`**, không gọi trực tiếp.
 - **Status effect**: kế thừa `StatusEffect` (Stun, Burn, Freeze), tự bật theo `AttackData.effectType` + `effectDuration`, tự dọn khi object tắt. Knockback không phải effect — luôn theo `knockbackForce`.
 - Damage & máu dùng **`int`** ở mọi nơi.
@@ -64,20 +64,20 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Boss: `BossEncounter` (object có trigger trong scene, tham chiếu boss) cho boss ngủ tới khi player vào → bật `arenaWalls`, event `Started` → `BossHealthBar` (HUD) hiện. Boss chết → `Ended`; player chết → boss reset về chỗ cũ đầy máu. Scene: `Scenes/SampleScene` (enemy thường x 9–23 → Demon x≈30.5–41.5 → Unmaker x≈42.5–52.3, tường `WallEnd` cuối map x=57).
 
 ### Service & prefab
-- `Bootstrap` (prefab trong scene) đăng ký `Service.Set<Bootstrap>` và `Service.Set<PrefabRegistrySO>`. Lấy prefab runtime: `Service.Get<PrefabRegistrySO>().bullet`.
+- `Bootstrap` (prefab trong scene) đăng ký `Service.Set<Bootstrap>` và `Service.Set<PrefabRegistrySO>`. Lấy prefab runtime: `Service.Get<PrefabRegistrySO>().hitFx`.
 - Spawn/huỷ object lặp lại (đạn, popup, ghost, enemy) qua `ObjectPool.Spawn/Recycle`, không `Instantiate/Destroy`.
 
 ## Quy ước
 
 | Chủ đề | Quy ước |
 |---|---|
-| Tên clip / state Animator | `{state}_{Weapon}` (vd `run_Sword`), combo `attack{n}_{Weapon}`, trên không `airAttack_{Weapon}`, súng `attack_Gun`. `AnimationController` log lỗi nếu thiếu state |
+| Tên clip / state Animator | `{state}_{Weapon}` (vd `run_Sword`), combo `attack{n}_{Weapon}`, trên không `airAttack_{Weapon}`; cung `draw/drawUp/shoot/shootUp_Bow`, trên không `airDraw[Up|Down]/airShoot[Up|Down]_Bow`. `AnimationController` log lỗi nếu thiếu state |
 | Tham số `int` của animation event đòn đánh | `0` = đòn trên không, `1..N` = bước combo (khớp `WeaponDataSO.comboSteps`) |
 | Rigidbody2D nhân vật | `Interpolate` (physics 50Hz vs camera mỗi frame — tắt là bị rung) |
 | Animation đòn đánh | `PlayAttack`/`PlayAirAttack` luôn phát lại từ đầu (`Play(hash, 0, 0)`) |
 | Team | `Damageable.team`: Player / Enemy / Neutral. Đòn mang `sourceTeam`; cùng team không trúng nhau |
 | Layer | 6 Player · 7 Enemy · 8 Ground · 9 Ladder · 10 Wall. `Hitbox.targetLayer` lọc va chạm |
-| Cheat | `DebugCheatPanel`: F1 Fighter · F2 Sword · F3 Gun (chỉ Editor / Development Build) |
+| Cheat | `DebugCheatPanel`: F1 Fighter · F2 Sword · F3 Bow (chỉ Editor / Development Build) |
 | Asset | Di chuyển / đổi tên asset **trong Unity** (hoặc qua MCP) để giữ GUID trong `.meta` |
 | Ngôn ngữ | Comment tiếng Việt, identifier tiếng Anh |
 
@@ -85,11 +85,13 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 
 **Thêm đòn combo cho vũ khí cận chiến**: thêm `AttackDataSO` vào `comboSteps` của `<Weapon>WeaponData` → tạo clip `attack{n}_{Weapon}` + state cùng tên trong Animator → animation event gọi `FighterAttack`/`SwordAttack` với int = `n`. Số đòn combo tự theo `comboSteps.Count`.
 
-**Thêm vũ khí mới**: thêm giá trị `WeaponType` → tạo `WeaponDataSO` (`attackStyle`, `comboSteps`, `airAttack`, `projectile` nếu Ranged) → thêm vào list `weapons` của `WeaponAttackManager` trên Player → tạo đủ clip `{state}_{Weapon}` (idle, run, jump, fall, land, dash, slide, climb, wallSlide, hit, attack..., airAttack). Melee cần thêm hàm event + hitbox trong `PlayerAnimationAttack`.
+**Thêm vũ khí mới**: thêm giá trị `WeaponType` → tạo `WeaponDataSO` (`attackStyle`, `comboSteps`, `airAttack`; Ranged: `projectile`, `chargedShot`, `bow`) → thêm vào list `weapons` của `WeaponAttackManager` trên Player → tạo đủ clip `{state}_{Weapon}` (idle, run, jump, fall, land, dash, slide, climb, wallSlide, hit, attack..., airAttack). Melee cần thêm hàm event + hitbox trong `PlayerAnimationAttack`.
 
 **Thêm loại enemy**: dựng art (mục dưới) → tạo `EnemyDataSO` + mỗi đòn 1 `EnemyAttackSO` (+ `AttackDataSO` damage) → duplicate prefab enemy có sẵn, gán data, `EnemyAnimator.animSet` = tên nhân vật, controller `Animator<Name>`, chỉnh hitbox / collider theo sprite. Hành vi mới: ưu tiên làm bằng data (đòn, phase); cần logic riêng thì thêm `IEnemyAttackHandler` hoặc `EnemyState`.
 
 **Dựng lại / thêm art enemy** (từ sprite sheet trong `Art/EnemyConcepts`): sửa cấu hình sheet trong `Tools/ArtPipeline/build.py` (toạ độ = pixel sheet gốc: `band` mỗi animation, nền ca rô `tones`/`period`, vùng xoá nhãn) → `python -I -B Tools/ArtPipeline/build.py <Name> --preview <thư mục>` (soi ảnh preview: cột cuối là onion skin) → `refresh_unity` → menu **Tools/Enemies/Import Enemy Art** (pivot/PPU + clip `{anim}_{Name}` + controller). Không sửa tay PNG trong `Art/Enemies` (bị ghi đè lần build sau). Thêm / đổi đòn dùng tư thế báo hiệu mới → khai báo chuỗi `align.chains` (vd `['tellX', 'x']`) để pipeline căn chỗ nối; đòn kết thúc lệch chỗ được tự tính `endShift` (root shift, importer ghi vào prefab).
+
+**Art player cung** (WP-01): bộ sprite player gốc là asset pack `Art/Stick Figure Character Sprites 2D` (512×512, PPU 100, pivot giữa); cung gen bằng sprite-gen từ base = sprite pistol gốc đã sửa (`SpriteGenRuns/bow`, run `runs/bow2`) → `python -I SpriteGenRuns/bow/install_bow.py` (cỡ theo đường kính đầu, nở viền bằng ref, đặt theo state pistol tương ứng) → `Art/Player/Bow/bow_{state}_{nn}.png`.
 
 **Art gen bằng sprite-gen** (EN-13, run ở `SpriteGenRuns/` ngoài git): mỗi enemy 1 run GPT image rows (`prepare` → `gen-set` → `extract`) → `python -I -B -X utf8 Tools/ArtPipeline/from_run.py <Name> SpriteGenRuns/runs/<id> --height <u> --chains tellX:x,...` (chuẩn hoá cỡ giữa row, căn chỗ nối, giữ `FX/`; `--scale state=s` đặt tay; `--upscale N` = phóng Real-ESRGAN anime ×N, PPU ×N — `Tools/ArtPipeline/upscale.py`, exe ở `~/Tools/realesrgan`, ngoài repo; hiện KHÔNG dùng cho enemy nào, xem FIX-13) → Import Enemy Art. Đổi chiều cao ⇒ chỉnh collider / hitbox prefab + soi `hitTimes`.
 
