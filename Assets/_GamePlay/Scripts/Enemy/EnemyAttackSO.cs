@@ -8,6 +8,14 @@ public enum EnemyAttackMovement
     Teleport,  // biến mất rồi hiện ra phía sau mục tiêu
 }
 
+// Đòn Teleport: hiện ra ở đâu (luôn kẹp trong đấu trường / trước tường, xem EnemyBlink)
+public enum TeleportMode
+{
+    BehindTarget,   // phía bên kia mục tiêu (mặc định, như cũ)
+    AwayFromTarget, // ra xa mục tiêu về phía còn nhiều chỗ (thoát khi bị dồn)
+    RandomInArena,  // điểm ngẫu nhiên trong đấu trường, không sát mục tiêu
+}
+
 public enum HazardPlacement
 {
     AtTarget,   // dưới chân mục tiêu
@@ -59,6 +67,32 @@ public class EnemyAttackSO : ScriptableObject
     public int minPhase;
     public int maxPhase = 99;
 
+    [Header("Ứng biến theo tình huống (nhân weight; 1 = không đổi)")]
+    [Tooltip("Mục tiêu đang ở trên không (nhảy / rơi)")]
+    [Min(0f)] public float airborneWeight = 1f;
+    [Tooltip("Mục tiêu cao hơn enemy > EnemyAttackContext.AboveHeight")]
+    [Min(0f)] public float aboveWeight = 1f;
+    [Tooltip("Mục tiêu ở sau lưng lúc chọn đòn (thường gặp ở đòn nối: player lách qua người trong lúc boss vung)")]
+    [Min(0f)] public float behindWeight = 1f;
+    [Tooltip("Vừa bị bắn tỉa (trúng đạn / mũi tên trong vài giây gần đây)")]
+    [Min(0f)] public float harassedWeight = 1f;
+    [Tooltip("> 0: vẫn dùng được khi mục tiêu lệch độ cao tới chừng này (vượt maxHeightDifference) — chống đứng trên gờ né boss")]
+    [Min(0f)] public float heightReach;
+
+    [Header("Đòn nối (combo): hết pha ra đòn thì có thể ra ngay đòn khác thay vì hồi sức")]
+    [Tooltip("Ứng viên đòn nối (lọc tầm / phase / cooldown riêng, chọn theo weight × tình huống)")]
+    public EnemyAttackSO[] followUps;
+    [Tooltip("Xác suất nối (cộng EnemyPhase.chainChanceBonus). 0 = không nối")]
+    [Range(0f, 1f)] public float followUpChance;
+    [Tooltip("Nghỉ giữa đòn này và đòn nối (thay recoveryTime); đòn nối vẫn có báo hiệu riêng")]
+    public float followUpDelay = 0.15f;
+
+    [Header("Đòn nhử: báo hiệu dở chừng rồi đổi sang đòn khác (đòn đó báo hiệu lại đủ)")]
+    [Range(0f, 1f)] public float feintChance;
+    public EnemyAttackSO feintInto;
+    [Tooltip("Đổi đòn khi báo hiệu đi được tỉ lệ này")]
+    [Range(0.1f, 0.9f)] public float feintAt = 0.5f;
+
     [Header("Damage cận chiến (để trống = đòn không chém)")]
     public AttackDataSO damage;
     [Tooltip("Tên child Hitbox của enemy; trống = attackHitbox mặc định")]
@@ -66,8 +100,10 @@ public class EnemyAttackSO : ScriptableObject
 
     [Header("Di chuyển trong pha ra đòn")]
     public EnemyAttackMovement movement;
-    [Tooltip("Lunge / Retreat: tốc độ (u/s). Teleport: khoảng cách hiện ra sau lưng mục tiêu")]
+    [Tooltip("Lunge / Retreat: tốc độ (u/s). Teleport: khoảng cách hiện ra so với mục tiêu")]
     public float moveSpeed = 8f;
+    [Tooltip("Teleport: hiện ra ở đâu")]
+    public TeleportMode teleportMode;
     [Tooltip("Khoảng thời gian di chuyển, tính từ lúc bắt đầu animation đòn (Teleport dùng moveStart)")]
     public float moveStart;
     public float moveEnd = 0.3f;

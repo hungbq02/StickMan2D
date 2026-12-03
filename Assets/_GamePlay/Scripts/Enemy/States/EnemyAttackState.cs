@@ -15,19 +15,32 @@ public class EnemyAttackState : EnemyState
     private bool teleported;
     private float poseTime = -1f;     // >= 0: đang giữ tư thế lấy đà của clip đòn tại thời điểm này
     private float telegraphTotal;
+    private int chainDepth;           // 0 = đòn mở đầu, n = đòn nối thứ n
+    private bool feintPending;        // đã gieo trúng đòn nhử: tới feintAt thì đổi sang feintInto
+    private EnemyAttackSO followUp;   // đòn nối định ra khi hết khoảng nghỉ ngắn (Recovery)
 
     public EnemyAttackSO Current => attack;
     public bool IsActiveStage => stage == Stage.Active;
+    public bool InRecovery => stage == Stage.Recovery;
 
     public EnemyAttackState(EnemyController enemy) : base(enemy) { }
 
-    public void Setup(EnemyAttackSO attackSO)
+    public void Setup(EnemyAttackSO attackSO, int depth = 0)
     {
         attack = attackSO;
+        chainDepth = depth;
     }
 
     public override void Enter()
     {
+        Begin(allowFeint: true);
+    }
+
+    private void Begin(bool allowFeint)
+    {
+        followUp = null;
+        feintPending = allowFeint && attack.feintInto != null && attack.feintInto != attack
+                       && attack.feintChance > 0f && attack.telegraphTime > 0f && Random.value < attack.feintChance;
         stage = Stage.Telegraph;
         nextHit = 0;
         teleported = false;
@@ -37,8 +50,7 @@ public class EnemyAttackState : EnemyState
         enemy.SetVelocityX(0f);
         if (enemy.HasTarget)
             enemy.FaceTowards(enemy.Target.position.x);
-        if (attack.tintTelegraph)
-            enemy.SetWindupTint(true);
+        enemy.SetWindupTint(attack.tintTelegraph); // đòn nhử có thể đổi sang đòn không tô
         var anim = enemy.Anim;
         if (anim != null && anim.Has(attack.telegraphAnim))
             enemy.PlayAnim(attack.telegraphAnim, restart: true);
@@ -72,13 +84,18 @@ public class EnemyAttackState : EnemyState
                     enemy.Anim.Hold(attack.attackAnim, poseTime);
                     enemy.Anim.SetShake(attack.telegraphShake * TelegraphProgress(timer, telegraphTotal));
                 }
+                if (feintPending && TelegraphProgress(timer, telegraphTotal) >= attack.feintAt)
+                {
+                    feintPending = false;
+                    if (TryFeint()) break;
+                }
                 if (timer <= 0f) BeginActive();
                 break;
 
             case Stage.Active:
                 activeTime += Time.deltaTime;
                 if (attack.movement == EnemyAttackMovement.Teleport && !teleported && activeTime >= attack.moveStart)
-                    TeleportBehindTarget();
+                    Teleport();
                 while (attack.hitTimes != null && nextHit < attack.hitTimes.Length && activeTime >= attack.hitTimes[nextHit])
                     enemy.ExecuteHit(attack, nextHit++);
                 if (activeTime >= activeDuration)
@@ -87,8 +104,21 @@ public class EnemyAttackState : EnemyState
 
             case Stage.Recovery:
                 timer -= Time.deltaTime;
-                if (timer <= 0f)
-                    ChangeState(enemy.HasTarget ? (EnemyState)enemy.Chase : enemy.Patrol);
+                if (timer > 0f) break;
+                if (followUp != null)
+                {
+                    EnemyAttackSO next = followUp;
+                    followUp = null;
+                    // vẫn dùng được (player chưa ra khỏi tầm / độ cao) => nối; không thì hồi sức nốt phần còn lại
+                    if (enemy.CanUseNow(next) && enemy.IsOffCooldown(next))
+                    {
+                        enemy.StartAttack(next, chainDepth + 1);
+                        break;
+                    }
+                    timer = Mathf.Max(0f, attack.recoveryTime * enemy.RecoveryMultiplier - attack.followUpDelay);
+                    if (timer > 0f) break;
+                }
+                ChangeState(enemy.HasTarget ? (EnemyState)enemy.Chase : enemy.Patrol);
                 break;
         }
     }
@@ -138,12 +168,28 @@ public class EnemyAttackState : EnemyState
         activeDuration = attack.ResolveActiveDuration(enemy.AnimLength(attack.attackAnim));
     }
 
+    // Hết pha ra đòn: có đòn nối (gieo theo followUpChance + bonus phase, chưa quá maxChainLength) thì chỉ nghỉ followUpDelay,
+    // không thì hồi sức recoveryTime × hệ số phase
     private void BeginRecovery()
     {
         stage = Stage.Recovery;
-        timer = attack.recoveryTime;
+        followUp = chainDepth < Data.maxChainLength ? enemy.ChooseFollowUp(attack) : null;
+        timer = followUp != null ? attack.followUpDelay : attack.recoveryTime * enemy.RecoveryMultiplier;
         enemy.SetVelocityX(0f);
         enemy.PlayAnim(enemy.IdleAnim);
+    }
+
+    // Đòn nhử: đang báo hiệu thì đổi sang feintInto (nếu dùng được tại chỗ + hết cooldown) — đòn mới báo hiệu lại từ đầu.
+    // Đòn bị bỏ vẫn tính cooldown.
+    private bool TryFeint()
+    {
+        EnemyAttackSO next = attack.feintInto;
+        if (!enemy.CanUseNow(next) || !enemy.IsOffCooldown(next)) return false;
+        if (enemy.Anim != null) enemy.Anim.SetShake(0f);
+        enemy.MarkAttackUsed(attack);
+        attack = next;
+        Begin(allowFeint: false);
+        return true;
     }
 
     // Mục tiêu ở phía trước và đã đủ gần => thôi lao
@@ -154,14 +200,12 @@ public class EnemyAttackState : EnemyState
         return dx >= 0f && dx <= attack.lungeStopDistance;
     }
 
-    private void TeleportBehindTarget()
+    // Hiện ra theo teleportMode (sau lưng / ra xa / ngẫu nhiên), kẹp trong đấu trường + trước tường, rồi quay về mục tiêu
+    private void Teleport()
     {
         teleported = true;
         if (!enemy.HasTarget) return;
-        float targetX = enemy.Target.position.x;
-        float side = Mathf.Sign(targetX - enemy.transform.position.x);
-        if (side == 0f) side = enemy.FacingDirection;
-        enemy.TeleportToX(targetX + side * attack.moveSpeed);
-        enemy.FaceTowards(targetX);
+        enemy.TeleportToX(enemy.ResolveTeleportX(attack));
+        enemy.FaceTowards(enemy.Target.position.x);
     }
 }

@@ -56,3 +56,10 @@ MonoBehaviour:
   summonDistance: 2
   maxSummons: 4
   guardFront: 0
+  airborneWeight: 0.5
+  harassedWeight: 2
+  followUps:
+  - {fileID: 11400000, guid: b1049b474728af84a886124b29c0374c, type: 2}
+  - {fileID: 11400000, guid: 99ece214d93c30e4797854bf6bd083c0, type: 2}
+  followUpChance: 0.3
+  followUpDelay: 0.2

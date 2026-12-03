@@ -19,7 +19,7 @@ public class EnemyHurtState : EnemyState
         timer -= Time.deltaTime;
         if (timer > 0f || !enemy.CanAct) return;
 
-        bool targetNearby = enemy.HasTarget && enemy.TargetSameLevel && enemy.TargetDistanceX <= Data.loseRange;
+        bool targetNearby = enemy.HasTarget && enemy.TargetEngageable && enemy.TargetDistanceX <= Data.loseRange;
         ChangeState(targetNearby ? (EnemyState)enemy.Chase : enemy.Patrol);
     }
 }

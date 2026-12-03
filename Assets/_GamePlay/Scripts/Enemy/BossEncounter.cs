@@ -79,7 +79,29 @@ public class BossEncounter : MonoBehaviour
         boss.Health.OnDeath += HandleBossDeath;
         boss.enabled = true;
         SetWalls(true);
+        ApplyArena();
         Started?.Invoke(this);
+    }
+
+    // Báo boss mép trong của tường đấu trường (đòn Teleport không hiện ra ngoài / trong tường).
+    // Tường ở bên trái vị trí boss lúc ngủ => mép trái, bên phải => mép phải.
+    private void ApplyArena()
+    {
+        float min = float.NegativeInfinity, max = float.PositiveInfinity;
+        float cx = bossHome.x;
+        if (arenaWalls != null)
+            foreach (GameObject w in arenaWalls)
+            {
+                if (w == null) continue;
+                foreach (Collider2D c in w.GetComponentsInChildren<Collider2D>())
+                {
+                    if (c.isTrigger || !c.enabled) continue;
+                    Bounds b = c.bounds;
+                    if (b.center.x < cx) min = Mathf.Max(min, b.max.x);
+                    else max = Mathf.Min(max, b.min.x);
+                }
+            }
+        boss.SetArena(min, max);
     }
 
     private void HandleBossDeath()

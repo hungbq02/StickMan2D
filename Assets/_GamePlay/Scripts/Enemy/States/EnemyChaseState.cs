@@ -36,7 +36,7 @@ public class EnemyChaseState : EnemyState
     {
         if (!enemy.CanAct) return;
 
-        if (!enemy.HasTarget || enemy.TargetDistanceX > Data.loseRange || !enemy.TargetSameLevel)
+        if (!enemy.HasTarget || enemy.TargetDistanceX > Data.loseRange || !enemy.TargetEngageable)
         {
             if (enemy.TargetDefeated && enemy.Anim != null && enemy.Anim.Has(Data.animTaunt))
                 ChangeState(enemy.Taunt);
@@ -46,7 +46,7 @@ public class EnemyChaseState : EnemyState
         }
 
         float dist = enemy.TargetDistanceX;
-        if (planned == null || !enemy.IsOffCooldown(planned) || dist < planned.minRange
+        if (planned == null || !enemy.IsOffCooldown(planned) || dist < planned.minRange || !enemy.ReachesTargetHeight(planned)
             || enemy.Phase < planned.minPhase || enemy.Phase > planned.maxPhase)
             planned = enemy.PlanAttack();
 

@@ -54,3 +54,7 @@ MonoBehaviour:
   summonDistance: 2
   maxSummons: 4
   guardFront: 0
+  airborneWeight: 0.6
+  feintChance: 0.3
+  feintInto: {fileID: 11400000, guid: f1b2c5285c98d7b42810c88b253c74c4, type: 2}
+  feintAt: 0.5

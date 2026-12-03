@@ -55,3 +55,4 @@ MonoBehaviour:
   maxSummons: 4
   guardFront: 0
   telegraphPoseFrame: 1
+  heightReach: 6

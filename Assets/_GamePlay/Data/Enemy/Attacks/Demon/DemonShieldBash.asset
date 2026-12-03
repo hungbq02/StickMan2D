@@ -55,3 +55,8 @@ MonoBehaviour:
   maxSummons: 4
   guardFront: 0
   telegraphPoseFrame: 1
+  followUps:
+  - {fileID: 11400000, guid: f3c1f270f41950f45985cc2874cedc6f, type: 2}
+  - {fileID: 11400000, guid: 99ece214d93c30e4797854bf6bd083c0, type: 2}
+  followUpChance: 0.35
+  followUpDelay: 0.2

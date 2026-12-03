@@ -55,3 +55,7 @@ MonoBehaviour:
   maxSummons: 4
   guardFront: 0
   telegraphPoseFrame: 1
+  harassedWeight: 2
+  feintChance: 0.25
+  feintInto: {fileID: 11400000, guid: 534d9da9083f2b646a75dd8bd2e99865, type: 2}
+  feintAt: 0.5

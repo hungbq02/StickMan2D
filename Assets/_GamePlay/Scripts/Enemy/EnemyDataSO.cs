@@ -25,6 +25,10 @@ public class EnemyPhase
     public float moveSpeedMultiplier = 1.2f;
     [Tooltip("Nhân thời gian báo hiệu + cooldown (< 1 = đánh dồn hơn)")]
     public float tempoMultiplier = 0.8f;
+    [Tooltip("Nhân thời gian hồi sức sau đòn (< 1 = ít khoảng hở hơn)")]
+    public float recoveryMultiplier = 1f;
+    [Tooltip("Cộng vào xác suất nối đòn (chỉ đòn có followUpChance > 0)")]
+    [Range(0f, 1f)] public float chainChanceBonus;
     public Color tint = Color.white;
 }
 
@@ -57,6 +61,20 @@ public class EnemyDataSO : ScriptableObject
     public List<EnemyAttackSO> attacks = new List<EnemyAttackSO>();
     [Tooltip("Nghỉ tối thiểu giữa 2 đòn bất kỳ (ngoài cooldown riêng từng đòn)")]
     public float attackInterval = 0.4f;
+    [Tooltip("Dao động ngẫu nhiên ± tỉ lệ này quanh attackInterval, gieo lại mỗi đòn (0 = đều đặn)")]
+    [Range(0f, 1f)] public float attackIntervalJitter;
+    [Tooltip("Số đòn nối tối đa liền nhau sau 1 đòn mở đầu (EnemyAttackSO.followUps)")]
+    [Min(0)] public int maxChainLength = 2;
+
+    [Header("Phản đòn khi bị dồn (counterHits = 0: tắt)")]
+    [Tooltip("Đòn ra ngay (bỏ khựng) khi trúng counterHits lần trong counterWindow giây — vẫn báo hiệu theo đòn đó")]
+    public EnemyAttackSO counterAttack;
+    [Min(0)] public int counterHits;
+    public float counterWindow = 1.5f;
+    [Tooltip("Nghỉ tối thiểu giữa 2 lần phản")]
+    public float counterCooldown = 6f;
+    [Tooltip("Bất tử chừng này giây lúc bắt đầu phản (vd lúc biến mất của đòn dịch chuyển)")]
+    public float counterInvulnerable;
 
     [Header("Hurt / Death")]
     public EnemyFlinch flinch = EnemyFlinch.Always;
@@ -92,4 +110,9 @@ public class EnemyDataSO : ScriptableObject
     }
 
     public EnemyPhase GetPhase(int phase) => phase > 0 && phase <= phases.Count ? phases[phase - 1] : null;
+
+    // Hệ số theo phase (phase 0 / không khai báo = 1, bonus 0)
+    public float TempoFor(int phase) => GetPhase(phase)?.tempoMultiplier ?? 1f;
+    public float RecoveryFor(int phase) => GetPhase(phase)?.recoveryMultiplier ?? 1f;
+    public float ChainBonusFor(int phase) => GetPhase(phase)?.chainChanceBonus ?? 0f;
 }

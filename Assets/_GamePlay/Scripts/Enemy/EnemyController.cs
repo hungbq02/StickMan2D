@@ -43,6 +43,13 @@ public class EnemyController : MonoBehaviour
     private FreezeEffect freezeEffect;
     private Death death;
     private Health targetHealth;
+    private Rigidbody2D targetBody;
+    private GroundCheck targetGround;
+    private float attackGap;                       // attackInterval đã gieo dao động cho lần tới
+    private float lastRangedHitTime = float.NegativeInfinity;
+    private readonly EnemyHitCounter hitCounter = new EnemyHitCounter();
+    private float arenaMinX = float.NegativeInfinity;
+    private float arenaMaxX = float.PositiveInfinity;
     private IEnemyAttackHandler[] attackHandlers;
     private RigidbodyType2D baseBodyType;
     private readonly Dictionary<EnemyAttackSO, float> attackUsedAt = new Dictionary<EnemyAttackSO, float>();
@@ -79,7 +86,13 @@ public class EnemyController : MonoBehaviour
 
     // Hệ số theo phase hiện tại (enrage / boss phase)
     public float SpeedMultiplier => data.GetPhase(Phase)?.moveSpeedMultiplier ?? 1f;
-    public float TempoMultiplier => data.GetPhase(Phase)?.tempoMultiplier ?? 1f;
+    public float TempoMultiplier => data.TempoFor(Phase);
+    public float RecoveryMultiplier => data.RecoveryFor(Phase);
+
+    // Vừa trúng đạn / mũi tên trong khoảng này => coi là đang bị bắn tỉa (EnemyAttackSO.harassedWeight)
+    private const float HarassMemory = 2.5f;
+    // Đòn Teleport không hiện ra sát mục tiêu hơn khoảng này
+    private const float TeleportMinGap = 1.2f;
     public string IdleAnim
     {
         get
@@ -144,6 +157,9 @@ public class EnemyController : MonoBehaviour
         HomeX = transform.position.x;
         LastAttackTime = float.NegativeInfinity;
         attackUsedAt.Clear();
+        attackGap = data.attackInterval;
+        lastRangedHitTime = float.NegativeInfinity;
+        hitCounter.Reset();
         Phase = PendingPhase = 0;
         windup = false;
         fade = 1f;
@@ -164,6 +180,11 @@ public class EnemyController : MonoBehaviour
         }
         if (Target != null && targetHealth == null)
             targetHealth = Target.GetComponent<Health>();
+        if (Target != null && targetBody == null)
+        {
+            targetBody = Target.GetComponent<Rigidbody2D>();
+            targetGround = Target.GetComponentInChildren<GroundCheck>();
+        }
         machine.Initialize(Patrol);
     }
 
@@ -214,6 +235,7 @@ public class EnemyController : MonoBehaviour
     private void HandleDamaged(int damage, AttackData attackData)
     {
         LastHitFromX = attackData.attackerPosition.x;
+        if (attackData.projectile) lastRangedHitTime = Time.time;
         if (!isActiveAndEnabled || !Health.IsAlive) return;
         EnemyState current = machine.CurrentState;
         if (current == Dead || current == PhaseChange) return;
@@ -227,6 +249,9 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        // Bị dồn đòn liên tục => phản (bỏ khựng)
+        if (TryCounter(current, attackData.attackerPosition.x)) return;
+
         bool flinch = data.flinch == EnemyFlinch.Always
                       || (data.flinch == EnemyFlinch.NotWhileAttacking && current != Attack);
         if (!flinch) return;
@@ -234,6 +259,22 @@ public class EnemyController : MonoBehaviour
         // Bị đánh từ sau lưng => quay lại
         FaceTowards(attackData.attackerPosition.x);
         machine.ChangeState(Hurt);
+    }
+
+    // Đủ counterHits lần trúng trong counterWindow => ra counterAttack ngay (không khựng). Chỉ khi đang không ra đòn
+    // (đuổi / khựng / hồi sức), đòn phản hết cooldown và dùng được tại chỗ (tầm, phase, độ cao — bị bắn từ xa không phản).
+    private bool TryCounter(EnemyState current, float attackerX)
+    {
+        EnemyAttackSO counter = data.counterAttack;
+        if (counter == null || data.counterHits <= 0) return false;
+        bool free = current == Chase || current == Hurt || (current == Attack && Attack.InRecovery);
+        bool can = free && CanAct && IsOffCooldown(counter) && CanUseNow(counter);
+        if (!hitCounter.Register(Time.time, data.counterHits, data.counterWindow, data.counterCooldown, can)) return false;
+
+        FaceTowards(attackerX);
+        if (data.counterInvulnerable > 0f) Damageable.SetInvulnerable(data.counterInvulnerable);
+        StartAttack(counter);
+        return true;
     }
 
     public void ChangeState(EnemyState state) => machine.ChangeState(state);
@@ -256,7 +297,38 @@ public class EnemyController : MonoBehaviour
 
     public bool TargetSameLevel => HasTarget && Mathf.Abs(Target.position.y - transform.position.y) <= data.maxHeightDifference;
 
-    public bool CanSeeTarget => TargetSameLevel && TargetDistanceX <= data.detectRange;
+    // Đánh được mục tiêu ở độ cao hiện tại: cùng tầm cao, hoặc có đòn heightReach với tới (chống đứng trên gờ né boss)
+    public bool TargetEngageable => TargetSameLevel
+        || (HasTarget && Mathf.Abs(Target.position.y - transform.position.y) <= EnemyAttackSelector.MaxHeightReach(data.attacks, Phase));
+
+    public bool CanSeeTarget => TargetEngageable && TargetDistanceX <= data.detectRange;
+
+    // Mục tiêu đang trên không: theo GroundCheck của player, không có thì theo vận tốc dọc
+    public bool TargetAirborne
+    {
+        get
+        {
+            if (!HasTarget) return false;
+            if (targetGround != null) return !targetGround.IsGrounded;
+            return targetBody != null && Mathf.Abs(targetBody.velocity.y) > 0.5f;
+        }
+    }
+
+    // Tình huống hiện tại để chọn đòn (tầm, độ cao, phase, trên không / ở trên / sau lưng / bị bắn tỉa)
+    public EnemyAttackContext AttackContext()
+    {
+        var ctx = EnemyAttackContext.At(TargetDistanceX, Phase);
+        if (!HasTarget) return ctx;
+        float dx = Target.position.x - transform.position.x;
+        ctx.heightDiff = Target.position.y - transform.position.y;
+        ctx.sameLevelHeight = data.maxHeightDifference;
+        ctx.airborne = TargetAirborne;
+        ctx.behind = dx * FacingDirection < -0.3f;
+        ctx.harassed = Time.time - lastRangedHitTime <= HarassMemory;
+        return ctx;
+    }
+
+    public bool ReachesTargetHeight(EnemyAttackSO attack) => EnemyAttackSelector.ReachesHeight(attack, AttackContext());
 
     // ---- Attack selection ----
 
@@ -266,7 +338,7 @@ public class EnemyController : MonoBehaviour
     // Dùng được ngay: hết khoảng nghỉ chung giữa 2 đòn + hết cooldown riêng của đòn
     public bool IsAttackReady(EnemyAttackSO attack)
     {
-        return Time.time - LastAttackTime >= data.attackInterval * TempoMultiplier && IsOffCooldown(attack);
+        return Time.time - LastAttackTime >= attackGap * TempoMultiplier && IsOffCooldown(attack);
     }
 
     public bool IsOffCooldown(EnemyAttackSO attack)
@@ -279,21 +351,37 @@ public class EnemyController : MonoBehaviour
     }
 
     // Đòn dùng được ngay (tầm, phase, cooldown) hoặc null
+    // (lọc độ cao: mục tiêu lệch quá maxHeightDifference chỉ còn đòn có heightReach)
     public EnemyAttackSO ChooseAttack()
     {
-        if (!TargetSameLevel) return null;
-        return EnemyAttackSelector.Choose(data.attacks, TargetDistanceX, Phase, IsAttackReady, Random.value);
+        if (!HasTarget) return null;
+        return EnemyAttackSelector.Choose(data.attacks, AttackContext(), IsAttackReady, Random.value);
     }
 
     // Đòn tiếp theo định dùng (hết cooldown riêng, bỏ qua tầm) — Chase tiến tới tầm của nó
     public EnemyAttackSO PlanAttack()
     {
-        return EnemyAttackSelector.Choose(data.attacks, TargetDistanceX, Phase, IsOffCooldown, Random.value, ignoreRange: true);
+        return EnemyAttackSelector.Choose(data.attacks, AttackContext(), IsOffCooldown, Random.value, ignoreRange: true);
     }
 
-    public void StartAttack(EnemyAttackSO attack)
+    // Đòn nối sau `from` (bỏ khoảng nghỉ chung, vẫn theo cooldown riêng) hoặc null
+    public EnemyAttackSO ChooseFollowUp(EnemyAttackSO from)
     {
-        Attack.Setup(attack);
+        if (from == null || !HasTarget) return null;
+        float chance = EnemyAttackSelector.FollowUpChance(from, data.ChainBonusFor(Phase));
+        if (chance <= 0f) return null;
+        return EnemyAttackSelector.ChooseFollowUp(from, AttackContext(), IsOffCooldown, chance, Random.value, Random.value);
+    }
+
+    // Đòn dùng được ngay tại chỗ với tình huống hiện tại (tầm, độ cao, phase), không xét cooldown
+    public bool CanUseNow(EnemyAttackSO attack)
+    {
+        return attack != null && HasTarget && attack.IsUsableAt(TargetDistanceX, Phase) && ReachesTargetHeight(attack);
+    }
+
+    public void StartAttack(EnemyAttackSO attack, int chainDepth = 0)
+    {
+        Attack.Setup(attack, chainDepth);
         machine.ChangeState(Attack);
     }
 
@@ -301,6 +389,8 @@ public class EnemyController : MonoBehaviour
     {
         LastAttackTime = Time.time;
         if (attack != null) attackUsedAt[attack] = Time.time;
+        if (data.attackIntervalJitter > 0f)
+            attackGap = EnemyAttackSelector.JitteredInterval(data.attackInterval, data.attackIntervalJitter, Random.value);
     }
 
     // Mốc trúng thứ hitIndex của đòn: chém bằng hitbox (nếu đòn có damage) + báo cho các handler (đạn, vùng nguy hiểm...)
@@ -417,6 +507,52 @@ public class EnemyController : MonoBehaviour
             allowed -= 0.1f;
         if (allowed <= 0.01f) return;
         TeleportToX(transform.position.x + dir * allowed);
+    }
+
+    // ---- Đấu trường (BossEncounter đặt khi vào trận) ----
+
+    // Mép trong của tường đấu trường; ±vô cực = phía đó không có tường
+    public void SetArena(float minX, float maxX)
+    {
+        arenaMinX = minX;
+        arenaMaxX = maxX;
+    }
+
+    // Điểm hiện ra của đòn Teleport: theo teleportMode, kẹp trong đấu trường (trừ nửa thân), trước tường, trên đất
+    public float ResolveTeleportX(EnemyAttackSO attack)
+    {
+        float selfX = transform.position.x;
+        if (!HasTarget) return selfX;
+        float half = bodyCollider != null ? bodyCollider.bounds.extents.x + 0.1f : 0.5f;
+        float x = EnemyBlink.ResolveX(attack.teleportMode, selfX, Target.position.x, attack.moveSpeed,
+                                      arenaMinX + half, arenaMaxX - half, TeleportMinGap, Random.value);
+        return ClampToReachable(x);
+    }
+
+    // Không xuyên tường (tia ngang ở giữa thân) và còn đất dưới chân ở điểm đến; không tìm được thì đứng yên
+    private float ClampToReachable(float x)
+    {
+        if (bodyCollider == null) return x;
+        Bounds b = bodyCollider.bounds;
+        float selfX = transform.position.x;
+        float dx = x - selfX;
+        if (Mathf.Abs(dx) < 0.01f) return selfX;
+        int dir = dx > 0f ? 1 : -1;
+        RaycastHit2D[] hits = Physics2D.RaycastAll(b.center, Vector2.right * dir, Mathf.Abs(dx) + b.extents.x, obstacleLayer);
+        foreach (RaycastHit2D h in hits) // theo khoảng cách tăng dần
+        {
+            if (h.collider == null || h.collider.isTrigger || Mathf.Abs(h.normal.x) <= 0.5f) continue;
+            float limit = h.point.x - dir * (b.extents.x + 0.05f);
+            if ((limit - x) * dir < 0f) x = limit;
+            break;
+        }
+        for (int i = 0; i < 16; i++)
+        {
+            if ((x - selfX) * dir <= 0f) break;
+            if (Physics2D.Raycast(new Vector2(x, b.min.y + 0.1f), Vector2.down, 0.6f, obstacleLayer)) return x;
+            x -= dir * 0.25f;
+        }
+        return selfX;
     }
 
     // Dịch chuyển tức thời (đòn Teleport); giữ nguyên độ cao

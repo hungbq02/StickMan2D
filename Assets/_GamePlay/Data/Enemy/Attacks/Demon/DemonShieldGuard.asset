@@ -53,3 +53,4 @@ MonoBehaviour:
   summonDistance: 2
   maxSummons: 4
   guardFront: 1
+  harassedWeight: 2.5

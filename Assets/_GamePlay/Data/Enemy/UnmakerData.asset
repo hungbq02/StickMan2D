@@ -28,6 +28,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c8e2517cc5827664c919c6c2deb425e5, type: 2}
   - {fileID: 11400000, guid: 2f7485d126b7d5749bab1dc432f47367, type: 2}
   - {fileID: 11400000, guid: 534d9da9083f2b646a75dd8bd2e99865, type: 2}
+  - {fileID: 11400000, guid: f6c83395117b4b198687c2ee2a8cbb3e, type: 2}
+  - {fileID: 11400000, guid: 8d287e10d12b4556a547beb65b8f8d5a, type: 2}
   attackInterval: 0.5
   flinch: 2
   hurtDuration: 0.2
@@ -43,6 +45,8 @@ MonoBehaviour:
     moveSpeedMultiplier: 1.1
     tempoMultiplier: 0.9
     tint: {r: 0.95, g: 0.88, b: 1, a: 1}
+    recoveryMultiplier: 0.9
+    chainChanceBonus: 0.1
   - healthFraction: 0.33
     transitionAnim: phase
     transitionTime: 0
@@ -51,9 +55,18 @@ MonoBehaviour:
     moveSpeedMultiplier: 1.3
     tempoMultiplier: 0.7
     tint: {r: 1, g: 0.78, b: 0.9, a: 1}
+    recoveryMultiplier: 0.7
+    chainChanceBonus: 0.25
   animIdle: idle
   animWalk: move
   animRun: move
   animHit: hit
   animDeath: death
   animTaunt: taunt
+  attackIntervalJitter: 0.6
+  maxChainLength: 2
+  counterAttack: {fileID: 11400000, guid: f6c83395117b4b198687c2ee2a8cbb3e, type: 2}
+  counterHits: 4
+  counterWindow: 2
+  counterCooldown: 7
+  counterInvulnerable: 0.35
