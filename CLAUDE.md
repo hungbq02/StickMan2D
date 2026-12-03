@@ -71,6 +71,16 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Tinh anh: `EnemyController.forceElite / eliteChance` + `PrefabRegistrySO.elite` (`Data/EliteSettings`): máu / damage / cỡ nhân, viền cam đỏ nhấp nháy, chết rơi bình máu.
 - SampleScene: nội dung dưới `LevelContent` (x 15–29.6 + đền x42). Đoạn x 0–14 để trống cho PlayMode test (thang x≈12.4, điểm test x=4).
 
+### Màn chơi (LV-02)
+- `Scenes/Level1`, `Level2` = bản sao SampleScene; `LevelBootstrap` (sceneLoaded) dựng màn khi có `Resources/Levels/<scene>.json`: tắt `Map` / `LevelContent` / enemy đặt sẵn, dựng terrain + prefab theo `Resources/Levels/LevelRegistry.asset` (key → prefab, yOffset), cổng ra mở khi boss chết thật. SampleScene không bị đụng.
+- Sửa màn ở `Docs/levels/build_levels.py` (`python -I -B -X utf8 Docs/levels/build_levels.py`, tự kiểm luật: bậc ≤ 2, hố ≤ 3, checkpoint trước boss), không sửa tay json. Đấu trường boss cố định theo scene (Demon 30.5–41.5, Unmaker 42.5–52.3, sàn −2.27). Sửa SampleScene ⇒ copy lại Level1/2.unity (giữ `.meta`). Chuyển scene qua `LevelBootstrap.LoadScene`.
+
+### Cooldown, âm thanh, juice
+- Skill có cooldown (`PlayerStats` `*Cooldown`): kiểm `player.SkillReady(PlayerSkill.X)` trước khi vào state / đòn, `player.StartCooldown(...)` khi dùng. Overlay nút do `TouchControls` dựng lúc chạy.
+- Âm thanh: `Sfx.Play(SfxId.X, pos)` (thêm âm: giá trị `SfxId` mới ở cuối + cấu hình trong `Tools/Audio/sfx_gen.py` rồi chạy lại — script ghi WAV + `Resources/AudioLibrary.asset`, giữ GUID). `AudioService` tự tạo, không cần đặt vào scene.
+- Juice đòn đặc biệt: `Scripts/SpecialFx/` (`ComboFx` theo `PlayerAnimationAttack.CurrentSpecial`, `HitFlash`, `CameraPunch`, `LineFx`).
+- Boss: hành vi chọn đòn bằng data trong `EnemyAttackSO` (trọng số tình huống, `heightReach`, `followUps`, `feintInto`, `teleportMode`) + `EnemyDataSO` (counter*, jitter, maxChainLength).
+
 ### Service & prefab
 - `Bootstrap` (prefab trong scene) đăng ký `Service.Set<Bootstrap>` và `Service.Set<PrefabRegistrySO>`. Lấy prefab runtime: `Service.Get<PrefabRegistrySO>().hitFx`.
 - Spawn/huỷ object lặp lại (đạn, popup, ghost, enemy) qua `ObjectPool.Spawn/Recycle`, không `Instantiate/Destroy`.
