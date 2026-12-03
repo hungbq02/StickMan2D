@@ -77,7 +77,7 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 
 ### Cooldown, âm thanh, juice
 - Skill có cooldown (`PlayerStats` `*Cooldown`): kiểm `player.SkillReady(PlayerSkill.X)` trước khi vào state / đòn, `player.StartCooldown(...)` khi dùng. Overlay nút do `TouchControls` dựng lúc chạy.
-- Âm thanh: `Sfx.Play(SfxId.X, pos)` (thêm âm: giá trị `SfxId` mới ở cuối + cấu hình trong `Tools/Audio/sfx_gen.py` rồi chạy lại — script ghi WAV + `Resources/AudioLibrary.asset`, giữ GUID). `AudioService` tự tạo, không cần đặt vào scene.
+- Âm thanh: `Sfx.Play(SfxId.X, pos)` (thêm / đổi âm: giá trị `SfxId` mới ở cuối + công thức lớp trong `Tools/Audio/sfx_import.py` từ bản thu CC0 ở `Tools/Audio/sources/` rồi chạy lại — ghi WAV + `Resources/AudioLibrary.asset`, giữ GUID; nhạc + `fire_loop` vẫn tổng hợp bằng `sfx_gen.py`). `AudioService` tự tạo, không cần đặt vào scene.
 - Juice đòn đặc biệt: `Scripts/SpecialFx/` (`ComboFx` theo `PlayerAnimationAttack.CurrentSpecial`, `HitFlash`, `CameraPunch`, `LineFx`).
 - Boss: hành vi chọn đòn bằng data trong `EnemyAttackSO` (trọng số tình huống, `heightReach`, `followUps`, `feintInto`, `teleportMode`) + `EnemyDataSO` (counter*, jitter, maxChainLength).
 
