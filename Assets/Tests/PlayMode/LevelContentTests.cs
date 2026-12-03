@@ -67,7 +67,8 @@ public class LevelContentTests
         Assert.IsTrue(shrine.IsActive);
         Assert.Greater(player.Health.Current, hp, "đền hồi máu");
         var spawn = (Vector2)typeof(PlayerController).GetField("spawnPoint", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player);
-        Assert.Less(Vector2.Distance(spawn, shrine.transform.position), 0.1f, "điểm hồi sinh = đền");
+        // không gán respawnPoint => trên chân đền 1.35 (pivot player), không kẹt trong đất
+        Assert.Less(Vector2.Distance(spawn, (Vector2)shrine.transform.position + Vector2.up * 1.35f), 0.1f, "điểm hồi sinh = chân đền + pivot player");
     }
 
     [UnityTest]

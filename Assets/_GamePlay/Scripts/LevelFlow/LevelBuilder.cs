@@ -245,14 +245,6 @@ public class LevelBuilder : MonoBehaviour
             enemies.Add(enemy);
         }
         if (go.TryGetComponent(out Breakable breakable) && p.dropChance >= 0f) SetField(breakable, "dropChance", p.dropChance);
-        if (go.TryGetComponent(out CheckpointShrine shrine))
-        {
-            // prefab không gán respawnPoint => hồi sinh ở chân đền (pivot player kẹt trong đất). Đặt điểm cao bằng pivot player.
-            var point = new GameObject("RespawnPoint").transform;
-            point.SetParent(go.transform, false);
-            point.localPosition = new Vector3(0f, LevelLayout.PlayerPivotHeight, 0f);
-            SetField(shrine, "respawnPoint", point);
-        }
     }
 
     // Field [SerializeField] private của component có sẵn (không sửa script gốc)

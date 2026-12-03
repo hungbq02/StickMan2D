@@ -10,8 +10,10 @@ public class CheckpointShrine : MonoBehaviour
     [SerializeField] private Sprite litSprite;
     [Tooltip("Lửa trên đền (tắt tới khi thắp)")]
     [SerializeField] private GameObject flame;
-    [Tooltip("Điểm hồi sinh (trống = vị trí đền)")]
+    [Tooltip("Điểm hồi sinh (trống = chân đền + respawnHeight)")]
     [SerializeField] private Transform respawnPoint;
+    [Tooltip("Khi không gán respawnPoint: độ cao pivot player so với chân đền (pivot player cao hơn chân ~1.35)")]
+    [SerializeField] private float respawnHeight = 1.35f;
     [SerializeField, Range(0f, 1f)] private float healFraction = 0.5f;
     [SerializeField] private HitFx activateFx;
 
@@ -36,7 +38,7 @@ public class CheckpointShrine : MonoBehaviour
         IsActive = true;
         SetLit(true);
         Sfx.Play(SfxId.Checkpoint, transform.position);
-        player.SetSpawnPoint(respawnPoint != null ? (Vector2)respawnPoint.position : (Vector2)transform.position);
+        player.SetSpawnPoint(respawnPoint != null ? (Vector2)respawnPoint.position : (Vector2)transform.position + Vector2.up * respawnHeight);
         if (player.Health != null) player.Health.Heal(Mathf.CeilToInt(player.Health.Max * healFraction));
         if (activateFx != null) ObjectPool.Spawn(activateFx, transform.position, Quaternion.identity).Init(1, 1f);
     }

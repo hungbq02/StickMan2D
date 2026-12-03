@@ -100,6 +100,7 @@ def level1():
     # E. Rìu con lắc đơn
     L.beat(-95, 'E rìu')
     L.put('Pendulum', -95, h=3.4)
+    L.block(-96.2, -93.8, 3.8, 3.4)    # xà treo rìu
     L.put('CheckpointShrine', -89)
     L.beat(-89, 'CP1')
     # F. Thùng nổ: dụ 2 lính đi qua thùng rồi đập / bắn
@@ -140,6 +141,7 @@ def level1():
     L.beat(4.5, 'P3 rìu+nhện')
     L.put('Pendulum', 3, h=3.4)
     L.put('Spider', 6.5, h=3.0, elite=0.1)
+    L.block(1.8, 7.7, 3.8, 3.4)        # mái thấp: điểm treo rìu + chỗ nhện bám
     L.beat(11, 'P4 bom+tự nổ')
     L.block(11, 15, 2.2, 1.6)          # bục nổi cho Lính ném bom
     L.put('Bomber', 13, on=2.2, elite=0.1)
@@ -197,6 +199,7 @@ def level2():
     L.beat(-141, 'D bia/cổng 1')
     L.put('MeleeEnemy', -145, elite=0.15)
     L.put('BowTarget', -142, h=4.6, links=['gate1'])
+    L.block(-142.6, -141.4, 4.6, 4.2)  # gờ đỡ bia (không lơ lửng)
     L.put('Gate', -138, pid='gate1')
     L.block(-138.5, -137.5, 18.3, 3.0)           # tường trên cổng (không nhảy qua được)
     L.put('CheckpointShrine', -134)
@@ -216,6 +219,7 @@ def level2():
     # G. Nhảy xuống, rìu, hố dài với bục sụp + tháp tên bắn ngang
     L.beat(-90, 'G rìu')
     L.put('Pendulum', -90, h=3.4)
+    L.block(-91.2, -88.8, 3.8, 3.4)    # xà treo rìu
     L.beat(-81, 'H bục sụp + tháp tên')
     for x in (-86.2, -83.0, -79.8, -76.6):
         L.put('CrumblePlatform', x, on=0.4)
@@ -231,6 +235,7 @@ def level2():
     L.put('Exploder', -49, elite=0.2)
     L.block(-50, -46, 5.0, 4.4)                  # mái che bia
     L.put('BowTarget', -48, on=5.0, h=0.8, links=['gate2'])
+    L.block(-48.3, -47.7, 5.8, 5.0)    # bệ đỡ bia trên mái
     L.put('ArrowTurret', -45.5, facing=-1)
     L.put('Gate', -44, pid='gate2')
     L.block(-44.5, -43.5, 18.3, 3.0)
@@ -259,6 +264,7 @@ def level2():
     L.beat(-2.5, 'L rìu đôi')
     L.put('Pendulum', -5, h=3.4)
     L.put('Pendulum', 0, h=3.4, phase=1.58)
+    L.block(-6.2, 1.2, 3.8, 3.4)       # xà chung cho rìu đôi
     L.beat(6, 'Knight tinh anh')
     L.put('Knight', 6, force_elite=True)
     L.block(10, 14, 2.4, 1.8)

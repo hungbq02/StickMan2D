@@ -92,9 +92,25 @@
   },
   {
    "type": "block",
+   "x0": -96.2,
+   "x1": -93.8,
+   "top": 1.53,
+   "bottom": 1.13,
+   "assist": ""
+  },
+  {
+   "type": "block",
    "x0": -74,
    "x1": -66,
    "top": 2.73,
+   "bottom": 1.13,
+   "assist": ""
+  },
+  {
+   "type": "block",
+   "x0": 1.8,
+   "x1": 7.7,
+   "top": 1.53,
    "bottom": 1.13,
    "assist": ""
   },

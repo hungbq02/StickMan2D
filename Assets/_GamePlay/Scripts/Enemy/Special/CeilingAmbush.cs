@@ -9,7 +9,10 @@ public class CeilingAmbush : MonoBehaviour
     [SerializeField] private float triggerRange = 1.6f;
     [Tooltip("Sợi tơ: SpriteRenderer drawMode Tiled, pivot giữa")]
     [SerializeField] private SpriteRenderer silk;
+    [Tooltip("Độ dài tơ tối đa; có trần (ceilingMask) gần hơn thì tơ dừng ở mặt dưới trần")]
     [SerializeField] private float silkLength = 6f;
+    [Tooltip("Lớp coi là trần để bám tơ (0 = Ground + Wall)")]
+    [SerializeField] private LayerMask ceilingMask;
     [SerializeField] private string hangAnim = "hang";
     [SerializeField] private string dropAnim = "drop";
 
@@ -56,11 +59,21 @@ public class CeilingAmbush : MonoBehaviour
     private void Hang()
     {
         if (!hanging) return;
+        anchor = FindAnchor(); // chạy sau 1 frame: collider địa hình dựng lúc load màn đã vào physics
         enemy.Suspended = true;
         enemy.Rigidbody.bodyType = RigidbodyType2D.Kinematic;
         enemy.Rigidbody.velocity = Vector2.zero;
         enemy.PlayAnim(hangAnim, true);
         SetFlipped(true);
+    }
+
+    // Điểm bám tơ: mặt dưới trần gần nhất phía trên (mái thấp), không có thì treo silkLength
+    private Vector3 FindAnchor()
+    {
+        int mask = ceilingMask.value != 0 ? ceilingMask.value : LayerMask.GetMask("Ground", "Wall");
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.up, silkLength, mask);
+        return hit.collider != null ? new Vector3(transform.position.x, hit.point.y, transform.position.z)
+                                    : transform.position + Vector3.up * silkLength;
     }
 
     // Lật hình + dời collider xuống vùng hình lật (giữ chỗ trúng đòn khớp hình)
