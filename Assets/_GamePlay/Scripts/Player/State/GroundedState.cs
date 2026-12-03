@@ -36,15 +36,15 @@ public abstract class GroundedState : State
             ChangeState(States.Climb);
             return;
         }
-        //slide
-        if (input.SlidePressed && groundCheck.IsGrounded)
+        //slide (đang hồi chiêu => không dùng nút, bấm vẫn buffer tới khi hồi xong / hết buffer)
+        if (input.SlidePressed && groundCheck.IsGrounded && player.SkillReady(PlayerSkill.Slide))
         {
             input.ConsumeSlide();
             ChangeState(States.Slide);
             return;
         }
         //dash
-        if (input.DashPressed && groundCheck.IsGrounded)
+        if (input.DashPressed && groundCheck.IsGrounded && player.SkillReady(PlayerSkill.Dash))
         {
             input.ConsumeDash();
             ChangeState(States.Dash);
@@ -54,7 +54,7 @@ public abstract class GroundedState : State
         if (input.AttackPressed || input.AttackHeld) // giữ nút = đánh liên tục (combo mới) / cung: kéo dây mũi kế
         {
             input.ConsumeAttack();
-            // giữ lên + đánh = hất tung (thang đã được xét ở trên: đứng ở thang thì lên = leo)
+            // giữ lên + đánh = hất tung (thang đã được xét ở trên: đứng ở thang thì lên = leo); đang hồi chiêu => đánh thường
             if (input.MoveDirectionY > 0) EnterAttack(w => w.launcher);
             else ChangeState(States.Attack);
             return;

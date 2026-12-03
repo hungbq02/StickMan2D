@@ -17,6 +17,7 @@ public class DashState : State
         base.Enter();
 
         dashTime = 0f;
+        player.StartCooldown(PlayerSkill.Dash); // mọi đường vào dash (đất / không / huỷ đòn) đều qua đây
         dashDirection = new Vector2(player.FacingDirection, 0f);
         player.Collider.enabled = false; // Disable collider during dash
 

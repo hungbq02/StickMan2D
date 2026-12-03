@@ -27,6 +27,12 @@ MonoBehaviour:
   slideHeightMultiplier: 0.5
   climbSpeed: 5
   attackComboCooldown: 0.4
+  dashCooldown: 0.6
+  slideCooldown: 0.8
+  dashAttackCooldown: 2.5
+  slideAttackCooldown: 3
+  launcherCooldown: 4
+  slamCooldown: 5
   hurtDuration: 0.3
   invincibilityDuration: 0.8
   groundDeceleration: 40

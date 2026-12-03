@@ -69,6 +69,21 @@ public class PlayerStatsSO : ScriptableObject
     [Tooltip("Gia tốc hãm ngang (unit/s²) sau khi hết bước tới")]
     public float attackDeceleration = 30f;
 
+    [Header("Cooldown (giây, tính từ lúc dùng; 0 = không hồi chiêu)")]
+    [Tooltip("Dash (dài dashDuration 0.15s) => còn ~0.45s chờ: né 1 đòn / nối 1 chuỗi combo, không lướt liên tục xuyên quái. " +
+             "Dash trên không vẫn chỉ 1 lần / lần rời đất (CanDash), cộng thêm hồi chiêu này")]
+    public float dashCooldown = 0.6f;
+    [Tooltip("Slide (dài slideDuration 0.2s, thu collider chui dưới đòn) => hơi lâu hơn dash")]
+    public float slideCooldown = 0.8f;
+    [Tooltip("Đòn lướt (đánh lúc dash). Đang hồi => đánh thường")]
+    public float dashAttackCooldown = 2.5f;
+    [Tooltip("Đòn trượt (đánh lúc slide). Đang hồi => đánh thường")]
+    public float slideAttackCooldown = 3f;
+    [Tooltip("Hất tung (lên + đánh): mở chuỗi đánh trên không ~2-3s => hồi 4s, mỗi lượt combo 1 lần. Đang hồi => đánh thường")]
+    public float launcherCooldown = 4f;
+    [Tooltip("Đập (xuống + đánh trên không): sóng chấn diện rộng, mạnh nhất => hồi 5s. Đang hồi => đòn trên không thường")]
+    public float slamCooldown = 5f;
+
     [Header("Hurt")]
     [Tooltip("Thời gian mất điều khiển sau khi trúng đòn (giây)")]
     public float hurtDuration = 0.3f;
@@ -81,4 +96,19 @@ public class PlayerStatsSO : ScriptableObject
     [Header("Death")]
     [Tooltip("Thời gian (giây) từ lúc hết máu tới lúc hồi sinh tại điểm xuất phát")]
     public float respawnDelay = 2f;
+
+    // Thời lượng hồi chiêu của kỹ năng (SkillCooldowns đọc mỗi lần dùng)
+    public float CooldownOf(PlayerSkill skill)
+    {
+        switch (skill)
+        {
+            case PlayerSkill.Dash: return dashCooldown;
+            case PlayerSkill.Slide: return slideCooldown;
+            case PlayerSkill.DashAttack: return dashAttackCooldown;
+            case PlayerSkill.SlideAttack: return slideAttackCooldown;
+            case PlayerSkill.Launcher: return launcherCooldown;
+            case PlayerSkill.Slam: return slamCooldown;
+            default: return 0f;
+        }
+    }
 }

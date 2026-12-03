@@ -39,6 +39,11 @@ public class PlayerController : MonoBehaviour
 
     public bool CanDash { get; private set; } = true;
 
+    // Hồi chiêu dash / slide / đòn đặc biệt (thời lượng: stats.*Cooldown). Hồi sinh => sẵn sàng hết
+    public SkillCooldowns Cooldowns { get; private set; }
+    public bool SkillReady(PlayerSkill skill) => Cooldowns.IsReady(skill, Time.time);
+    public void StartCooldown(PlayerSkill skill) => Cooldowns.Start(skill, Time.time);
+
     public Damageable Damageable { get; private set; }
     public Health Health { get; private set; }
     private StunEffect stunEffect;
@@ -78,6 +83,7 @@ public class PlayerController : MonoBehaviour
         Health = GetComponent<Health>();
         stunEffect = GetComponent<StunEffect>();
         spawnPoint = transform.position;
+        Cooldowns = new SkillCooldowns(skill => stats != null ? stats.CooldownOf(skill) : 0f);
 
         originalSizeCollider = Collider.size;
         originalOffsetCollider = Collider.offset;
@@ -197,6 +203,7 @@ public class PlayerController : MonoBehaviour
         foreach (var effect in GetComponents<StatusEffect>())
             effect.Stop();
         InputHandler.ClearBuffer();
+        Cooldowns.ResetAll();
         Health.Revive();
         Damageable.SetInvulnerable(stats.invincibilityDuration);
     }

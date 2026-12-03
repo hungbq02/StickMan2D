@@ -40,7 +40,9 @@ public class AirAttackState : State
         weapon = player.WeaponManager.CurrentType;
         WeaponDataSO weaponData = player.WeaponAttackManager.GetWeaponData(weapon);
         bool ranged = weaponData != null && weaponData.attackStyle == AttackStyle.Ranged;
-        bool wantSlam = !ranged && player.InputHandler.MoveDirectionY < 0 && weaponData != null && weaponData.slam.IsSet;
+        // đập đang hồi chiêu => đòn trên không thường (đá chéo / chém)
+        bool wantSlam = !ranged && player.InputHandler.MoveDirectionY < 0 && weaponData != null && weaponData.slam.IsSet
+                        && player.SkillReady(PlayerSkill.Slam);
 
         diveHits.Clear();
         diveTime = 0f;
@@ -54,7 +56,11 @@ public class AirAttackState : State
         if (mode == Mode.Dive || mode == Mode.Slam)
         {
             player.AnimationAttack.DiveActive = true;
-            if (mode == Mode.Slam) player.AnimationAttack.ActiveOverride = weaponData.slam.data;
+            if (mode == Mode.Slam)
+            {
+                player.AnimationAttack.ActiveOverride = weaponData.slam.data;
+                player.StartCooldown(PlayerSkill.Slam);
+            }
             float speed = stats.diveSpeed * (mode == Mode.Slam ? stats.slamSpeedMultiplier : 1f);
             diveVelocity = DiveDirection(player.FacingDirection, mode == Mode.Slam, stats.diveDownRatio) * speed;
             player.Rigidbody.velocity = diveVelocity;

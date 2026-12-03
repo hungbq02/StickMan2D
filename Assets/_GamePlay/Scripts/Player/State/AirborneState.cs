@@ -32,8 +32,8 @@ public abstract class AirborneState : State
     {
         var input = player.InputHandler;
 
-        //dash
-        if (input.DashPressed && player.CanDash)
+        //dash (1 lần / lần rời đất + hồi chiêu; đang hồi => không dùng nút, không mất lượt dash trên không)
+        if (input.DashPressed && player.CanDash && player.SkillReady(PlayerSkill.Dash))
         {
             input.ConsumeDash();
             player.UseDash();

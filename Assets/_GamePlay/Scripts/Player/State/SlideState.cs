@@ -16,6 +16,7 @@ public class SlideState : State
     {
         base.Enter();
         slideTime = 0f;
+        player.StartCooldown(PlayerSkill.Slide);
         player.ShrinkColliderHeight(player.stats.slideHeightMultiplier);
 
         slideDirection = new Vector2(player.FacingDirection, 0f);

@@ -25,8 +25,24 @@ public class AttackState : State
     }
 
     // Gọi ngay trước ChangeState(States.Attack): lần vào kế tiếp ra đòn đặc biệt (dash / slide attack, hất tung)
-    // thay cho combo. Vũ khí không phải melee / không có đòn đó => đánh thường.
-    public void QueueSpecial(SpecialMove move) => pendingSpecial = move;
+    // thay cho combo. Vũ khí không phải melee / không có đòn đó / đòn đang hồi chiêu => đánh thường.
+    public void QueueSpecial(SpecialMove move)
+    {
+        PlayerSkill? skill = SkillOf(move);
+        pendingSpecial = skill.HasValue && !player.SkillReady(skill.Value) ? null : move;
+    }
+
+    // Đòn đặc biệt -> kỹ năng hồi chiêu (so với các ô của vũ khí đang cầm)
+    private PlayerSkill? SkillOf(SpecialMove move)
+    {
+        if (move == null) return null;
+        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(player.WeaponManager.CurrentType);
+        if (weapon == null) return null;
+        if (move == weapon.dashAttack) return PlayerSkill.DashAttack;
+        if (move == weapon.slideAttack) return PlayerSkill.SlideAttack;
+        if (move == weapon.launcher) return PlayerSkill.Launcher;
+        return null;
+    }
 
     public override void Enter()
     {
@@ -48,6 +64,8 @@ public class AttackState : State
         {
             player.AnimationAttack.ActiveOverride = special.data;
             melee.AttackSpecial(special);
+            PlayerSkill? skill = SkillOf(special);
+            if (skill.HasValue) player.StartCooldown(skill.Value);
         }
         else
         {
@@ -168,13 +186,13 @@ public class AttackState : State
             Leave(States.Jump);
             return;
         }
-        if (input.DashPressed && groundCheck.IsGrounded && AttackCancel.Allows(data, CancelAction.Dash, sinceHit))
+        if (input.DashPressed && groundCheck.IsGrounded && player.SkillReady(PlayerSkill.Dash) && AttackCancel.Allows(data, CancelAction.Dash, sinceHit))
         {
             input.ConsumeDash();
             Leave(States.Dash);
             return;
         }
-        if (input.SlidePressed && groundCheck.IsGrounded && AttackCancel.Allows(data, CancelAction.Slide, sinceHit))
+        if (input.SlidePressed && groundCheck.IsGrounded && player.SkillReady(PlayerSkill.Slide) && AttackCancel.Allows(data, CancelAction.Slide, sinceHit))
         {
             input.ConsumeSlide();
             Leave(States.Slide);
