@@ -1,0 +1,70 @@
+using System.Collections;
+using UnityEngine;
+
+// Cổng ra cuối màn: khoá (mờ) tới khi boss của màn bị hạ (BossEncounter.Ended + boss hết máu).
+// BossEncounter.Ended còn bắn khi player chết giữa trận => phải kiểm boss đã chết thật.
+// Player bước vào cổng đã mở => thông báo qua màn rồi nạp scene kế.
+[RequireComponent(typeof(Collider2D))]
+public class LevelExit : MonoBehaviour
+{
+    [SerializeField] private SpriteRenderer body;
+    [SerializeField] private Color lockedColor = new Color(0.35f, 0.35f, 0.4f, 0.6f);
+    [SerializeField] private float loadDelay = 2.5f;
+
+    private BossEncounter encounter;
+    private LevelLayout layout;
+    private LevelMessageUI message;
+    private bool used;
+
+    public bool Unlocked { get; private set; }
+
+    public void Init(LevelLayout levelLayout, BossEncounter bossEncounter, SpriteRenderer sprite, LevelMessageUI ui)
+    {
+        layout = levelLayout;
+        encounter = bossEncounter;
+        body = sprite;
+        message = ui;
+        GetComponent<Collider2D>().isTrigger = true;
+        // không có boss (scene thiếu) => mở luôn để vẫn qua màn được
+        SetUnlocked(encounter == null);
+    }
+
+    private void OnEnable() => BossEncounter.Ended += HandleEnded;
+    private void OnDisable() => BossEncounter.Ended -= HandleEnded;
+
+    private void HandleEnded(BossEncounter e)
+    {
+        if (Unlocked || e != encounter || e.Boss == null || e.Boss.Health == null || e.Boss.Health.IsAlive) return;
+        SetUnlocked(true);
+        if (message != null) message.Show("", "The exit is open  >>", 2.5f);
+    }
+
+    public void SetUnlocked(bool on)
+    {
+        Unlocked = on;
+        if (body != null) body.color = on ? Color.white : lockedColor;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!Unlocked || used) return;
+        var player = other.GetComponentInParent<PlayerController>();
+        if (player == null || player.IsDead) return;
+        used = true;
+        StartCoroutine(Complete(player));
+    }
+
+    private IEnumerator Complete(PlayerController player)
+    {
+        player.Damageable.SetInvulnerable(loadDelay + 5f); // không chết vì đạn / bom còn bay trong lúc chờ nạp
+        bool final = layout != null && layout.finalLevel;
+        if (message != null)
+        {
+            if (final) message.Show("VICTORY!", "Thanks for playing", 0f);
+            else message.Show("LEVEL COMPLETE", layout != null ? layout.subtitle : "", 0f);
+        }
+        yield return new WaitForSecondsRealtime(final ? loadDelay * 2f : loadDelay);
+        string next = layout != null ? layout.nextScene : null;
+        if (!string.IsNullOrEmpty(next)) LevelBootstrap.LoadScene(next);
+    }
+}

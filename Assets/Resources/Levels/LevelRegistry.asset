@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67e193e8596e41e8ac56784de281988e, type: 3}
+  m_Name: LevelRegistry
+  m_EditorClassIdentifier: 
+  prefabs:
+  - key: Crate
+    prefab: {fileID: 7571243622869687476, guid: 253f5daa1d34f1e438fcc82107953d76, type: 3}
+    yOffset: 0
+  - key: Pot
+    prefab: {fileID: 5450494343351659412, guid: c52ab0b92d9b25f419f4439a4ab4efb2, type: 3}
+    yOffset: 0
+  - key: ExplosiveBarrel
+    prefab: {fileID: 413156406289641827, guid: d1c4c05f9f2ba104d983ebd4a2083618, type: 3}
+    yOffset: 0
+  - key: SpikeTrap
+    prefab: {fileID: 7609805492564681176, guid: 51c99f87035ea0244a5ea1094e858f9a, type: 3}
+    yOffset: 0
+  - key: Pendulum
+    prefab: {fileID: 450196249726112317, guid: eb5962687c4bf0b41820d120d284ef2c, type: 3}
+    yOffset: 0
+  - key: CrumblePlatform
+    prefab: {fileID: 8929055516319747686, guid: 12d82d24f2b44d54e99c2d8772c7a07e, type: 3}
+    yOffset: -0.17
+  - key: ArrowTurret
+    prefab: {fileID: 9083391778795511029, guid: ff38e976b1e2e2747b84c4392b1ffa72, type: 3}
+    yOffset: 0.45
+  - key: BowTarget
+    prefab: {fileID: 9106343872545088022, guid: 540f5da4d76814b43b3fbbecdb8566f7, type: 3}
+    yOffset: 0
+  - key: Gate
+    prefab: {fileID: 6131036852289383223, guid: c388ebb170bbb384a9de638d00502a7f, type: 3}
+    yOffset: 0
+  - key: CheckpointShrine
+    prefab: {fileID: 2878598171991477617, guid: 0ce8050161af9e444b80c7b5b2fbf50a, type: 3}
+    yOffset: 0
+  - key: HealthPickup
+    prefab: {fileID: 2958085787942822421, guid: b78b8f5a05681654ebdd4792685b1ed2, type: 3}
+    yOffset: 0
+  - key: MeleeEnemy
+    prefab: {fileID: 390279800019522145, guid: d65fc832311ef174b81027b397cff743, type: 3}
+    yOffset: 0
+  - key: Axeman
+    prefab: {fileID: 390279800019522145, guid: 62259acd21168274c85225f932afc985, type: 3}
+    yOffset: 0
+  - key: Knight
+    prefab: {fileID: 390279800019522145, guid: 86bf711a3280d74408b4bd4dfcd07fa8, type: 3}
+    yOffset: 0
+  - key: Stalker
+    prefab: {fileID: 390279800019522145, guid: 3ac40f1f98caec148a942ea6aa559481, type: 3}
+    yOffset: 0
+  - key: Imp
+    prefab: {fileID: 390279800019522145, guid: da02403eded6e0846bb3fa463e97f939, type: 3}
+    yOffset: 0
+  - key: Spider
+    prefab: {fileID: 390279800019522145, guid: 1c23481c6674ccc40be74a2d0739ad74, type: 3}
+    yOffset: 0
+  - key: Shieldbearer
+    prefab: {fileID: 390279800019522145, guid: dfe6374ded634e149909f99cf8d62f20, type: 3}
+    yOffset: 0
+  - key: Bomber
+    prefab: {fileID: 390279800019522145, guid: d8e31ac62e5198f4593094ec53a16d48, type: 3}
+    yOffset: 0
+  - key: Exploder
+    prefab: {fileID: 390279800019522145, guid: 72f9321e1e861c1449f04423480f7590, type: 3}
+    yOffset: 0
+  ground: {fileID: 21300000, guid: aa8b10c1ae8d5e5429c387f78a19a77f, type: 3}
+  wall: {fileID: 21300000, guid: bebe70087cb5ec649b6ccd2d62b00a63, type: 3}
+  ladder: {fileID: 21300000, guid: e615eeb1188eada46ae9bf608c6fffad, type: 3}
+  solid: {fileID: 21300000, guid: 09bfd6603a5982b46b947e05b0fe9727, type: 3}
+  exitGate: {fileID: 21300000, guid: 5037338e06921db41b885c6d42e96048, type: 3}
+  fill: {r: 0.07, g: 0.05, b: 0.11, a: 1}
+  pit: {r: 0.01, g: 0.01, b: 0.02, a: 1}
+  themes:
+  - name: L2
+    sky: {fileID: 21300000, guid: fb8b912821afeab40b1fc975167cada0, type: 3}
+    groundTint: {r: 0.86, g: 0.74, b: 0.62, a: 1}
+    farTint: {r: 0.92, g: 0.78, b: 0.66, a: 1}
+    midTint: {r: 0.82, g: 0.68, b: 0.56, a: 1}
+    fill: {r: 0.1, g: 0.07, b: 0.05, a: 1}
