@@ -1,8 +1,9 @@
+using Kore.Utils.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm. Nghe event, không poll Health.
+// HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm + nút bình máu (dựng lúc chạy). Nghe event, không poll Health.
 public class PlayerHUD : MonoBehaviour
 {
     [Tooltip("Để trống => tự tìm PlayerController trong scene")]
@@ -17,6 +18,16 @@ public class PlayerHUD : MonoBehaviour
 
     [Header("Weapon")]
     [SerializeField] private TextMeshProUGUI weaponText;
+
+    [Header("Nút bình máu (dựng lúc chạy, neo góc phải dưới như cụm nút cảm ứng)")]
+    [Tooltip("Object cha của nút (tìm theo tên con của HUD)")]
+    [SerializeField] private string potionParent = "SafeAreaPanel";
+    [Tooltip("Nền nút (vòng tròn trơn, icon bình máu vẽ đè lên)")]
+    [SerializeField] private Sprite potionButtonSprite;
+    [Tooltip("Nút có sẵn để lấy màu / tỉ lệ ảnh (cùng kiểu với các nút khác)")]
+    [SerializeField] private string potionStyleFrom = "BtnSwap";
+    [SerializeField] private Vector2 potionButtonPosition = new Vector2(-680f, 340f);
+    [SerializeField] private float potionButtonSize = 120f;
 
     private Health health;
     private float targetFill = 1f;
@@ -42,6 +53,36 @@ public class PlayerHUD : MonoBehaviour
 
         player.WeaponManager.OnWeaponChanged += HandleWeaponChanged;
         HandleWeaponChanged(player.WeaponManager.CurrentType);
+        CreatePotionButton();
+    }
+
+    private void CreatePotionButton()
+    {
+        var parent = FindChild(transform, potionParent) as RectTransform;
+        if (parent == null)
+        {
+            Debug.LogWarning($"[PlayerHUD] Không thấy '{potionParent}' — bỏ qua nút bình máu");
+            return;
+        }
+        Transform styleSource = FindChild(transform, potionStyleFrom);
+        var registry = Service.Get<PrefabRegistrySO>();
+        SpriteRenderer potionArt = registry != null && registry.healthPickup != null
+            ? registry.healthPickup.GetComponentInChildren<SpriteRenderer>() : null;
+        Image style = styleSource != null ? styleSource.GetComponent<Image>() : null;
+        PotionButton.Create(parent, player, potionButtonSprite != null ? potionButtonSprite : style != null ? style.sprite : null,
+            style != null ? style.color : Color.white, potionArt != null ? potionArt.sprite : null, healthText != null ? healthText.font : null,
+            potionButtonPosition, potionButtonSize);
+    }
+
+    private static Transform FindChild(Transform root, string name)
+    {
+        foreach (Transform child in root)
+        {
+            if (child.name == name) return child;
+            Transform found = FindChild(child, name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private void OnDestroy()

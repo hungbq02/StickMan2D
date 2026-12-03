@@ -667,6 +667,7 @@ MonoBehaviour:
     m_NumAlphaKeys: 2
   fillSpeed: 2
   weaponText: {fileID: 114205516193530597}
+  potionButtonSprite: {fileID: 21300000, guid: ec3933776f8a4005a78aacb8aff161c0, type: 3}
 --- !u!1 &2153349512760963209
 GameObject:
   m_ObjectHideFlags: 0

@@ -150,4 +150,27 @@ public class LevelContentTests
         Assert.IsFalse(sr.flipY, "rơi thì đứng thẳng lại");
         Assert.Less(Mathf.Abs(sr.bounds.center.y - visualY), 0.35f, "bỏ lật không làm hình nhảy chỗ");
     }
+
+    [UnityTest]
+    public IEnumerator HealthPickup_GoesToPouch_ThenPotionButtonHeals()
+    {
+        var registry = Kore.Utils.Core.Service.Get<PrefabRegistrySO>();
+        Assert.IsNotNull(registry.healthPickup);
+        Assert.IsNotNull(Object.FindObjectOfType<PotionButton>(), "HUD dựng nút bình máu");
+        player.Damageable.TakeDamage(Hit(40, (Vector2)player.transform.position + Vector2.right, Team.Enemy));
+        yield return new WaitForSeconds(1f);
+        int hp = player.Health.Current;
+        Assert.Less(hp, player.Health.Max);
+
+        var pickup = ObjectPool.Spawn(registry.healthPickup, player.transform.position, Quaternion.identity);
+        yield return new WaitForSeconds(0.5f);
+        Assert.IsFalse(pickup.gameObject.activeSelf, "chạm bình => nhặt");
+        Assert.AreEqual(1, player.Potions.Count, "bình vào túi");
+        Assert.AreEqual(hp, player.Health.Current, "nhặt không hồi máu ngay");
+
+        Assert.IsTrue(player.TryUsePotion());
+        Assert.Greater(player.Health.Current, hp, "uống bình hồi máu");
+        Assert.AreEqual(0, player.Potions.Count);
+        Assert.IsFalse(player.TryUsePotion(), "hết bình");
+    }
 }

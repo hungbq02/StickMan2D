@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**90 xong · 4 làm một phần · 3 còn lại** (tổng 97)
+**91 xong · 4 làm một phần · 3 còn lại** (tổng 98)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 | 7. Tổ chức project | 6 | 05 | 08 |
 | 8. Enemy roster & boss ✅ | 9 | — | — |
 | 9. Asset & visual | 3 | 04, 05, 06 | — |
-| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, FIX-14, LV-01, SK-01, GS-04, CB-17, EN-18, LV-02 | MAP-02 | EQ-02, AS-08 |
+| 10. Cảm giác chơi (mới) | IN-01, AS-07, CB-11, CB-12, IN-02, AS-09, AS-10, FIX-13, IN-03, SM-08, SM-09, IN-04, CB-13, CB-14, CB-15, CB-16, AN-05, EN-17, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, FIX-14, LV-01, SK-01, GS-04, CB-17, EN-18, LV-02, IT-01 | MAP-02 | EQ-02, AS-08 |
 
 ---
 
@@ -249,6 +249,7 @@ Các thay đổi hành vi có chủ đích — kiểm tra cảm giác chơi, ch�
 | Âm thanh (GS-04, GS-04b) | Câm | SFX thu thật CC0 (91 clip / 32 mã) + nhạc nền tổng hợp. Cần nghe: âm lượng giữa các âm, đòn / trúng có hợp không, nhạc có quá đơn điệu không. Dựng lại: `python -I -B -X utf8 Tools/Audio/sfx_import.py` (công thức lớp + RMS mục tiêu trong script); file nghe thử tất cả: chạy script rồi ghép theo `LIBRARY` |
 | Juice đòn đặc biệt (CB-17) | Đòn đặc biệt giống đòn thường | Chớp trắng mục tiêu, giật camera theo hướng đòn, vệt tốc độ / vòng sóng chấn. Cần soi: có quá chói / rung khó chịu không, shader chớp có hiện trên điện thoại không |
 | Boss linh hoạt (EN-18) | Boss đánh theo vòng cố định, đứng trên gờ là né được | Chọn đòn theo vị trí player (trên không / trên đầu / sau lưng / bắn tỉa từ xa), nối đòn, đòn nhử, phản đòn khi bị đánh dồn 3–4 phát, teleport không ra ngoài tường. Cần soi: độ khó tăng có quá tay không, phản đòn có công bằng (có báo hiệu) không |
+| Túi bình máu (IT-01) | Chạm bình là hồi máu ngay | Bình cất vào túi (tối đa 3), bấm nút bình (PC: H) để uống. Cần soi: vị trí nút có dễ bấm / bấm nhầm Slide không, 3 bình có quá nhiều không |
 | 2 màn (LV-02) | 1 scene thử | Level1 → Demon → cổng ra → Level2 → Unmaker → VICTORY → Level1. Cần soi: nhịp gai / rìu, giếng bật tường L2 x−125..−120, bắn bia từ gờ L2 x−55, độ khó tinh anh L2, rơi vực hồi sinh ở checkpoint, hình terrain dựng bằng code, chuyển màn |
 | Cung thay súng (WP-01) | Súng bấm bắn ngang | Chạm nút ⇒ mũi yếu cầu vồng; giữ ⇒ kéo dây (vạch ngắm dài dần, đầy dây loé sáng + rung) rồi thả ⇒ mũi thẳng xuyên 3 mục tiêu, cắm tường đứng lên được; rê ngón cái trên nút đánh khi kéo ⇒ bắn theo hướng rê (WP-03, núm chạy theo ngón), mục tiêu gần hướng ngắm được nắn về (hỗ trợ ngắm); không rê thì D-pad lên / xuống; đang kéo dây vẫn đi chậm bằng D-pad, ngắm ngược hướng đi thì đi lùi (WP-04); kéo dây trên không rơi chậm; trái / phải lúc kéo quay người. Cần soi: cung nghiêng có tự nhiên không, tay kéo dây đọc rõ không; rê ngắm có dễ không (dead zone 40, `dragDeadZone`), hỗ trợ ngắm có quá dính / quá lỏng không (`assistCone` 15°, `assistRange` 14), góc 75–90° tay đi ngang mặt có chấp nhận được không, bậc mũi tên có dễ đứng không. Chỉnh `BowWeaponData` (`bow`: fullDrawTime, tốc độ, trọng lực, airHang…) + `BowShotData` / `BowChargedShotData` |
 | Art FX + Imp + lính thường (EN-14) | FX mờ, Imp sprite tĩnh, MeleeEnemy hình tạm | FX / Imp / Grunt mới có animation. Cần soi: đạn có khớp collider không (sprite đổi tỉ lệ cao/rộng), lửa cột có báo hiệu rõ không, Grunt / Imp đọc được ở cỡ nhỏ không |
@@ -468,6 +469,7 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
 - [x] **EN-18** Boss linh hoạt: chọn đòn theo tình huống (`EnemyAttackSO` airborne / above / behind / harassedWeight, `heightReach` — đứng trên gờ không né được boss), đòn nối (`followUps` + `followUpChance` / `followUpDelay`, `EnemyDataSO.maxChainLength`), đòn nhử (`feintChance` → `feintInto`), phản đòn khi bị dồn (`counterAttack`, `counterHits` trong `counterWindow`, `EnemyHitCounter`), nhịp đánh dao động (`attackIntervalJitter`), phase rút ngắn hồi sức / tăng nối đòn. Teleport theo `teleportMode` (sau lưng / ra xa / ngẫu nhiên, `EnemyBlink`), kẹp trong đấu trường (`BossEncounter.ApplyArena` → `SetArena`). Unmaker thêm `UnmakerBlinkAway`, `UnmakerMeteorSnipe`. Test `BossFlexibilityTests` (18).
 - [x] **LV-02** 2 màn hoàn chỉnh (phân tích yếu tố: `Docs/LEVEL_DESIGN.md`): Level1 "Ruined Outpost" (dạy từng yếu tố → ghép → Demon), Level2 "Fortress Ascent" (ghép + leo cao + 2 câu đố bia / cổng + bí mật → Unmaker → VICTORY). Scene `Level1/2.unity` (bản sao SampleScene) + `LevelBootstrap` dựng lúc chạy từ `Resources/Levels/<scene>.json` (sinh bởi `Docs/levels/build_levels.py`, tự kiểm luật nhảy / hố / checkpoint) qua `LevelRegistry.asset`; cổng ra mở khi boss chết, rơi vực = chết. Build Settings: Level1, Level2, SampleScene. Test `LevelLayoutTests`.
   - LV-02b (soi ảnh chụp batchmode 2 màn bằng camera gameplay): thêm xà trên 5 rìu con lắc + nhện L1 x6.5 (trước treo vào không trung), bệ dưới 2 bia; tơ nhện dừng ở mặt dưới trần gần nhất (`CeilingAmbush.FindAnchor`); đền không gán `respawnPoint` hồi sinh ở chân đền + `respawnHeight` 1.35 (trước kẹt trong đất, cả SampleScene).
+- [x] **IT-01** Túi bình máu + nút dùng: nhặt `HealthPickup` => cất vào `PotionPouch` (thuần C#, trên `PlayerController.Potions`, tối đa `PlayerStats.potionCapacity` 3; túi đầy => uống ngay như cũ, đầy máu nữa thì để lại). Nút `BtnPotion` (`PotionButton`, `PlayerHUD` dựng lúc chạy, neo góc phải dưới (−680, 340) cạnh Dash / Slide, nền `ui_btn_empty` + icon bình + số lượng + vòng hồi `potionUseCooldown` 1s, hết bình thì mờ); PC phím H. `TryUsePotion`: còn sống, chưa đầy máu. Test EditMode `PotionPouchTests` (6), PlayMode `HealthPickup_GoesToPouch_ThenPotionButtonHeals`; soi ảnh HUD 1920×1080 / 2400×1080.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **MAP-02** 🟡 `P3` `L` 🖥️ (LV-02 đã có 2 màn dựng bằng code; còn art nền riêng L2/L3) Dựng màn 2 + 3 (nền `Environment/L2`, `L3` đã có) — sau khi vòng chơi 1 màn (GS-02) xong.

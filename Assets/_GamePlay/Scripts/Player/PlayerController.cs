@@ -43,6 +43,18 @@ public class PlayerController : MonoBehaviour
     public SkillCooldowns Cooldowns { get; private set; }
     public bool SkillReady(PlayerSkill skill) => Cooldowns.IsReady(skill, Time.time);
     public void StartCooldown(PlayerSkill skill) => Cooldowns.Start(skill, Time.time);
+    public PotionPouch Potions { get; private set; }
+
+    /// <summary>Uống 1 bình trong túi (nút bình máu / phím H). false = hết bình, đang hồi, đầy máu hoặc đã chết.</summary>
+    public bool TryUsePotion()
+    {
+        if (Health == null || IsDead) return false;
+        int heal = Potions.Use(Health.Current, Health.Max, Time.time);
+        if (heal <= 0) return false;
+        Health.Heal(heal);
+        Sfx.Play(SfxId.PickupHealth, transform.position);
+        return true;
+    }
 
     public Damageable Damageable { get; private set; }
     public Health Health { get; private set; }
@@ -84,6 +96,7 @@ public class PlayerController : MonoBehaviour
         stunEffect = GetComponent<StunEffect>();
         spawnPoint = transform.position;
         Cooldowns = new SkillCooldowns(skill => stats != null ? stats.CooldownOf(skill) : 0f);
+        Potions = new PotionPouch(() => stats != null ? stats.potionCapacity : 0, () => stats != null ? stats.potionUseCooldown : 0f);
 
         originalSizeCollider = Collider.size;
         originalOffsetCollider = Collider.offset;

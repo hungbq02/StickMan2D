@@ -84,6 +84,12 @@ public class PlayerStatsSO : ScriptableObject
     [Tooltip("Đập (xuống + đánh trên không): sóng chấn diện rộng, mạnh nhất => hồi 5s. Đang hồi => đòn trên không thường")]
     public float slamCooldown = 5f;
 
+    [Header("Bình máu (túi + nút dùng)")]
+    [Tooltip("Số bình mang tối đa. Túi đầy mà nhặt thêm => uống ngay (đầy máu thì để lại trên đất)")]
+    public int potionCapacity = 3;
+    [Tooltip("Hồi giữa 2 lần uống (giây) — bấm đúp không phí bình")]
+    public float potionUseCooldown = 1f;
+
     [Header("Hurt")]
     [Tooltip("Thời gian mất điều khiển sau khi trúng đòn (giây)")]
     public float hurtDuration = 0.3f;
