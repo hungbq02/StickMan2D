@@ -19,6 +19,7 @@ public class FirePool : MonoBehaviour
         data = attack;
         age = 0f;
         lastTick.Clear();
+        Sfx.Play(SfxId.FireLoop, transform.position);
     }
 
     private void Update()

@@ -37,6 +37,7 @@ public class EnemyDeadState : EnemyState
         enemy.SetWindupTint(false);
         enemy.SetCorpse(true);
         enemy.PlayAnim(Data.animDeath, restart: true);
+        Sfx.Play(SfxId.EnemyDeath, enemy.transform.position);
         deathLength = enemy.AnimLength(Data.animDeath);
     }
 

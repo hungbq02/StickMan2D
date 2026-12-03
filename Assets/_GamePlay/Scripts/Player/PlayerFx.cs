@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using Kore.Utils.Core;
 using UnityEngine;
 
 // Hiệu ứng chuyển động của player: bụi (nhảy / tiếp đất / chạy / dash / slide), tia trượt tường, vệt đòn, cung (đầy dây / thả dây).
 // Bụi + tia: theo dõi state hiện tại (không sửa state). Vệt đòn / cung: PlayerAnimationAttack / BowAttackHandler gọi lúc ra đòn.
 // Prefab dùng HitFx (pool, phát 1 lần rồi tự Recycle); sprite vẽ hướng +x, bụi có pivot ở chân.
+// Âm thanh (Sfx) phát cùng chỗ với hiệu ứng; player bị đánh / chết nghe Damageable / Health của chính player.
+// Đòn đặc biệt (dash / slide attack, hất tung, đập, đá chéo, đòn cuối combo, mũi kéo đầy): juice bằng code qua ComboFx.
 [RequireComponent(typeof(PlayerController))]
 public class PlayerFx : MonoBehaviour
 {
@@ -40,12 +43,32 @@ public class PlayerFx : MonoBehaviour
     private PlayerStateMachine stateMachine;
     private State lastState;
     private float repeatTimer;
+    private Damageable damageable;
+    private Health health;
+    private bool wasDrawing;
 
     private void Awake()
     {
         player = GetComponent<PlayerController>();
         stateMachine = GetComponent<PlayerStateMachine>();
+        damageable = GetComponent<Damageable>();
+        health = GetComponent<Health>();
+        if (damageable != null) damageable.OnDamaged += HandleDamaged;
+        if (health != null) health.OnDeath += HandleDeath;
     }
+
+    private void OnDestroy()
+    {
+        if (damageable != null) damageable.OnDamaged -= HandleDamaged;
+        if (health != null) health.OnDeath -= HandleDeath;
+    }
+
+    private void HandleDamaged(int damage, AttackData data)
+    {
+        if (health == null || health.IsAlive) Sfx.Play(SfxId.PlayerHurt, transform.position);
+    }
+
+    private void HandleDeath() => Sfx.Play(SfxId.PlayerDeath, transform.position);
 
     private void LateUpdate()
     {
@@ -58,9 +81,16 @@ public class PlayerFx : MonoBehaviour
         }
         if (current == null) return;
 
+        // bắt đầu kéo dây (trên đất / trên không) => tiếng dây căng
+        bool drawing = player.BowHandler != null && player.BowHandler.IsDrawing;
+        if (drawing && !wasDrawing) Sfx.Play(SfxId.BowDraw, transform.position);
+        wasDrawing = drawing;
+
         // lặp trong lúc chạy / trượt tường
         if (current.StateType == PlayerStateType.run && player.GroundCheck.IsGrounded)
-            Repeat(runDustInterval, runDust, Feet());
+        {
+            if (Repeat(runDustInterval, runDust, Feet())) Sfx.Play(SfxId.Footstep, Feet());
+        }
         else if (current.StateType == PlayerStateType.wallSlide)
             Repeat(wallSparkInterval, wallSparks, WallPoint());
     }
@@ -72,11 +102,27 @@ public class PlayerFx : MonoBehaviour
             case PlayerStateType.jump:
                 if (player.GroundCheck.IsGrounded) Spawn(jumpDust, Feet());
                 else if (player.GroundCheck.IsTouchingWall) Spawn(wallSparks, WallPoint());
+                Sfx.Play(SfxId.Jump, Feet());
                 break;
-            case PlayerStateType.land: Spawn(landDust, Feet()); break;
-            case PlayerStateType.dash: Spawn(dashBurst, Feet()); break;
-            case PlayerStateType.slide: Spawn(slideDust, Feet()); break;
+            case PlayerStateType.land: Spawn(landDust, Feet()); Sfx.Play(SfxId.Land, Feet()); break;
+            case PlayerStateType.dash: Spawn(dashBurst, Feet()); Sfx.Play(SfxId.Dash, Feet()); break;
+            case PlayerStateType.slide: Spawn(slideDust, Feet()); Sfx.Play(SfxId.Slide, Feet()); break;
+            case PlayerStateType.attack:
+            case PlayerStateType.airAttack:
+                PlaySpecialStart(); break;
         }
+    }
+
+    // Vào đòn đặc biệt (AttackState / AirAttackState đã gán data đè trong Enter): vệt tốc độ + tiếng vút nặng
+    private void PlaySpecialStart()
+    {
+        if (player.AnimationAttack == null) return;
+        SpecialKind kind = player.AnimationAttack.CurrentSpecial(player.WeaponManager.CurrentType);
+        if (kind == SpecialKind.None) return;
+        Body(out Vector2 center, out _);
+        if (kind == SpecialKind.DashAttack) ComboFx.SpeedLines(center, player.FacingDirection, false);
+        else if (kind == SpecialKind.SlideAttack) ComboFx.SpeedLines(center, player.FacingDirection, true);
+        Sfx.Play(kind == SpecialKind.Dive ? SfxId.PunchSwing : SfxId.SpecialWhoosh, center);
     }
 
     /// <summary>Vệt đòn cận chiến lúc animation event ra đòn (step 0 = trên không).</summary>
@@ -87,23 +133,56 @@ public class PlayerFx : MonoBehaviour
         else if (weapon == WeaponType.Sword)
             prefab = step <= 0 ? swordAir
                 : swordSlashes != null && swordSlashes.Length > 0 ? swordSlashes[Mathf.Min(step, swordSlashes.Length) - 1] : null;
-        float scale = step > 0 && step >= comboSteps ? finisherScale : 1f;
+        bool finisher = step > 0 && step >= comboSteps;
+        float scale = finisher ? finisherScale : 1f;
         Body(out Vector2 center, out _);
-        Spawn(prefab, center + new Vector2(attackOffset.x * player.FacingDirection, attackOffset.y), scale);
+        Vector2 at = center + new Vector2(attackOffset.x * player.FacingDirection, attackOffset.y);
+        Spawn(prefab, at, scale);
+        Sfx.Play(weapon == WeaponType.Sword ? SfxId.SwordSwing : step <= 0 ? SfxId.Kick : SfxId.PunchSwing, at);
+        if (finisher) Sfx.Play(SfxId.SpecialWhoosh, at);
+    }
+
+    /// <summary>Mốc ra đòn của đòn đặc biệt / đòn cuối combo: vòng cung hất tung (cả khi trượt) + juice trên các mục tiêu trúng.</summary>
+    public void PlaySpecial(SpecialKind kind, ICollection<IDamageable> hits)
+    {
+        if (kind == SpecialKind.None) return;
+        Body(out Vector2 center, out _);
+        if (kind == SpecialKind.Launcher) ComboFx.LaunchArc(center, player.FacingDirection);
+        if (hits == null || hits.Count == 0) return;
+        ComboFx.Impact(kind, hits, player.FacingDirection);
+        if (kind != SpecialKind.Dive) Sfx.Play(SfxId.SlamImpact, center, 0.45f); // lớp trầm cho đòn nặng
+    }
+
+    /// <summary>Đập chạm đất: sóng chấn + tiếng nổ trầm (cả khi không trúng ai), loé các mục tiêu trúng.</summary>
+    public void PlaySlamImpact(Vector2 feet, float radius, ICollection<IDamageable> hits)
+    {
+        ComboFx.Shockwave(feet, radius);
+        Sfx.Play(SfxId.SlamImpact, feet);
+        if (hits != null && hits.Count > 0) ComboFx.Impact(SpecialKind.Slam, hits, player.FacingDirection);
     }
 
     /// <summary>Vừa kéo đầy dây.</summary>
-    public void PlayFullDraw(Vector2 hand) => Spawn(bowFullDraw, hand);
+    public void PlayFullDraw(Vector2 hand)
+    {
+        Spawn(bowFullDraw, hand);
+        Sfx.Play(SfxId.BowFull, hand);
+    }
 
     /// <summary>Thả dây tại điểm xuất phát mũi tên.</summary>
-    public void PlayBowRelease(Vector2 origin, bool full) => Spawn(bowRelease, origin, full ? bowFullReleaseScale : 1f);
+    public void PlayBowRelease(Vector2 origin, bool full, Vector2 direction)
+    {
+        Spawn(bowRelease, origin, full ? bowFullReleaseScale : 1f);
+        Sfx.Play(SfxId.BowRelease, origin);
+        if (full) ComboFx.ChargedRelease(origin, direction);
+    }
 
-    private void Repeat(float interval, HitFx prefab, Vector2 point)
+    private bool Repeat(float interval, HitFx prefab, Vector2 point)
     {
         repeatTimer -= Time.deltaTime;
-        if (repeatTimer > 0f) return;
+        if (repeatTimer > 0f) return false;
         repeatTimer = interval;
         Spawn(prefab, point);
+        return true;
     }
 
     private Vector2 Feet()

@@ -18,6 +18,7 @@ public class Pendulum : MonoBehaviour
     [SerializeField] private float hitCooldown = 0.6f;
 
     private readonly HazardDamage hazard = new HazardDamage();
+    private float lastSwing; // dấu góc frame trước: đổi dấu = lưỡi qua điểm thấp nhất => tiếng vút
 
     private float Period => period > 0f ? period : 2f * Mathf.PI * Mathf.Sqrt(length / 9.81f);
 
@@ -38,6 +39,8 @@ public class Pendulum : MonoBehaviour
     {
         float w = 2f * Mathf.PI / Period;
         float a = amplitude * Mathf.Sin((Time.time + phaseOffset) * w);
+        if (a * lastSwing < 0f) Sfx.Play(SfxId.PendulumWhoosh, blade != null ? blade.position : transform.position);
+        lastSwing = a;
         transform.localRotation = Quaternion.Euler(0f, 0f, a);
         if (blade == null) return;
         // đẩy theo hướng vung: nguồn knockback đặt phía sau lưỡi theo chiều chuyển động

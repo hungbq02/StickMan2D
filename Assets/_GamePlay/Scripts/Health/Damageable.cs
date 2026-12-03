@@ -64,6 +64,7 @@ public class Damageable : MonoBehaviour, IDamageable
             if (blockers[i].TryBlock(attackData))
             {
                 OnBlocked?.Invoke(attackData);
+                Sfx.Play(SfxId.HitBlock, transform.position);
                 return;
             }
         }
@@ -73,5 +74,6 @@ public class Damageable : MonoBehaviour, IDamageable
 
         // Popup, knockback, effect... nghe OnDamaged (vd: DamagePopupSpawner)
         OnDamaged?.Invoke(finalDamage, attackData);
+        Sfx.Play(attackData.isCritical ? SfxId.HitCrit : SfxId.HitFlesh, transform.position);
     }
 }

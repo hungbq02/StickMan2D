@@ -35,6 +35,7 @@ public class CheckpointShrine : MonoBehaviour
     {
         IsActive = true;
         SetLit(true);
+        Sfx.Play(SfxId.Checkpoint, transform.position);
         player.SetSpawnPoint(respawnPoint != null ? (Vector2)respawnPoint.position : (Vector2)transform.position);
         if (player.Health != null) player.Health.Heal(Mathf.CeilToInt(player.Health.Max * healFraction));
         if (activateFx != null) ObjectPool.Spawn(activateFx, transform.position, Quaternion.identity).Init(1, 1f);

@@ -24,6 +24,7 @@ public class Gate : MonoBehaviour
         if (IsOpen || t >= 0f) return;
         t = 0f;
         CameraShake.Add(openShake);
+        Sfx.Play(SfxId.GateOpen, transform.position);
     }
 
     private void Update()

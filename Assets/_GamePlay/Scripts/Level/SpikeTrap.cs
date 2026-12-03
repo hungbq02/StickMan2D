@@ -33,7 +33,9 @@ public class SpikeTrap : MonoBehaviour
         float cycle = downTime + warnTime + upTime;
         float t = Mathf.Repeat(Time.time + phaseOffset, cycle);
         bool warn = t >= downTime && t < downTime + warnTime;
+        bool wasUp = IsUp;
         IsUp = t >= downTime + warnTime;
+        if (IsUp && !wasUp) Sfx.Play(SfxId.Spike, transform.position); // gai vừa trồi
         if (spikes != null)
         {
             spikes.sprite = IsUp ? extended : warn ? mid : retracted;

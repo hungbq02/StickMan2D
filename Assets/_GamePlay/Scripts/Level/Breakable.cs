@@ -48,12 +48,14 @@ public class Breakable : MonoBehaviour
         Vector2 c = transform.position;
         if (explosionFx != null) ObjectPool.Spawn(explosionFx, c, Quaternion.identity).Init(1, explodeRadius);
         CameraShake.Add(explosionShake);
+        Sfx.Play(SfxId.Explosion, c);
         hazard.Circle(c, explodeRadius, explosionMask, explosionDamage, c, 1f, transform);
         Break();
     }
 
     private void Break()
     {
+        if (explodeRadius <= 0f) Sfx.Play(name.Contains("Pot") ? SfxId.PotBreak : SfxId.CrateBreak, transform.position);
         var registry = Service.Get<PrefabRegistrySO>();
         if (registry != null && registry.debris != null)
             foreach (Sprite s in debris)

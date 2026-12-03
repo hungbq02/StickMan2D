@@ -51,6 +51,7 @@ public class EnemyBomb : MonoBehaviour
         Vector2 c = transform.position;
         if (explosionFx != null) ObjectPool.Spawn(explosionFx, c, Quaternion.identity).Init(1, radius);
         CameraShake.Add(shake);
+        Sfx.Play(SfxId.Explosion, c);
         foreach (var col in Physics2D.OverlapCircleAll(c, radius, targetLayer))
         {
             var t = col.GetComponentInParent<IDamageable>();

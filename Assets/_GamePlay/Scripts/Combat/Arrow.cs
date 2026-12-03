@@ -143,11 +143,13 @@ public class Arrow : MonoBehaviour
         // Chỉ cắm vào mặt tường gần thẳng đứng (không cắm xuống sàn / trần)
         if (!canStick || Mathf.Abs(hit.normal.x) < 0.7f)
         {
+            Sfx.Play(SfxId.ArrowHitWall, hit.point);
             ObjectPool.Recycle(gameObject);
             return;
         }
         stuck = true;
         timer = 0f;
+        Sfx.Play(SfxId.ArrowStick, hit.point);
         // Nằm ngang, mũi hướng vào tường, đuôi chìa ra làm bậc
         Vector2 into = new Vector2(-Mathf.Sign(hit.normal.x), 0f);
         transform.position = hit.point + into * embedDepth;

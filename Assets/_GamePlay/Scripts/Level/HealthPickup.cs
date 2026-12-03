@@ -33,6 +33,7 @@ public class HealthPickup : MonoBehaviour
         if (player == null || player.IsDead || player.Health == null) return;
         if (player.Health.Current >= player.Health.Max) return; // đầy máu thì để lại
         player.Health.Heal(heal);
+        Sfx.Play(SfxId.PickupHealth, transform.position);
         ObjectPool.Recycle(gameObject);
     }
 }

@@ -43,6 +43,7 @@ public class SelfDestruct : MonoBehaviour, IEnemyAttackHandler
         Vector2 c = (Vector2)transform.position + Vector2.up * 0.5f;
         if (explosionFx != null) ObjectPool.Spawn(explosionFx, c, Quaternion.identity).Init(1, radius);
         CameraShake.Add(shake);
+        Sfx.Play(SfxId.Explosion, c);
         hazard.Circle(c, radius, targets, explosionDamage, c, 1f, transform);
     }
 

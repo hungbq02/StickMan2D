@@ -18,6 +18,11 @@ public class PlayerAnimationAttack : MonoBehaviour
     // Đang đá chéo / đập (AirAttackState kiểm trúng liên tục) => bỏ qua animation event đòn trên không để không trúng 2 lần
     public bool DiveActive { get; set; }
 
+    // Tập mục tiêu trúng của lần kiểm gần nhất (dùng lại, không cấp phát) — PlayerFx loé / juice đúng các mục tiêu này
+    private readonly HashSet<IDamageable> swingHits = new HashSet<IDamageable>();
+    private readonly HashSet<IDamageable> hitsBefore = new HashSet<IDamageable>();
+    private readonly List<IDamageable> newHits = new List<IDamageable>();
+
     [Header("Hitboxes")]
     public Hitbox fighterHitbox;
     public Hitbox fighterAirHitbox;
@@ -75,7 +80,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         Vector2 velocity = direction.normalized * BowMath.Speed(charge, t);
         Arrow arrow = ObjectPool.Spawn(weapon.projectile, origin, Quaternion.identity);
         arrow.Launch(velocity, BowMath.Gravity(charge, t), attack, BowMath.Pierce(charge, t), full, t);
-        if (fx != null) fx.PlayBowRelease(origin, full);
+        if (fx != null) fx.PlayBowRelease(origin, full, direction);
     }
 
     public void FighterAttack(int attackStep) => CheckHit(fighterHitbox, WeaponType.Fighter, attackStep);
@@ -89,8 +94,17 @@ public class PlayerAnimationAttack : MonoBehaviour
     {
         if (fighterAirHitbox == null) return 0;
         if (!TryCreateAttackData(weaponType, WeaponAttackManager.AirAttackStep, out AttackData attackInfo)) return 0;
+        hitsBefore.Clear();
+        hitsBefore.UnionWith(alreadyHit);
         int hits = fighterAirHitbox.CheckHit(attackInfo, player.FacingDirection, alreadyHit);
-        if (hits > 0 && fx != null) fx.PlayAttack(weaponType, WeaponAttackManager.AirAttackStep, player.WeaponAttackManager.GetComboStepCount(weaponType));
+        if (hits > 0 && fx != null)
+        {
+            fx.PlayAttack(weaponType, WeaponAttackManager.AirAttackStep, player.WeaponAttackManager.GetComboStepCount(weaponType));
+            newHits.Clear();
+            foreach (IDamageable t in alreadyHit)
+                if (!hitsBefore.Contains(t)) newHits.Add(t);
+            fx.PlaySpecial(CurrentSpecial(weaponType), newHits);
+        }
         return hits;
     }
 
@@ -100,14 +114,17 @@ public class PlayerAnimationAttack : MonoBehaviour
         if (!TryCreateAttackData(weaponType, WeaponAttackManager.AirAttackStep, out AttackData attackInfo)) return 0;
         Vector2 feet = player.GroundCheck.FeetPosition;
         int hits = 0;
+        newHits.Clear();
         var cols = Physics2D.OverlapCircleAll(feet + Vector2.up * 0.3f, radius);
         foreach (Collider2D col in cols)
         {
             IDamageable target = col.GetComponent<IDamageable>();
             if (target == null || col.transform.IsChildOf(player.transform) || !alreadyHit.Add(target)) continue;
             target.TakeDamage(attackInfo);
+            newHits.Add(target);
             hits++;
         }
+        if (fx != null) fx.PlaySlamImpact(feet, radius, newHits);
         return hits;
     }
 
@@ -117,10 +134,29 @@ public class PlayerAnimationAttack : MonoBehaviour
         if (DiveActive && attackStep == WeaponAttackManager.AirAttackStep) return;
         if (!TryCreateAttackData(weaponType, attackStep, out AttackData attackInfo)) return;
 
-        hitbox.CheckHit(attackInfo, player.FacingDirection);
+        swingHits.Clear();
+        hitbox.CheckHit(attackInfo, player.FacingDirection, swingHits);
         // Mốc trúng của bước combo => từ đây được ngắt phần thu đòn / ra đòn kế (đòn trên không không thuộc handler)
         if (attackStep != WeaponAttackManager.AirAttackStep) player.MeleeHandler.OnHitFrame();
-        if (fx != null) fx.PlayAttack(weaponType, attackStep, player.WeaponAttackManager.GetComboStepCount(weaponType));
+        if (fx == null) return;
+        int comboSteps = player.WeaponAttackManager.GetComboStepCount(weaponType);
+        fx.PlayAttack(weaponType, attackStep, comboSteps);
+        SpecialKind kind = CurrentSpecial(weaponType);
+        if (kind == SpecialKind.None && attackStep > 0 && attackStep >= comboSteps) kind = SpecialKind.Finisher;
+        fx.PlaySpecial(kind, swingHits);
+    }
+
+    // Đòn đặc biệt đang ra: so data đang đè với các ô đòn đặc biệt của vũ khí; lao không data đè = đá chéo
+    public SpecialKind CurrentSpecial(WeaponType weaponType)
+    {
+        if (ActiveOverride == null) return DiveActive ? SpecialKind.Dive : SpecialKind.None;
+        WeaponDataSO weapon = player.WeaponAttackManager.GetWeaponData(weaponType);
+        if (weapon == null) return SpecialKind.None;
+        if (weapon.slam.data == ActiveOverride) return SpecialKind.Slam;
+        if (weapon.dashAttack.data == ActiveOverride) return SpecialKind.DashAttack;
+        if (weapon.slideAttack.data == ActiveOverride) return SpecialKind.SlideAttack;
+        if (weapon.launcher.data == ActiveOverride) return SpecialKind.Launcher;
+        return SpecialKind.None;
     }
 
     private bool TryCreateAttackData(WeaponType weaponType, int attackStep, out AttackData attackInfo)

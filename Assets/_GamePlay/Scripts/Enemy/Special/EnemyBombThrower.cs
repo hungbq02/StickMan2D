@@ -20,5 +20,6 @@ public class EnemyBombThrower : MonoBehaviour, IEnemyAttackHandler
         Vector2 v = new Vector2((to.x - from.x) / t, (to.y - from.y + 0.5f * gravity * t * t) / t);
         AttackData? fire = fireDamage != null ? enemy.CreateAttackData(fireDamage) : (AttackData?)null;
         ObjectPool.Spawn(bomb, from, Quaternion.identity).Launch(v, enemy.CreateAttackData(explosionDamage), fire);
+        Sfx.Play(SfxId.BombThrow, from);
     }
 }
