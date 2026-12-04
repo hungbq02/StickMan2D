@@ -16,6 +16,7 @@ public class AttackState : State
     private int lastStepSerial;
     private bool released;
     private SpecialMove pendingSpecial;
+    private bool lowBody; // đòn trượt: giữ thân thấp (collider thu + LowProfile) suốt đòn
 
     public override PlayerStateType StateType => PlayerStateType.attack;
 
@@ -66,6 +67,11 @@ public class AttackState : State
             melee.AttackSpecial(special);
             PlayerSkill? skill = SkillOf(special);
             if (skill.HasValue) player.StartCooldown(skill.Value);
+            if (skill == PlayerSkill.SlideAttack)
+            {
+                lowBody = true;
+                player.ShrinkColliderHeight(player.stats.slideHeightMultiplier);
+            }
         }
         else
         {
@@ -101,6 +107,11 @@ public class AttackState : State
         base.Exit();
         player.AnimationAttack.ActiveOverride = null;
         if (player.MeleeWalk != null) player.MeleeWalk.SetWalk(0);
+        if (lowBody)
+        {
+            lowBody = false;
+            player.ResetCollider();
+        }
         // Bị ngắt giữa chừng (Hurt / Stun / đổi vũ khí / chết) => handler không kẹt ở trạng thái đang đánh, combo về 1
         if (released) attackHandler?.Release();
         else attackHandler?.Cancel();

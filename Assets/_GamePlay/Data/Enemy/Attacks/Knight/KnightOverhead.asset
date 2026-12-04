@@ -28,6 +28,7 @@ MonoBehaviour:
   maxPhase: 99
   damage: {fileID: 11400000, guid: 1ff250827f5621c4da1056c9aafad87d, type: 2}
   hitbox: OverheadHitbox
+  lowAttack: 1
   movement: 0
   moveSpeed: 8
   moveStart: 0

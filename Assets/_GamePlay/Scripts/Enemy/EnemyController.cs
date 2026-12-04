@@ -400,7 +400,11 @@ public class EnemyController : MonoBehaviour
         {
             Hitbox hitbox = GetHitbox(attack.hitbox);
             if (hitbox != null)
-                hitbox.CheckHit(CreateAttackData(attack.damage), FacingDirection);
+            {
+                AttackData data = CreateAttackData(attack.damage);
+                data.slideDodgeable = !attack.lowAttack;
+                hitbox.CheckHit(data, FacingDirection);
+            }
         }
         for (int i = 0; i < attackHandlers.Length; i++)
             attackHandlers[i].OnAttackHit(this, attack, hitIndex);

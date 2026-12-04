@@ -97,6 +97,8 @@ public class EnemyAttackSO : ScriptableObject
     public AttackDataSO damage;
     [Tooltip("Tên child Hitbox của enemy; trống = attackHitbox mặc định")]
     public string hitbox;
+    [Tooltip("Đòn quét thấp (đập đất, chém quét, sóng chấn...): trúng cả người đang trượt. Tắt = đòn ngang thân, trượt chui qua được")]
+    public bool lowAttack;
 
     [Header("Di chuyển trong pha ra đòn")]
     public EnemyAttackMovement movement;

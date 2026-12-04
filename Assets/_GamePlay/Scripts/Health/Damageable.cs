@@ -18,6 +18,8 @@ public class Damageable : MonoBehaviour, IDamageable
     // I-frame: trong thời gian này mọi đòn đánh bị bỏ qua (DoT như Burn trừ thẳng Health nên vẫn tác dụng)
     private float invulnerableUntil;
     public bool IsInvulnerable => Time.time < invulnerableUntil;
+    // Đang trượt (thân thấp): đòn AttackData.slideDodgeable bỏ qua. PlayerController đặt theo collider thu thấp.
+    public bool LowProfile { get; set; }
 
     private void Awake()
     {
@@ -57,6 +59,7 @@ public class Damageable : MonoBehaviour, IDamageable
     {
         if (health == null || !health.IsAlive || IsInvulnerable) return;
         if (IsSameTeam(attackData.sourceTeam)) return;
+        if (attackData.slideDodgeable && LowProfile) return;
 
         // Duyệt ngược: blocker có thể tự gỡ (khiên vỡ => SetActive(false)) ngay trong TryBlock
         for (int i = blockers.Count - 1; i >= 0; i--)

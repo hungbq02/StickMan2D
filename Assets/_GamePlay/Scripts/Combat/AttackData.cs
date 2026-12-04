@@ -16,6 +16,7 @@ public struct AttackData
     public bool isCritical;
     // Đòn từ đạn / mũi tên (bia bắn mở cổng chỉ nhận loại này)
     public bool projectile;
+    public bool slideDodgeable; // đòn ngang thân: người đang trượt (Damageable.LowProfile) chui qua; false = đòn quét thấp / bẫy / nổ
     // Hiệu ứng trúng đòn theo vũ khí / đòn (null = hiệu ứng mặc định trong PrefabRegistrySO)
     public HitFx hitFx;
     public float hitFxScale;
@@ -43,6 +44,7 @@ public struct AttackData
         this.launchUp = 0f;
         this.hitStop = 0f;
         this.projectile = false;
+        this.slideDodgeable = false;
     }
 
     public AttackData(AttackDataSO dataSO, Vector2 attackerPosition)

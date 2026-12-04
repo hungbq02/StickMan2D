@@ -17,7 +17,7 @@
 
 ## 📊 Tiến độ
 
-**91 xong · 4 làm một phần · 3 còn lại** (tổng 98)
+**92 xong · 4 làm một phần · 3 còn lại** (tổng 99)
 
 | Phase | Xong | Một phần 🟡 | Còn lại |
 |---|---|---|---|
@@ -470,6 +470,7 @@ Thứ tự: IN-01 → AS-07 → CB-11 làm ngay (không cần quyết) · EQ-02 
 - [x] **LV-02** 2 màn hoàn chỉnh (phân tích yếu tố: `Docs/LEVEL_DESIGN.md`): Level1 "Ruined Outpost" (dạy từng yếu tố → ghép → Demon), Level2 "Fortress Ascent" (ghép + leo cao + 2 câu đố bia / cổng + bí mật → Unmaker → VICTORY). Scene `Level1/2.unity` (bản sao SampleScene) + `LevelBootstrap` dựng lúc chạy từ `Resources/Levels/<scene>.json` (sinh bởi `Docs/levels/build_levels.py`, tự kiểm luật nhảy / hố / checkpoint) qua `LevelRegistry.asset`; cổng ra mở khi boss chết, rơi vực = chết. Build Settings: Level1, Level2, SampleScene. Test `LevelLayoutTests`.
   - LV-02b (soi ảnh chụp batchmode 2 màn bằng camera gameplay): thêm xà trên 5 rìu con lắc + nhện L1 x6.5 (trước treo vào không trung), bệ dưới 2 bia; tơ nhện dừng ở mặt dưới trần gần nhất (`CeilingAmbush.FindAnchor`); đền không gán `respawnPoint` hồi sinh ở chân đền + `respawnHeight` 1.35 (trước kẹt trong đất, cả SampleScene).
 - [x] **IT-01** Túi bình máu + nút dùng: nhặt `HealthPickup` => cất vào `PotionPouch` (thuần C#, trên `PlayerController.Potions`, tối đa `PlayerStats.potionCapacity` 3; túi đầy => uống ngay như cũ, đầy máu nữa thì để lại). Nút `BtnPotion` (`PotionButton`, `PlayerHUD` dựng lúc chạy, neo góc phải dưới (−680, 340) cạnh Dash / Slide, nền `ui_btn_empty` + icon bình + số lượng + vòng hồi `potionUseCooldown` 1s, hết bình thì mờ); PC phím H. `TryUsePotion`: còn sống, chưa đầy máu. Test EditMode `PotionPouchTests` (6), PlayMode `HealthPickup_GoesToPouch_ThenPotionButtonHeals`; soi ảnh HUD 1920×1080 / 2400×1080.
+- [x] **FIX-15** Trượt vẫn dính đòn (hitbox tròn của quái quét sát đất; đòn trượt bật collider đứng): `EnemyAttackSO.lowAttack` (đòn quét thấp — AxemanSmash/Spin, DemonSmash/Shockwave, KnightCleave/Overhead/CinderWave, UnmakerWingBurst, SpiderBite) vẫn trúng; đòn khác `AttackData.slideDodgeable` => bỏ qua `Damageable.LowProfile` (bật khi collider thu thấp: slide + suốt đòn trượt). Bẫy / nổ / đạn không đổi. Test `HealthDamageTests.LowProfile_*`.
 - [ ] **EQ-02** `P2` `L` 🖥️ ⏸ chờ Q2 (đề xuất A) — Lớp hiển thị trang bị lên player que trắng: head / body / cape / gauntlet / sword / gun theo bộ Iron / Ember / Void (art `Equipment/*` có sẵn), bám xương theo từng frame animation player; giáp thân phóng to hơn bản mô phỏng.
 - [ ] **GS-02** (đã có ở Phase 6) ⏸ chờ user chốt: thắng màn = tới cổng ra hay hạ boss · có giới hạn mạng / màn thua không · checkpoint = brazier (art có).
 - [ ] **MAP-02** 🟡 `P3` `L` 🖥️ (LV-02 đã có 2 màn dựng bằng code; còn art nền riêng L2/L3) Dựng màn 2 + 3 (nền `Environment/L2`, `L3` đã có) — sau khi vòng chơi 1 màn (GS-02) xong.

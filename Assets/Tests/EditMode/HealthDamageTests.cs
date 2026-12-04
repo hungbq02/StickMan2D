@@ -142,4 +142,23 @@ public class HealthDamageTests
         owner.TakeDamage(Hit(10, Team.Player, new Vector2(-5f, 0f))); // từ trái => trúng
         Assert.AreEqual(90, health.Current);
     }
+
+    // FIX-15: trượt (LowProfile) chui qua đòn ngang thân (slideDodgeable), đòn quét thấp vẫn trúng
+    [Test]
+    public void LowProfile_DodgesSlideDodgeableAttack_ButNotLowAttack()
+    {
+        var target = CreateDamageable(100, Team.Player);
+        target.LowProfile = true;
+        var high = Hit(10, Team.Enemy);
+        high.slideDodgeable = true;
+        target.TakeDamage(high);
+        Assert.AreEqual(100, target.GetComponent<Health>().Current, "đòn ngang thân bỏ qua người đang trượt");
+
+        target.TakeDamage(Hit(10, Team.Enemy)); // mặc định: đòn quét thấp / bẫy / nổ
+        Assert.AreEqual(90, target.GetComponent<Health>().Current, "đòn thấp vẫn trúng");
+
+        target.LowProfile = false;
+        target.TakeDamage(high);
+        Assert.AreEqual(80, target.GetComponent<Health>().Current, "đứng thẳng thì đòn ngang thân trúng");
+    }
 }

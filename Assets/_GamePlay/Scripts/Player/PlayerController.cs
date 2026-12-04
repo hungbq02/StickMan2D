@@ -181,9 +181,10 @@ public class PlayerController : MonoBehaviour
     public void RefreshCoyote() => coyoteAvailable = true;
     public void ConsumeCoyote() => coyoteAvailable = false;
 
-    // Thu chiều cao collider (giữ chân ở vị trí cũ), dùng cho slide
+    // Thu chiều cao collider (giữ chân ở vị trí cũ), dùng cho slide / đòn trượt => thân thấp: đòn ngang thân bỏ qua
     public void ShrinkColliderHeight(float heightMultiplier)
     {
+        if (Damageable != null) Damageable.LowProfile = true;
         Collider.size = new Vector2(originalSizeCollider.x, originalSizeCollider.y * heightMultiplier);
         Collider.offset = new Vector2(originalOffsetCollider.x,
             originalOffsetCollider.y - originalSizeCollider.y * (1 - heightMultiplier) / 2f);
@@ -192,6 +193,7 @@ public class PlayerController : MonoBehaviour
     public void ResetCollider()
     {
         Collider.enabled = true;
+        if (Damageable != null) Damageable.LowProfile = false;
         Collider.size = originalSizeCollider;
         Collider.offset = originalOffsetCollider;
     }
