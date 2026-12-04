@@ -6,6 +6,8 @@ using UnityEngine;
 // -> bật boss, dựng tường đấu trường, BossHealthBar hiện (event Started).
 // Boss chết -> đòn kết liễu khựng + chậm thời gian + rung, minion chết theo; đợi xác boss tan hết (chuỗi khói của EnemyDeadState)
 // rồi mới mở tường, ẩn thanh máu (Ended). Player chết giữa trận -> sau resetDelay boss về chỗ cũ, đầy máu, ngủ lại.
+// Màn dựng từ json (LevelBuilder): Relocate dời trigger + boss sang đấu trường sinh bằng code, UseArena đặt biên đấu trường
+// và bỏ tường scene — cột đá (ArenaPillars) tự nghe Started / Ended.
 [RequireComponent(typeof(Collider2D))]
 public class BossEncounter : MonoBehaviour
 {
@@ -30,6 +32,8 @@ public class BossEncounter : MonoBehaviour
     private Health playerHealth;
     private EnemySummoner summoner;
     private bool defeating;
+    private bool hasArenaBounds;
+    private float arenaMin, arenaMax;
 
     public EnemyController Boss => boss;
     public string DisplayName => displayName;
@@ -83,10 +87,40 @@ public class BossEncounter : MonoBehaviour
         Started?.Invoke(this);
     }
 
+    // Dời trigger + chỗ boss ngủ (gọi trước Start, sau Awake — LevelBuilder lúc sceneLoaded).
+    // Boss bật lại lúc vào trận => EnemyController.OnEnable lấy HomeX mới.
+    public void Relocate(Vector3 triggerPosition, Vector3 bossPosition)
+    {
+        transform.position = triggerPosition;
+        bossHome = bossPosition;
+        if (boss == null) return;
+        boss.transform.position = bossPosition;
+        if (boss.Rigidbody != null)
+        {
+            boss.Rigidbody.position = bossPosition;
+            boss.Rigidbody.velocity = Vector2.zero;
+        }
+    }
+
+    // Biên trong của đấu trường đặt thẳng (không đo từ tường scene); bỏ tường scene (đã tắt từ Awake)
+    public void UseArena(float minX, float maxX)
+    {
+        SetWalls(false);
+        arenaWalls = new GameObject[0];
+        hasArenaBounds = true;
+        arenaMin = minX;
+        arenaMax = maxX;
+    }
+
     // Báo boss mép trong của tường đấu trường (đòn Teleport không hiện ra ngoài / trong tường).
     // Tường ở bên trái vị trí boss lúc ngủ => mép trái, bên phải => mép phải.
     private void ApplyArena()
     {
+        if (hasArenaBounds)
+        {
+            boss.SetArena(arenaMin, arenaMax);
+            return;
+        }
         float min = float.NegativeInfinity, max = float.PositiveInfinity;
         float cx = bossHome.x;
         if (arenaWalls != null)

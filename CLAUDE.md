@@ -74,7 +74,8 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 
 ### Màn chơi (LV-02)
 - `Scenes/Level1`, `Level2` = bản sao SampleScene; `LevelBootstrap` (sceneLoaded) dựng màn khi có `Resources/Levels/<scene>.json`: tắt `Map` / `LevelContent` / enemy đặt sẵn, dựng terrain + prefab theo `Resources/Levels/LevelRegistry.asset` (key → prefab, yOffset), cổng ra mở khi boss chết thật. SampleScene không bị đụng.
-- Sửa màn ở `Docs/levels/build_levels.py` (`python -I -B -X utf8 Docs/levels/build_levels.py`, tự kiểm luật: bậc ≤ 2, hố ≤ 3, checkpoint trước boss), không sửa tay json. Đấu trường boss cố định theo scene (Demon 30.5–41.5, Unmaker 42.5–52.3, sàn −2.27). Sửa SampleScene ⇒ copy lại Level1/2.unity (giữ `.meta`). Chuyển scene qua `LevelBootstrap.LoadScene`.
+- Sửa màn ở `Docs/levels/build_levels.py` (`python -I -B -X utf8 Docs/levels/build_levels.py`, tự kiểm luật — bản C# `LevelLayout.Validate`: bậc ≤ 2, hố ≤ 3, checkpoint trước boss, bệ / đồ / quái nhảy tới được theo `LevelLayout.JumpReach` (PlayerStats jumpForce 13, moveSpeed 5, trọng lực 9.81×4), quái cách mép rơi / bẫy ≥ 2, bia trước cổng bắn được, đấu trường ≥ 18), không sửa tay json. Terrain `platform` = bệ một chiều (`PlatformEffector2D`; `GroundCheck` bỏ qua khi đang bay lên, không coi là tường); `block` = khối đặc.
+- Đấu trường boss dựng bằng code ở `arenaMinX..arenaMaxX` của json (sàn −2.27, ~20u): `LevelBuilder` dời BossEncounter + boss của scene vào (`Relocate`, `UseArena` = biên Teleport, bỏ tường đỏ), 2 cột đá `ArenaPillars` (tile tường, layer Wall) trồi khi `Started`, hạ khi `Ended`. Sửa SampleScene ⇒ copy lại Level1/2.unity (giữ `.meta`). Chuyển scene qua `LevelBootstrap.LoadScene`.
 
 ### Cooldown, âm thanh, juice
 - Skill có cooldown (`PlayerStats` `*Cooldown`): kiểm `player.SkillReady(PlayerSkill.X)` trước khi vào state / đòn, `player.StartCooldown(...)` khi dùng. Overlay nút do `TouchControls` dựng lúc chạy.

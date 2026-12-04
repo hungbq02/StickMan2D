@@ -4,8 +4,10 @@ using UnityEngine;
 
 // Dựng một màn từ LevelLayout trên nền scene sao chép từ SampleScene (Level1 / Level2):
 // tắt nội dung cũ (Map, LevelContent, enemy đặt sẵn, boss không dùng) -> dựng terrain (collider + hình tile)
-// -> sinh placement từ LevelRegistrySO -> dời player / camera / nền -> cổng ra -> vùng chết dưới hố.
-// Boss giữ nguyên chỗ trong scene (DemonArena x 30.5–41.5, UnmakerArena x 42.5–52.3): layout đặt đấu trường trùng chỗ đó.
+// -> sinh placement từ LevelRegistrySO -> đấu trường boss -> dời player / camera / nền -> cổng ra -> vùng chết dưới hố.
+// Bục "platform" = bệ một chiều (PlatformEffector2D). Đấu trường dựng bằng code ở layout.arenaMinX..arenaMaxX:
+// BossEncounter của scene (DemonArena / UnmakerArena) + boss được dời vào đó, tường đỏ của scene bỏ, thay bằng 2 cột đá
+// (ArenaPillars: trồi lên khi Started, hạ khi Ended).
 public class LevelBuilder : MonoBehaviour
 {
     private static readonly string[] SceneRootsToDisable = { "Map", "LevelContent" };
@@ -16,6 +18,8 @@ public class LevelBuilder : MonoBehaviour
     private const float GroundStripHeight = 1.2f; // dải ground_tile như Map/Ground trong SampleScene
     private const float GroundStripLift = 0.12f;  // mép hình cao hơn mặt collider (viền cỏ)
     private const float ExitHeight = 3.4f;
+    private const float PlatformSurfaceArc = 160f; // bệ một chiều: chỉ va chạm từ phía trên (±80°)
+    private const int PillarSortingOrder = -7;     // sau lớp đất (-6 / -5) => phần cột còn dưới sàn bị đất che
 
     private LevelLayout layout;
     private LevelRegistrySO registry;
@@ -27,6 +31,7 @@ public class LevelBuilder : MonoBehaviour
     public LevelLayout Layout => layout;
     public BossEncounter Encounter { get; private set; }
     public LevelExit Exit { get; private set; }
+    public ArenaPillars Pillars { get; private set; }
 
     public void Build(LevelLayout levelLayout, LevelRegistrySO levelRegistry)
     {
@@ -44,6 +49,7 @@ public class LevelBuilder : MonoBehaviour
         DisableSceneContent();
         BuildTerrain();
         SpawnPlacements();
+        BuildArena();
         PlacePlayer();
         SetupCamera();
         SetupBackground();
@@ -67,10 +73,7 @@ public class LevelBuilder : MonoBehaviour
                         && encounter.Boss.name.Contains(layout.boss);
             if (keep)
             {
-                Encounter = encounter;
-                float x = encounter.transform.position.x;
-                if (x < layout.arenaMinX || x > layout.arenaMaxX)
-                    Debug.LogWarning($"[LevelBuilder] trigger boss {layout.boss} ở x={x} nằm ngoài đấu trường layout {layout.arenaMinX}..{layout.arenaMaxX}");
+                Encounter = encounter; // BuildArena dời vào đấu trường của layout
                 continue;
             }
             if (encounter.Boss != null) encounter.Boss.gameObject.SetActive(false);
@@ -135,8 +138,59 @@ public class LevelBuilder : MonoBehaviour
                 if (height > strip - GroundStripLift)
                     AddSolidSprite(go.transform, t.x0, t.x1, t.bottom, t.top - strip * 0.5f, fill, -6);
                 AddStrip(go.transform, t.x0, t.x1, t.top + GroundStripLift, strip);
+                if (t.type == TerrainPiece.Platform) MakeOneWay(go, box);
                 break;
         }
+    }
+
+    // Bệ một chiều: nhảy xuyên từ dưới lên / đi xuyên cạnh bên, đứng được trên mặt. GroundCheck bỏ qua bệ khi đang bay lên
+    // và không coi cạnh bệ là tường.
+    private static void MakeOneWay(GameObject go, BoxCollider2D box)
+    {
+        box.usedByEffector = true;
+        var effector = go.AddComponent<PlatformEffector2D>();
+        effector.useColliderMask = false;
+        effector.useOneWay = true;
+        effector.surfaceArc = PlatformSurfaceArc;
+        effector.useSideFriction = false;
+        effector.useSideBounce = false;
+    }
+
+    // ---------- đấu trường boss ----------
+
+    // Dời trigger + boss vào đấu trường của layout, đặt biên cho đòn Teleport, dựng 2 cột đá chìm dưới sàn.
+    private void BuildArena()
+    {
+        if (Encounter == null) return;
+        Vector3 trigger = Encounter.transform.position;
+        Vector3 boss = Encounter.Boss.transform.position; // sàn đấu trường scene = ArenaFloorY => giữ nguyên y
+        Encounter.Relocate(new Vector3(layout.ArenaTriggerX, trigger.y, trigger.z), new Vector3(layout.ArenaBossX, boss.y, boss.z));
+        Encounter.UseArena(layout.arenaMinX, layout.arenaMaxX);
+
+        var root = new GameObject("BossArena");
+        root.transform.SetParent(contentRoot, false);
+        float bottom = LevelLayout.ArenaFloorY - 0.5f;
+        float top = layout.maxY + 2f; // cao quá biên camera => không nhảy / bị hất qua được
+        var pillars = new[]
+        {
+            BuildPillar(root.transform, "Pillar L", layout.arenaMinX - LevelLayout.ArenaPillarWidth, layout.arenaMinX, bottom, top),
+            BuildPillar(root.transform, "Pillar R", layout.arenaMaxX, layout.arenaMaxX + LevelLayout.ArenaPillarWidth, bottom, top),
+        };
+        Pillars = root.AddComponent<ArenaPillars>();
+        Pillars.Init(Encounter, pillars, top - bottom + 0.3f);
+    }
+
+    private Rigidbody2D BuildPillar(Transform parent, string objName, float x0, float x1, float bottom, float top)
+    {
+        var go = new GameObject(objName) { layer = WallLayer };
+        go.transform.SetParent(parent, false);
+        go.transform.position = new Vector3((x0 + x1) * 0.5f, (bottom + top) * 0.5f, 0f);
+        var body = go.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        var box = go.AddComponent<BoxCollider2D>();
+        box.size = new Vector2(x1 - x0, top - bottom);
+        AddTiled(go.transform, registry.wall, x0, x1, bottom, top, PillarSortingOrder, Color.white);
+        return body;
     }
 
     // Dải mặt đất: ground_tile tile ngang, co theo chiều cao dải (giữ tỉ lệ ô)

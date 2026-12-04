@@ -33,13 +33,55 @@ public class GroundCheck : MonoBehaviour
 
     void FixedUpdate()
     {
-        IsGrounded = Physics2D.OverlapCircle(groundCheckPoint.position, checkRadiusGround, groundLayer);
-        IsTouchingWall = Physics2D.Raycast(wallCheckPoint.position, Vector2.right * player.FacingDirection, wallCheckDistance, wallLayer);
+        IsGrounded = CheckGround();
+        IsTouchingWall = CheckWall();
         CurrentLadder = Physics2D.OverlapCircle(ladderCheckPoint.position, checkRadiusLadder, ladderLayer);
 
         if (IsGrounded)
             LastGroundedTime = Time.time;
     }
+
+    // Bệ một chiều (PlatformEffector2D, LevelBuilder dựng): nhảy xuyên từ dưới lên => chỉ tính là đất khi không đang bay lên
+    // và điểm kiểm chân đã ở trên mặt bệ; không bao giờ tính là tường (cạnh bên / mặt dưới bệ không bám trượt được).
+    private const float OneWayTopTolerance = 0.05f;
+    private const float OneWayMaxRiseSpeed = 0.1f;
+    private static readonly Collider2D[] overlapBuffer = new Collider2D[8];
+    private static readonly RaycastHit2D[] rayBuffer = new RaycastHit2D[8];
+
+    private bool CheckGround()
+    {
+        Vector2 point = groundCheckPoint.position;
+        int count = Physics2D.OverlapCircle(point, checkRadiusGround, Filter(groundLayer), overlapBuffer);
+        float velocityY = player != null && player.Rigidbody != null ? player.Rigidbody.velocity.y : 0f;
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D c = overlapBuffer[i];
+            if (!IsOneWay(c) || StandsOnOneWay(point.y, c.bounds.max.y, velocityY)) return true;
+        }
+        return false;
+    }
+
+    private bool CheckWall()
+    {
+        int count = Physics2D.Raycast(wallCheckPoint.position, Vector2.right * player.FacingDirection, Filter(wallLayer), rayBuffer, wallCheckDistance);
+        for (int i = 0; i < count; i++)
+            if (!IsOneWay(rayBuffer[i].collider)) return true;
+        return false;
+    }
+
+    private static ContactFilter2D Filter(LayerMask mask)
+    {
+        var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+        filter.SetLayerMask(mask);
+        return filter;
+    }
+
+    public static bool IsOneWay(Collider2D c) =>
+        c != null && c.usedByEffector && c.TryGetComponent(out PlatformEffector2D effector) && effector.enabled && effector.useOneWay;
+
+    // Đứng trên bệ một chiều: điểm kiểm chân không thấp hơn mặt bệ và không đang bay lên (đang xuyên qua từ dưới)
+    public static bool StandsOnOneWay(float probeY, float surfaceTop, float velocityY) =>
+        probeY >= surfaceTop - OneWayTopTolerance && velocityY <= OneWayMaxRiseSpeed;
 
     // Vị trí chân (điểm kiểm đất) theo world
     public Vector2 FeetPosition => groundCheckPoint.position;

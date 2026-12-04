@@ -20,6 +20,14 @@ Sửa màn: sửa hàm `level1()` / `level2()` trong script → `python -I -B -X
 
 Luật dựng suy ra: bậc lên ≤ **2.0** (cao hơn cần thang / bật tường / bậc trung gian), hố ≤ **3.0** (rộng hơn cần bục sụp), trần hầm ≥ 3.3 trên sàn, vật phải chui dưới ≥ 1.9.
 
+Luật kiểm tự động (`build_levels.py` + `LevelLayout.Validate`, cùng số):
+- **Tầm với**: tầm xa khi nhảy lên cao `rise` = 5 × (13 + √(13² − 2·39.24·rise)) / 39.24 (`LevelLayout.JumpReach`; 3.31 ở cùng độ cao, 2.10 khi lên 2.0), chỉ tin 90%. Đồ thị mặt đứng (ground / block / platform / bục sụp, + thang, + bậc có assist) đi từ điểm xuất phát: mọi **bệ một chiều** và mọi mặt đỡ đồ / quái phải tới được (trừ bia, cổng, rìu, tháp tên, gai).
+- **Bệ một chiều** (`platform`, PlatformEffector2D): nhảy thẳng xuyên lên từ ngay bên dưới nếu cao ≤ 2.0; khối đặc (`block`) chỉ lên từ cạnh bên.
+- **Quái chỗ trống**: cách mép rơi (hố / mép bục, hụt > 0.6) ≥ 2; cách vùng bẫy ≥ 2 (gai bán kính 0.5, rìu 2.5·sin60° + 0.55 = 2.72, cùng tầng ±1.5).
+- **Bia mở cổng**: trước cổng, cách ≤ 10; có chỗ đứng tới được trước cổng bắn thẳng (vai cao 1.2, tầm 1–10, góc ≥ −45°) tới một điểm của bia (bán kính 0.3) không vướng địa hình.
+- **Đấu trường**: rộng ≥ 18 (thiết kế 20), không placement trong đấu trường / chỗ cột (±1.5), cổng ra sau cột phải.
+- Màn dạy (Level1): lần đầu gặp mỗi mối nguy (quái, gai, rìu, tháp tên, thùng nổ) không có mối nguy loại khác trong 4.5 u (chỉ kiểm ở Python).
+
 ## 2. Phân tích từng yếu tố
 
 | Yếu tố | Kiểm kỹ năng | Báo hiệu | Khắc chế (vũ khí) | Ghép tốt | Ghép tệ | Khoảng cách / nhịp |
@@ -34,42 +42,44 @@ Luật dựng suy ra: bậc lên ≤ **2.0** (cao hơn cần thang / bật tư�
 | **Lính tự nổ** | Giữ khoảng cách, chạy | Chạy thẳng tới, châm ngòi | Cung từ > 7 u (phát hiện 7); dash ra khỏi 1.8 u khi châm; dụ xuống hố / bẫy | Trong hầm nhện, cạnh gai (dụ vào gai), cạnh hố | Ngay sau cổng / sau khúc cua không thấy trước | Chạy 4.5 (gần bằng player 5) → cần ≥ 8 u nhìn thấy trước |
 | Bục sụp | Không đứng lâu | Rung 0.5 s | — | Hố dài + tháp tên bắn ngang | Bục sụp duy nhất trên hố sâu không đường lui | Hồi 3 s; khe giữa bục ≤ 1.6 |
 | Tháp tên | Né / phá | Đổi sprite 0.35 s trước khi bắn | Cung (phá từ xa); cận chiến phải áp sát | Bắn ngang qua dãy bục sụp, gác cổng | Bắn vào chỗ không né được (thang) | Tầm 9, 2.2 s / phát, lệch dọc ≤ 2.5 |
-| Bia + cổng | Đổi sang cung, ngắm | Bia tròn trên cao, cổng song sắt | **Chỉ mũi tên** mở được | Bia trên mái che, phải lên gờ mới bắn thấy | Bia nằm sau cổng | Cổng cao 3, tường chắn phía trên |
+| Bia + cổng | Đổi sang cung, ngắm | Bia tròn trên cao, cổng song sắt | **Chỉ mũi tên** mở được | Bia treo trên vách cổng (dạy); bia trên mái che, phải lên gờ mới bắn thấy | Bia nằm sau cổng / bị địa hình che | Cổng cao 3, tường chắn phía trên; bia ≤ 10 u trước cổng |
 | Đền checkpoint | — | Lửa thắp | — | Ngay trước đoạn khó / trước boss (≤ 12 u) | Ngay giữa trận | Hồi 50% máu, 1 lần |
 | Tinh anh | Bất ngờ, phần thưởng | Viền cam đỏ nhấp nháy | — (rơi bình máu) | 0.1–0.3 ở đoạn ghép đôi, 1 con ép tinh anh làm "mini-boss" | Lúc dạy yếu tố mới (để 0) | `eliteChance` / `forceElite` |
 | Enemy có sẵn | MeleeEnemy (cơ bản), Axeman, Knight, Stalker (nặng hơn) | | Mọi vũ khí | | | |
-| Boss | Demon (cận chiến nặng), Unmaker (teleport, thiên thạch, triệu hồi Imp) | | | | | Đấu trường cố định trong scene |
+| Boss | Demon (cận chiến nặng), Unmaker (teleport, thiên thạch, triệu hồi Imp) | Cột đá trồi lên hai đầu khi vào trận | | | | Đấu trường 20 u dựng bằng code, hạ cột khi boss chết |
 
 Vũ khí: **Fighter** combo nhanh, đòn trên không; **Sword** tầm xa hơn; **Bow** — duy nhất mở bia/cổng, xuyên khiên khi kéo đầy, an toàn với thùng nổ / tự nổ / tháp tên / nhện treo.
 
-## 3. Level 1 — "Ruined Outpost" (x −152 → 47.5, ~200 u)
+## 3. Level 1 — "Ruined Outpost" (x −60 → 65, 125 u)
 
-Mục tiêu: dạy từng yếu tố riêng lẻ (không tinh anh), sau đó ghép đôi, kết thúc bằng Demon.
+Mục tiêu: mỗi yếu tố gặp **một lần riêng lẻ** ở chỗ an toàn (không tinh anh), rồi một đoạn ghép, kết thúc bằng Demon trong đấu trường 20 u.
 
 | Beat | x | Nội dung | Dạy |
 |---|---|---|---|
-| Start | −148 | Xuất phát, tên màn hiện 3 s | |
-| A | −144…−141 | Hũ, thùng, hũ | Đập đồ, nhặt máu |
-| B | −136…−123.5 | Bậc cao 1.2 (thùng trên bậc), hố 2.5 | Nhảy, hố = chết |
-| C | −117, −111.5/−110.5 | Gai đơn → cặp gai lệch nhịp 1.4 | Canh nhịp gai |
-| D | −103 | 1 MeleeEnemy + hũ | Combo cơ bản |
-| E | −95 | Rìu con lắc đơn | Canh nhịp rìu |
-| **CP1** | −89 | Đền | |
-| F | −81…−76.5 | Thùng nổ, 2 lính đi qua thùng | Dụ địch, nổ trúng cả mình |
-| G | −74…−66 | Mái thấp (đáy 3.4) + nhện treo + hũ | Nhìn lên, không nhảy né được |
-| H | −62 | Khiên thủ | Đánh sau lưng / mũi kéo đầy |
-| I | −57…−49 | Hố 8 + 2 bục sụp | Không đứng lâu |
-| **CP2** | −45.5 | Đền | |
-| J | −41…−31 | Bậc 1.0 → gờ 2.0, Lính ném bom + hũ trên gờ | Tiến dưới bom, leo |
-| K | −25 (+hố −22) | Lính tự nổ (dụ xuống hố được) | Giữ khoảng cách |
-| P1 | −15…−11 | Gai – lính – gai (lệch nhịp) | Ghép: đánh nhau giữa bẫy |
-| P2 | −5…−1 | Khiên thủ + thùng nổ sau lưng + hũ | Ghép: bắn vòng cầu lên thùng |
-| P3 | 3, 6.5 | Rìu rồi nhện | Ghép nhịp |
-| P4 | 9.5…15 | Tự nổ dưới đất + ném bom trên bục nổi | Ghép áp lực 2 tầng |
-| Thưởng | 17…23 | Thang lên gờ cao 4.5: 2 bình máu + hũ | Phần thưởng tuỳ chọn |
-| **CP3** | 27.5 | Đền (+ hũ ở 25) | |
-| Boss | 30.5…41.5 | Demon (đấu trường có sẵn của scene) | |
-| Exit | 44 | Cổng ra mở khi Demon chết → "LEVEL COMPLETE" → Level2 | |
+| Start | −58 | Xuất phát, tên màn hiện 3 s | |
+| A | −55.5, −54.3 | Hũ, thùng | Đập đồ, nhặt máu |
+| B | −52…−49 | **Bệ một chiều** cao 1.8 + hũ trên bệ | Nhảy xuyên từ dưới lên |
+| C | −46 | Gai đơn | Canh nhịp gai |
+| D | −41.5 | 1 MeleeEnemy (đất trống, sát chân bậc) | Combo cơ bản |
+| E | −41…−33 (cao 1) | Bậc 1.0, rìu con lắc (xà treo) | Canh nhịp rìu |
+| **CP1** | −33.8 | Đền trên bậc | |
+| F | −33…−25.5 | Hố 2.5 → thùng nổ đơn | Hố = chết; thùng nổ bắn / đập từ xa |
+| G | −25.5…−19.5 | Hố 6 + 2 bục sụp | Không đứng lâu |
+| H | −17…−12 | Mái thấp (đáy 3.4) + nhện treo | Nhìn lên |
+| I | −10 | Khiên thủ | Đánh sau lưng / mũi kéo đầy |
+| J | −8…−3 (cao 2) | Gờ: Lính ném bom | Tiến dưới bom, leo |
+| K | 0.5 | Lính tự nổ | Giữ khoảng cách |
+| L | 10 | Tháp tên bắn sang trái (tầm 9 không tới chỗ lính tự nổ) | Né / phá tháp |
+| M | 13.6, 14.5 | **Bia treo trên vách cổng** (cao 3.6) → cổng sắt (tường trên cổng) | Đổi cung, bắn mở cổng |
+| **CP2** | 16.5 | Đền sau cổng | |
+| P1 | 19.5…22.5 | Gai – lính (tinh anh 10%) | Ghép: đánh nhau cạnh bẫy |
+| P2 | 24.5…30.5 | Bệ một chiều (1.8) có Lính ném bom + hũ, gai lệch nhịp | Ghép: 2 tầng |
+| P3 | 33.5 | Lính tự nổ (10%) | |
+| **CP3** | 36.5 | Đền | |
+| Boss | 39…59 | Demon — **cột đá** trồi ở 38–39 và 59–60 khi vào trận | |
+| Exit | 62 | Cổng ra mở khi Demon chết → "LEVEL COMPLETE" → Level2 | |
+
+Đã bỏ so với bản ~200 u: bậc + hố đầu lặp, cặp gai thứ 2, 2 lính đi qua thùng nổ, khiên thủ + thùng nổ, rìu + nhện, đoạn thưởng thang lên gờ cao; mái nhện / bục ném bom cũ không nhảy lên được.
 
 ## 4. Level 2 — "Fortress Ascent" (x −192 → 57.5, ~250 u)
 
@@ -92,19 +102,20 @@ Mục tiêu: ghép nhiều thứ, leo cao (thang, bật tường, gờ), 2 câu 
 | J | −38.5…−35 | Sau cổng: 2 thùng nổ sát Khiên thủ + lính → nổ dây chuyền |
 | Bí mật | −32.6…−14 | Thang → bậc nổi (3.0) → **mái hầm (5.0)**: 2 bình máu, thùng, hũ |
 | K | −28…−14 | **Hầm nhện**: 2 nhện treo + Lính tự nổ trong hầm thấp |
-| L | −10…28 | Hố 2.5, **rìu đôi** lệch nửa chu kỳ, **Knight ép tinh anh**, ném bom trên bục, Stalker, Axeman, hũ/thùng |
+| L | −10…28 | Hố 2.5, **rìu đôi** lệch nửa chu kỳ, **Knight ép tinh anh**, ném bom trên bệ một chiều (cao 2.0), Stalker, Axeman, hũ/thùng |
 | **CP3** | 39 | hũ ở 35–36 |
-| Boss | 42.5…52.3 | Unmaker (đấu trường có sẵn) |
-| Exit | 54.5 | "VICTORY!" → quay lại Level1 |
+| Boss | 42.5…62.5 | Unmaker — đấu trường 20 u dựng bằng code, cột đá hai đầu |
+| Exit | 65.5 | "VICTORY!" → quay lại Level1 |
 
 ## 5. Cách dựng lúc chạy (không cần mở Editor)
 
 - `Assets/Scenes/Level1.unity`, `Level2.unity` = bản sao byte của SampleScene (guid mới). Build Settings: Level1, Level2, SampleScene.
 - `LevelBootstrap` (`[RuntimeInitializeOnLoadMethod]` + `SceneManager.sceneLoaded`): scene nào có `Resources/Levels/<tên>.json` thì tạo `LevelBuilder`. SampleScene không có json → không đổi gì (PlayMode test an toàn).
 - `LevelBuilder` (chạy sau Awake/OnEnable, trước Start):
-  1. Tắt `Map`, `LevelContent`, mọi enemy đặt sẵn, cặp BossEncounter + boss không dùng. **Boss giữ nguyên chỗ** → layout đặt đấu trường trùng `DemonArena` (30.5–41.5) / `UnmakerArena` (42.5–52.3), sàn y = −2.27.
-  2. Dựng terrain: BoxCollider2D (Ground 8 / Wall 10 / Ladder 9 trigger) + hình tile `ground_tile` / `wall_tile` / `ladder_tile` + thân khối màu tối; hố phủ đen; tường biên 2 đầu.
+  1. Tắt `Map`, `LevelContent`, mọi enemy đặt sẵn, cặp BossEncounter + boss không dùng.
+  2. Dựng terrain: BoxCollider2D (Ground 8 / Wall 10 / Ladder 9 trigger) + hình tile `ground_tile` / `wall_tile` / `ladder_tile` + thân khối màu tối; hố phủ đen; tường biên 2 đầu. `platform` thêm `PlatformEffector2D` (one-way, arc 160) — `GroundCheck` chỉ coi bệ là đất khi không đang bay lên và chân ở trên mặt bệ, không bao giờ coi là tường.
   3. Sinh placement từ `Resources/Levels/LevelRegistry.asset` (khoá → prefab + yOffset) dưới object tắt, gán field (phaseOffset, length, eliteChance, forceElite, dropChance, BowTarget.gates, điểm hồi sinh đền) rồi mới bật.
+  3b. Đấu trường: `BossEncounter.Relocate` dời trigger tới `arenaMinX + 2.5`, boss tới `arenaMaxX − min(6, 30% rộng)` (giữ y = sàn −2.27); `UseArena(min, max)` = biên Teleport, bỏ tường đỏ của scene; 2 cột (`BossArena/Pillar L|R`, Rigidbody2D kinematic, layer Wall, tile `wall_tile` order −7 sau lớp đất) do `ArenaPillars` điều khiển: `Started` → trồi 0.55 s (ease-out, lắc ngang, rung camera nhẹ), `Ended` (boss chết hẳn / player chết → trận reset) → hạ 0.8 s rồi tắt collider + hình.
   4. Dời player + SetSpawnPoint, đặt biên CameraFollow, dời / nới lớp parallax, Underground.
   5. Cổng ra `LevelExit` (khoá tới khi boss chết thật), chữ thông báo `LevelMessageUI`.
   6. Vùng chết: rơi dưới `deathY` → chết, hồi sinh ở checkpoint; enemy rơi hố cũng chết.

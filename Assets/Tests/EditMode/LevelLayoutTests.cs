@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 // Màn Level1 / Level2 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
-// mọi placement đứng trên nền / trong biên, checkpoint trước boss, cổng có bia, hố nhảy qua được.
+// mọi placement đứng trên nền / trong biên, checkpoint trước boss, cổng có bia, hố nhảy qua được,
+// bệ / đồ đều nhảy tới được, quái đứng chỗ trống, bia bắn được, đấu trường boss dựng bằng code ~20u.
 public class LevelLayoutTests
 {
     private static readonly string[] LevelIds = { "Level1", "Level2" };
@@ -96,8 +98,139 @@ public class LevelLayoutTests
     public void Level1_TeachesEveryNewElement()
     {
         var keys = new HashSet<string>(Load("Level1").placements.Select(p => p.key));
-        foreach (string k in new[] { "Crate", "Pot", "SpikeTrap", "Pendulum", "Spider", "ExplosiveBarrel", "Shieldbearer", "Bomber", "Exploder", "CrumblePlatform" })
+        foreach (string k in new[] { "Crate", "Pot", "SpikeTrap", "Pendulum", "Spider", "ExplosiveBarrel", "Shieldbearer", "Bomber", "Exploder",
+                                     "CrumblePlatform", "ArrowTurret", "BowTarget", "Gate", "CheckpointShrine", "MeleeEnemy" })
             Assert.IsTrue(keys.Contains(k), $"Level1 thiếu {k}");
+    }
+
+    [Test]
+    public void Level1_IsCompact_WithOneWayPlatforms()
+    {
+        var layout = Load("Level1");
+        Assert.LessOrEqual(layout.maxX - layout.minX, 130f, "màn 1 rút gọn ~125u");
+        Assert.GreaterOrEqual(layout.terrain.Count(t => t.type == TerrainPiece.Platform), 2, "cần bệ một chiều");
+    }
+
+    [TestCaseSource(nameof(LevelIds))]
+    public void Arena_WideEnough_TriggerAndBossInside_ExitPastPillar(string id)
+    {
+        var layout = Load(id);
+        Assert.GreaterOrEqual(layout.ArenaWidth, LevelLayout.ArenaMinWidth);
+        Assert.That(layout.ArenaTriggerX, Is.InRange(layout.arenaMinX + 1.5f, layout.arenaMaxX), "trigger phải cách cột trái");
+        Assert.That(layout.ArenaBossX, Is.InRange(layout.ArenaTriggerX + 5f, layout.arenaMaxX - 1f), "boss ngủ trong đấu trường, xa trigger");
+        Assert.Greater(layout.exitX, layout.arenaMaxX + LevelLayout.ArenaPillarWidth, "cổng ra sau cột phải");
+    }
+
+    // Hằng số tầm nhảy phải khớp chỉ số thật của player
+    [Test]
+    public void JumpConstants_MatchPlayerStats()
+    {
+        var stats = AssetDatabase.LoadAssetAtPath<PlayerStatsSO>("Assets/_GamePlay/Data/PlayerStats.asset");
+        Assert.IsNotNull(stats);
+        Assert.AreEqual(stats.jumpForce, LevelLayout.JumpSpeed, 1e-4f);
+        Assert.AreEqual(stats.moveSpeed, LevelLayout.RunSpeed, 1e-4f);
+        Assert.AreEqual(2.153f, LevelLayout.JumpApex, 0.01f);
+        Assert.Greater(LevelLayout.JumpApex, LevelLayout.MaxStep);
+        Assert.AreEqual(3.31f, LevelLayout.JumpReach(0f), 0.01f);
+        Assert.Greater(LevelLayout.JumpReach(0f), LevelLayout.MaxJumpGap);
+        Assert.AreEqual(2.10f, LevelLayout.JumpReach(LevelLayout.MaxStep), 0.01f);
+        Assert.Greater(LevelLayout.JumpReach(-2f), LevelLayout.JumpReach(0f), "nhảy xuống thấp hơn bay xa hơn");
+        Assert.Less(LevelLayout.JumpReach(LevelLayout.JumpApex + 0.1f), 0f, "cao hơn đỉnh nhảy = không tới");
+    }
+
+    private static TerrainPiece Piece(string type, float x0, float x1, float top, float thick = 0.25f) =>
+        new TerrainPiece { type = type, x0 = x0, x1 = x1, top = top, bottom = top - thick };
+
+    [Test]
+    public void CanMove_OneWayFromBelow_SolidFromSide_TooHighOrFarFails()
+    {
+        var ground = Piece(TerrainPiece.Ground, 0f, 20f, 0f, 30f);
+        Assert.IsTrue(LevelLayout.CanMove(ground, Piece(TerrainPiece.Platform, 5f, 8f, 1.8f)), "bệ một chiều ngay trên đầu: nhảy xuyên lên");
+        Assert.IsFalse(LevelLayout.CanMove(ground, Piece(TerrainPiece.Platform, 5f, 8f, 2.6f)), "cao hơn MaxStep");
+        Assert.IsTrue(LevelLayout.CanMove(ground, Piece(TerrainPiece.Block, 5f, 8f, 1.8f)), "khối đặc: nhảy lên từ cạnh bên");
+        Assert.IsFalse(LevelLayout.CanMove(Piece(TerrainPiece.Ground, 5f, 8f, 0f, 30f), Piece(TerrainPiece.Block, 4f, 9f, 1.8f)),
+            "khối đặc phủ kín đầu: không lên được");
+        Assert.IsTrue(LevelLayout.CanMove(ground, Piece(TerrainPiece.Ground, 22.9f, 30f, 0f, 30f)), "hố 2.9");
+        Assert.IsFalse(LevelLayout.CanMove(ground, Piece(TerrainPiece.Ground, 23.5f, 30f, 0f, 30f)), "hố 3.5 quá xa");
+        Assert.IsFalse(LevelLayout.CanMove(ground, Piece(TerrainPiece.Platform, 22f, 25f, 2f)), "cách 2 mà cao 2: quá xa (tin 1.89)");
+        Assert.IsTrue(LevelLayout.CanMove(Piece(TerrainPiece.Platform, 5f, 8f, 1.8f), ground), "bước khỏi bệ rơi xuống nền");
+    }
+
+    [Test]
+    public void SegmentHitsBox_ClearAndBlocked()
+    {
+        var box = Rect.MinMaxRect(2f, 0f, 3f, 2f);
+        Assert.IsTrue(LevelLayout.SegmentHitsBox(new Vector2(0f, 1f), new Vector2(5f, 1f), box));
+        Assert.IsFalse(LevelLayout.SegmentHitsBox(new Vector2(0f, 3f), new Vector2(5f, 3f), box));
+        Assert.IsFalse(LevelLayout.SegmentHitsBox(new Vector2(0f, 1f), new Vector2(1.9f, 1f), box), "dừng trước hộp");
+        Assert.IsFalse(LevelLayout.SegmentHitsBox(new Vector2(0f, 2f), new Vector2(5f, 2f), box), "lướt mép trên không tính");
+        Assert.IsTrue(LevelLayout.SegmentHitsBox(new Vector2(2.5f, -1f), new Vector2(2.5f, 5f), box), "bắn thẳng lên");
+    }
+
+    [Test]
+    public void Validate_CatchesUnreachablePlatform()
+    {
+        var layout = Load("Level1");
+        var platform = layout.terrain.First(t => t.type == TerrainPiece.Platform);
+        float lift = LevelLayout.MaxStep + 0.6f - (platform.top - LevelLayout.ArenaFloorY);
+        platform.top += lift;
+        platform.bottom += lift;
+        var errors = layout.Validate();
+        Assert.IsTrue(errors.Any(e => e.Contains("không nhảy tới")), string.Join("\n", errors));
+    }
+
+    [Test]
+    public void Validate_CatchesEnemyBesideSpikeOrPitEdge()
+    {
+        var layout = Load("Level1");
+        var spike = layout.PlacementsOf("SpikeTrap").OrderBy(p => p.x).First();
+        var enemy = layout.placements.First(p => p.key == "MeleeEnemy");
+        enemy.x = spike.x + 1.5f;
+        enemy.y = spike.y;
+        var pit = layout.Pits().First(p => p.x > layout.minX + 1f);
+        var shield = layout.placements.First(p => p.key == "Shieldbearer");
+        shield.x = pit.y + 1f;
+        shield.y = layout.SupportAt(pit.y + 0.5f, LevelLayout.ArenaFloorY, 3f)?.top ?? shield.y;
+        var errors = layout.Validate();
+        Assert.IsTrue(errors.Any(e => e.Contains("sát SpikeTrap")), string.Join("\n", errors));
+        Assert.IsTrue(errors.Any(e => e.Contains("mép rơi")), string.Join("\n", errors));
+    }
+
+    [Test]
+    public void Validate_CatchesBowTargetBehindCover()
+    {
+        var layout = Load("Level1");
+        var target = layout.PlacementsOf("BowTarget").First();
+        var gate = layout.FindById(target.links[0]);
+        // khối đặc phủ hết đường tới từ trước bia tới sát cổng: đáy thấp hơn bia, đỉnh quá cao để đứng lên
+        var cover = new TerrainPiece { type = TerrainPiece.Block, x0 = target.x - 15f, x1 = gate.x - 0.5f, top = target.y + target.h + 4f, bottom = target.y + 2f };
+        layout.terrain = layout.terrain.Append(cover).ToArray();
+        var errors = layout.Validate();
+        Assert.IsTrue(errors.Any(e => e.Contains("không bắn được")), string.Join("\n", errors));
+    }
+
+    [Test]
+    public void StandsOnOneWay_OnlyWhenAboveTopAndNotRising()
+    {
+        Assert.IsTrue(GroundCheck.StandsOnOneWay(1.08f, 1f, 0f), "đứng trên bệ");
+        Assert.IsTrue(GroundCheck.StandsOnOneWay(1.08f, 1f, -5f), "rơi xuống bệ");
+        Assert.IsFalse(GroundCheck.StandsOnOneWay(1.08f, 1f, 6f), "đang bay lên xuyên bệ");
+        Assert.IsFalse(GroundCheck.StandsOnOneWay(0.8f, 1f, -2f), "chân còn dưới mặt bệ");
+    }
+
+    [Test]
+    public void ArenaPillars_SunkOffset_EasesFromHiddenToRaised()
+    {
+        Assert.AreEqual(10f, ArenaPillars.SunkOffset(0f, 10f), 1e-4f);
+        Assert.AreEqual(0f, ArenaPillars.SunkOffset(1f, 10f), 1e-4f);
+        float prev = 10f;
+        for (float t = 0.1f; t <= 1.001f; t += 0.1f)
+        {
+            float v = ArenaPillars.SunkOffset(t, 10f);
+            Assert.Less(v, prev, "trồi lên đơn điệu");
+            prev = v;
+        }
+        Assert.Less(ArenaPillars.SunkOffset(0.5f, 10f), 2f, "ease-out: nửa thời gian đã lên > 80%");
     }
 
     [Test]
@@ -117,8 +250,8 @@ public class LevelLayoutTests
     {
         var layout = Load("Level1");
         var floor = layout.FloorPieces();
-        floor[1].x0 += 4f; // bậc -136..-128 thành -132..-128 => hố rộng 4 > MaxJumpGap
-        layout.placements = layout.placements.Append(new Placement { key = "Pot", x = -100f, y = 5f }).ToArray();
+        floor[1].x0 += 4f; // bậc thứ 2 lùi 4 => hố rộng 4 > MaxJumpGap
+        layout.placements = layout.placements.Append(new Placement { key = "Pot", x = floor[0].x0 + 3f, y = 5f }).ToArray();
         var errors = layout.Validate();
         Assert.IsTrue(errors.Any(e => e.Contains("không có nền")), string.Join("\n", errors));
         Assert.IsTrue(errors.Any(e => e.Contains("hố")), string.Join("\n", errors));
