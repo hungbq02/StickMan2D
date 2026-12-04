@@ -218,10 +218,10 @@ public class BowFlowTests
         enemy.enabled = false; // đứng yên làm bia
         var body = enemy.GetComponent<Rigidbody2D>();
         if (body != null) body.bodyType = RigidbodyType2D.Kinematic;
-        // đặt sao cho tâm collider bia cao hơn điểm xuất phát mũi ngang ~8° (trong cone 15°)
+        // đặt sao cho tâm collider bia cao hơn điểm xuất phát mũi ngang ~4° (trong cone 6°, WP-07)
         Collider2D col = enemy.GetComponent<Collider2D>();
         Vector2 offset = (Vector2)col.bounds.center - (Vector2)enemy.transform.position;
-        Vector2 want = player.AnimationAttack.ArrowOrigin(false, 0f) + new Vector2(6.5f, 0.9f);
+        Vector2 want = player.AnimationAttack.ArrowOrigin(false, 0f) + new Vector2(6.5f, 0.45f);
         Vector2 spot = want - offset;
         if (body != null) body.position = spot;
         enemy.transform.position = spot;
@@ -230,7 +230,7 @@ public class BowFlowTests
 
         HoldAttack(true); // không rê, không D-pad => ngắm ngang; bia lệch vài độ => nắn về bia
         yield return Hold(Vector2.zero, 0.75f);
-        Assert.IsNotNull(player.BowHandler.AimTarget, "bia trong ±15° phải được khoá");
+        Assert.IsNotNull(player.BowHandler.AimTarget, "bia trong ±6° phải được khoá");
         Vector2 origin = player.AnimationAttack.ArrowOrigin(false, player.BowHandler.AimAngle);
         Vector2 to = (Vector2)player.BowHandler.AimTarget.bounds.center - origin;
         Assert.AreEqual(Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg, player.BowHandler.AimAngle, 1.5f, "đầy dây bay thẳng => góc = hướng tới bia");

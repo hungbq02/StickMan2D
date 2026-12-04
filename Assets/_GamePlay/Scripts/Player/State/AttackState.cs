@@ -16,6 +16,7 @@ public class AttackState : State
     private int lastStepSerial;
     private bool released;
     private SpecialMove pendingSpecial;
+    private float assistLungeSpeed; // > 0: bước lao đang nối dài bởi trợ lực => trần tốc độ nâng lên mức này
     private bool lowBody; // đòn trượt: giữ thân thấp (collider thu + LowProfile) suốt đòn
 
     public override PlayerStateType StateType => PlayerStateType.attack;
@@ -129,6 +130,7 @@ public class AttackState : State
         }
         AttackDataSO data = attackHandler?.CurrentData;
         float cap = data != null && data.maxSpeed > 0f ? data.maxSpeed : stats.moveSpeed * stats.attackMoveSpeedRatio;
+        if (motion.IsLunging && assistLungeSpeed > cap) cap = assistLungeSpeed;
         float vx = motion.Step(player.Rigidbody.velocity.x, facing, Time.fixedDeltaTime, stats.attackDeceleration, cap);
         // Giữ hướng di chuyển: đi đều theo hướng giữ thay vì hãm về 0 (bước lao đầu đòn vẫn giữ nếu cùng hướng)
         int moveDir = player.InputHandler.MoveDirectionX;
@@ -168,7 +170,18 @@ public class AttackState : State
         float moveX = player.InputHandler.MoveInput.x;
         bool held = Mathf.Abs(moveX) > MoveDeadZone;
         bool special = attackHandler is MeleeAttackHandler m && m.IsSpecial;
-        if (held && !special) player.CheckIfShouldFlip(moveX); // đòn đặc biệt giữ hướng lướt
+        // trợ lực (CB-18): enemy gần nhất trong tầm, phía đang giữ (không giữ = cả 2 phía) => quay mặt + lao tới sát nó
+        var stats = player.stats;
+        Vector2 self = player.Collider.bounds.center;
+        float targetX = 0f, gap = 0f;
+        bool assisted = !special && attackHandler is MeleeAttackHandler && stats.attackAssistRange > 0f
+                        && AttackAssist.TryFind(self, stats.attackAssistRange, stats.attackAssistMaxHeight,
+                            held ? (moveX > 0f ? 1 : -1) : 0, out targetX, out gap);
+        if (assisted)
+        {
+            if ((targetX >= self.x ? 1 : -1) != player.FacingDirection) player.Flip();
+        }
+        else if (held && !special) player.CheckIfShouldFlip(moveX); // đòn đặc biệt giữ hướng lướt
 
         AttackDataSO data = attackHandler.CurrentData;
         // nối đòn nhanh / đòn đặc biệt: bóng mờ che độ giật của animation vẽ từng frame
@@ -179,8 +192,16 @@ public class AttackState : State
             motion.Stop();
             return;
         }
-        float distance = data.lungeDistance * (held ? player.stats.attackLungeHoldMultiplier : 1f);
-        motion.Begin(distance, data.lungeDuration);
+        float distance = data.lungeDistance * (held ? stats.attackLungeHoldMultiplier : 1f);
+        float duration = data.lungeDuration;
+        assistLungeSpeed = 0f;
+        if (assisted)
+        {
+            distance = AttackAssist.Lunge(gap, distance, stats.attackAssistStopDistance, stats.attackAssistMaxExtraLunge);
+            assistLungeSpeed = stats.attackAssistLungeSpeed;
+            duration = Mathf.Max(duration, distance / Mathf.Max(0.01f, assistLungeSpeed));
+        }
+        motion.Begin(distance, duration);
     }
 
     // Thứ tự = độ ưu tiên

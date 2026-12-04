@@ -68,6 +68,16 @@ public class PlayerStatsSO : ScriptableObject
     [Range(0f, 1f)] public float attackMoveSpeedRatio = 0.35f;
     [Tooltip("Gia tốc hãm ngang (unit/s²) sau khi hết bước tới")]
     public float attackDeceleration = 30f;
+    [Tooltip("Trợ lực đòn cận chiến: tầm tìm enemy (unit, theo trục ngang) để tự quay mặt + lao tới. 0 = tắt")]
+    public float attackAssistRange = 2.5f;
+    [Tooltip("Chênh cao tối đa (unit, giữa tâm collider) để tính là mục tiêu")]
+    public float attackAssistMaxHeight = 1.5f;
+    [Tooltip("Lao tới tới khi còn cách mép mục tiêu khoảng này")]
+    public float attackAssistStopDistance = 0.6f;
+    [Tooltip("Nối dài bước lao tối đa thêm (unit)")]
+    public float attackAssistMaxExtraLunge = 1.2f;
+    [Tooltip("Tốc độ bước lao khi được trợ lực (unit/s)")]
+    public float attackAssistLungeSpeed = 12f;
 
     [Header("Cooldown (giây, tính từ lúc dùng; 0 = không hồi chiêu)")]
     [Tooltip("Dash (dài dashDuration 0.15s) => còn ~0.45s chờ: né 1 đòn / nối 1 chuỗi combo, không lướt liên tục xuyên quái. " +

@@ -13,10 +13,13 @@ public class AttackCancelTests
     public void TearDown() => Object.DestroyImmediate(data);
 
     [Test]
-    public void BeforeHitFrame_NothingCancels()
+    public void BeforeHitFrame_OnlyDashCancels()
     {
+        // CB-18: lướt huỷ được cả lúc vung (trước mốc trúng) để né; còn lại chỉ sau mốc trúng
         foreach (CancelAction a in System.Enum.GetValues(typeof(CancelAction)))
-            Assert.IsFalse(AttackCancel.Allows(data, a, -1f), a.ToString());
+            Assert.AreEqual(a == CancelAction.Dash, AttackCancel.Allows(data, a, -1f), a.ToString());
+        data.cancelIntoDash = false;
+        Assert.IsFalse(AttackCancel.Allows(data, CancelAction.Dash, -1f), "đòn tắt cờ dash");
     }
 
     [Test]

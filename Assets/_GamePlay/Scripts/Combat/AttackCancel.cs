@@ -12,7 +12,8 @@ public static class AttackCancel
     // sinceHit < 0 = chưa tới mốc trúng
     public static bool Allows(AttackDataSO data, CancelAction action, float sinceHit)
     {
-        if (sinceHit < 0f) return false;
+        // lướt huỷ được cả lúc đang vung (trước mốc trúng) để né đòn; hành động khác chỉ sau mốc trúng
+        if (sinceHit < 0f) return action == CancelAction.Dash && (data == null || data.cancelIntoDash);
         switch (action)
         {
             case CancelAction.Jump: return (data == null || data.cancelIntoJump) && sinceHit >= ActionDelay(data);
