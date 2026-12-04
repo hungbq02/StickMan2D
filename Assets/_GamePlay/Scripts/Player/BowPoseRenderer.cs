@@ -21,7 +21,10 @@ public class BowPoseRenderer : MonoBehaviour
     private readonly WalkCycle cycle = new WalkCycle();
 
     public BowPoseSet Poses => poses;
-    public bool IsWalking => active && !airborne && walkDir != 0 && poses != null && poses.HasWalk;
+    // Trên đất dùng thân đi bộ + lớp tay / cung xoay mượt quanh vai: khi đang đi, hoặc khi ngắm chúc xuống thấp hơn
+    // frame thế đứng thấp nhất (thế đứng chỉ có -15..90, bậc 15°)
+    public bool IsWalking => active && !airborne && poses != null && poses.HasWalk
+                             && (walkDir != 0 || (poses.ground.angles.Length > 0 && angle < poses.ground.angles[0] - 1f));
 
     private void Awake() => layers = GetComponent<CharacterSpriteLayers>();
 
@@ -60,7 +63,8 @@ public class BowPoseRenderer : MonoBehaviour
             WalkBodySet body = poses.walk.body;
             cycle.Advance(walkDir, body.fps, body.bodies.Length, Time.deltaTime);
             layers.SubmitBody(body.bodies[cycle.Frame]);
-            layers.SubmitOverlay(WeaponOverlay, poses.WalkOverlay(releasing, angle, progress), body.shoulders[cycle.Frame]);
+            layers.SubmitOverlay(WeaponOverlay, poses.WalkOverlay(releasing, angle, progress), body.shoulders[cycle.Frame],
+                angle - poses.WalkOverlayAngle(angle));
             return;
         }
         BowPoseSet.Stance stance = poses.Get(airborne);

@@ -127,4 +127,14 @@ public class BowMathTests
         Assert.AreSame(stance.draw[3 * 2 + 0], stance.Draw(40f, 0.2f));
         Object.DestroyImmediate(tex);
     }
+
+    // Ngắm tự do hơn: trên đất chúc xuống tới -45 (trước -15), hỗ trợ ngắm hẹp lại 6°
+    [Test]
+    public void GroundAim_ReachesMinus45_AssistNarrow()
+    {
+        var t = new BowTuning();
+        Assert.AreEqual(-40f, BowMath.ClampAngle(-40f, false, t), 1e-4f);
+        Assert.AreEqual(-45f, BowMath.ClampAngle(-80f, false, t), 1e-4f);
+        Assert.LessOrEqual(t.assistCone, 6f);
+    }
 }

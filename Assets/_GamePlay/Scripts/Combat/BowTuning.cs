@@ -16,12 +16,12 @@ public class BowTuning
     [Tooltip("Góc khi ngắm bằng D-pad / bàn phím (giữ lên = +góc, trên không giữ xuống = -góc)")]
     public float keyAimAngle = 45f;
     [Tooltip("Góc thấp nhất khi đứng trên đất / trên không (độ, âm = chúc xuống). Cao nhất 90 = thẳng lên")]
-    public float minGroundAngle = -15f;
+    public float minGroundAngle = -45f;
     public float minAirAngle = -75f;
 
     [Header("Hỗ trợ ngắm")]
     [Tooltip("Mục tiêu lệch hướng ngắm không quá góc này (độ) thì mũi tên nắn về phía nó (0 = tắt)")]
-    public float assistCone = 15f;
+    public float assistCone = 6f;
     [Tooltip("Tầm tìm mục tiêu (unit)")]
     public float assistRange = 14f;
 

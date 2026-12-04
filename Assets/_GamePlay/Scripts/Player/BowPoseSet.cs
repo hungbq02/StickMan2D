@@ -70,6 +70,9 @@ public class BowPoseSet : ScriptableObject
     public bool HasWalk => walk.body != null && walk.body.IsValid
         && walk.draw.Length == ground.angles.Length * ground.drawSteps && walk.release.Length == ground.angles.Length * ground.releaseSteps;
 
+    // Góc của frame lớp phủ (bậc 15°) gần deg nhất — phần lẻ deg - góc này được xoay thêm quanh vai => ngắm mượt
+    public float WalkOverlayAngle(float deg) => ground.angles.Length > 0 ? ground.angles[ground.NearestAngleIndex(deg)] : 0f;
+
     public Sprite WalkOverlay(bool release, float deg, float t)
     {
         int a = ground.NearestAngleIndex(deg);

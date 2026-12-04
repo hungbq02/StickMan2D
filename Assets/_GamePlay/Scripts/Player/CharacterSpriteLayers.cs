@@ -16,6 +16,7 @@ public class CharacterSpriteLayers : MonoBehaviour
     private Sprite bodyOverride;
     private Sprite[] overlaySprites;
     private Vector2[] overlayPositions;
+    private float[] overlayRotations;
 
     // Nhấp nháy bất tử (InvulnerabilityBlink) ẩn / hiện cả nhân vật
     public bool Visible { get; set; } = true;
@@ -28,6 +29,7 @@ public class CharacterSpriteLayers : MonoBehaviour
         body = GetComponent<SpriteRenderer>();
         overlaySprites = new Sprite[overlays.Length];
         overlayPositions = new Vector2[overlays.Length];
+        overlayRotations = new float[overlays.Length];
         Apply();
     }
 
@@ -35,11 +37,13 @@ public class CharacterSpriteLayers : MonoBehaviour
     public void SubmitBody(Sprite sprite) => bodyOverride = sprite;
 
     // Đặt lớp phủ cho frame này: sprite + vị trí local (tâm sprite)
-    public void SubmitOverlay(int index, Sprite sprite, Vector2 localPosition)
+    // rotation: độ, quay quanh pivot của sprite lớp phủ (vd tay + cung quay quanh vai theo phần lẻ của góc ngắm)
+    public void SubmitOverlay(int index, Sprite sprite, Vector2 localPosition, float rotation = 0f)
     {
         if (index < 0 || index >= overlays.Length) return;
         overlaySprites[index] = sprite;
         overlayPositions[index] = localPosition;
+        overlayRotations[index] = rotation;
     }
 
     public bool IsRenderer(SpriteRenderer r)
@@ -68,7 +72,11 @@ public class CharacterSpriteLayers : MonoBehaviour
             Sprite s = overlaySprites != null ? overlaySprites[i] : null;
             o.sprite = s;
             o.enabled = Visible && s != null;
-            if (s != null) o.transform.localPosition = overlayPositions[i];
+            if (s != null)
+            {
+                o.transform.localPosition = overlayPositions[i];
+                o.transform.localRotation = Quaternion.Euler(0f, 0f, overlayRotations[i]);
+            }
         }
         // nộp lại ở frame sau — không nộp = trống
         bodyOverride = null;
