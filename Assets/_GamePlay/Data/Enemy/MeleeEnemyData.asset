@@ -21,6 +21,19 @@ MonoBehaviour:
   detectRange: 6
   loseRange: 9
   maxHeightDifference: 1.5
+  drops:
+  - kind: 1
+    chance: 0.8
+    minCount: 1
+    maxCount: 2
+  - kind: 0
+    chance: 0.08
+    minCount: 1
+    maxCount: 1
+  - kind: 2
+    chance: 0.04
+    minCount: 1
+    maxCount: 1
   attacks:
   - {fileID: 11400000, guid: 462292eb01b4e6e4da1837a1d88d8c5d, type: 2}
   attackInterval: 0

@@ -57,6 +57,9 @@ public class EnemyDataSO : ScriptableObject
     [Tooltip("Chênh lệch độ cao tối đa để còn coi là thấy / đánh được")]
     public float maxHeightDifference = 1.5f;
 
+    [Header("Rơi đồ khi chết (mỗi dòng tung riêng; enemy do triệu hồi không rơi)")]
+    public List<LootDrop> drops = new List<LootDrop>();
+
     [Header("Attack")]
     public List<EnemyAttackSO> attacks = new List<EnemyAttackSO>();
     [Tooltip("Nghỉ tối thiểu giữa 2 đòn bất kỳ (ngoài cooldown riêng từng đòn)")]

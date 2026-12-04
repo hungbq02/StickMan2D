@@ -32,6 +32,9 @@ public class EnemyController : MonoBehaviour
     public bool IsElite { get; private set; }
     // Tạm dừng AI (state machine không chạy) mà không tắt component — vd nhện treo trên trần (CeilingAmbush)
     public bool Suspended { get; set; }
+    // Minion do triệu hồi (EnemySummoner gán sau Spawn): chết không rơi đồ (chống cày đồ). Tự xoá khi về pool.
+    public bool NoLoot { get; set; }
+    private static readonly List<LootRoll> lootRolls = new List<LootRoll>();
     private EliteSettingsSO elite;
     private Vector3 baseScale;
 
@@ -190,6 +193,7 @@ public class EnemyController : MonoBehaviour
 
     private void OnDisable()
     {
+        NoLoot = false;
         if (Health != null) Health.OnDeath -= HandleDeath;
         machine?.Stop();
     }
@@ -224,9 +228,33 @@ public class EnemyController : MonoBehaviour
         machine.FixedUpdate();
     }
 
+    // Bảng rơi của EnemyDataSO: mỗi món bật ra toả quạt quanh xác rồi rơi xuống đất, hút về player khi lại gần
+    private void DropLoot()
+    {
+        if (NoLoot || data == null || data.drops == null || data.drops.Count == 0) return;
+        var registry = Service.Get<PrefabRegistrySO>();
+        if (registry == null) return;
+        LootTable.Roll(data.drops, () => Random.value, (lo, hi) => Random.Range(lo, hi + 1), lootRolls);
+        int total = 0;
+        foreach (LootRoll r in lootRolls) total += r.count;
+        int i = 0;
+        Vector3 at = transform.position + Vector3.up * 0.6f;
+        foreach (LootRoll r in lootRolls)
+            for (int k = 0; k < r.count; k++, i++)
+            {
+                Pickup prefab = r.kind == LootKind.Potion ? registry.healthPickup
+                    : r.kind == LootKind.Coin ? registry.coinPickup
+                    : (Pickup)registry.powerCharmPickup;
+                if (prefab == null) continue;
+                Pickup p = ObjectPool.Spawn(prefab, at, Quaternion.identity);
+                p.Pop(LootTable.PopVelocity(i, total, 2.2f, 6f));
+            }
+    }
+
     private void HandleDeath()
     {
         DropEliteLoot();
+        DropLoot();
         // Death không có delay có thể đã tắt object trước khi tới đây
         if (isActiveAndEnabled)
             machine.ChangeState(Dead);

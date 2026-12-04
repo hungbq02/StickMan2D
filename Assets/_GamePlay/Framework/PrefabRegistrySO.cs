@@ -11,6 +11,10 @@ public class PrefabRegistrySO : ScriptableObject
     public DebrisPiece debris;
     [Tooltip("Bình máu rơi từ thùng / enemy tinh anh")]
     public HealthPickup healthPickup;
+    [Tooltip("Xu rơi từ enemy (EnemyDataSO.drops)")]
+    public CoinPickup coinPickup;
+    [Tooltip("Bùa sức mạnh rơi từ enemy (EnemyDataSO.drops)")]
+    public PowerCharmPickup powerCharmPickup;
     [Tooltip("Thông số enemy tinh anh")]
     public EliteSettingsSO elite;
     [Header("Hiệu ứng trúng đòn (HitFeedback)")]

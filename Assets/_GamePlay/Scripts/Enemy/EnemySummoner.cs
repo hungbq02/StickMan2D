@@ -28,6 +28,7 @@ public class EnemySummoner : MonoBehaviour, IEnemyAttackHandler
             float dist = attack.summonDistance * (1 + i / 2);
             Vector3 pos = enemy.transform.position + Vector3.right * (side * dist);
             EnemyController minion = ObjectPool.Spawn(attack.summon, pos, Quaternion.identity);
+            minion.NoLoot = true;
             alive.Add(minion);
         }
     }

@@ -35,6 +35,8 @@ public enum SfxId
     UiClick = 31,
     SlamImpact = 32,
     SpecialWhoosh = 33,
+    PickupCoin = 34,
+    PickupPower = 35,
 }
 
 // Nhạc nền. Cùng quy tắc số cố định như SfxId.

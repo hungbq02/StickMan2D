@@ -79,6 +79,7 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 ### Cooldown, âm thanh, juice
 - Skill có cooldown (`PlayerStats` `*Cooldown`): kiểm `player.SkillReady(PlayerSkill.X)` trước khi vào state / đòn, `player.StartCooldown(...)` khi dùng. Overlay nút do `TouchControls` dựng lúc chạy.
 - Âm thanh: `Sfx.Play(SfxId.X, pos)` (thêm / đổi âm: giá trị `SfxId` mới ở cuối + công thức lớp trong `Tools/Audio/sfx_import.py` từ bản thu CC0 ở `Tools/Audio/sources/` rồi chạy lại — ghi WAV + `Resources/AudioLibrary.asset`, giữ GUID; nhạc + `fire_loop` vẫn tổng hợp bằng `sfx_gen.py`). `AudioService` tự tạo, không cần đặt vào scene.
+- Rơi đồ (IT-02): `EnemyDataSO.drops` (`LootDrop`) tung lúc chết (`EnemyController.DropLoot`; minion triệu hồi `NoLoot`) → prefab trong `PrefabRegistrySO` (`healthPickup` / `coinPickup` / `powerCharmPickup`), đều kế thừa `Pickup` (bật ra, rơi, hút về `PlayerController.Active`). Xu `player.Coins` (chưa lưu), bùa `player.Power` (nhân damage ở `PlayerAnimationAttack`); HUD `LootHUD` do `PlayerHUD` dựng.
 - Bình máu: nhặt `HealthPickup` => `player.Potions` (`PotionPouch`), uống qua `player.TryUsePotion()` (nút `PotionButton` do `PlayerHUD` dựng lúc chạy, PC phím H).
 - Juice đòn đặc biệt: `Scripts/SpecialFx/` (`ComboFx` theo `PlayerAnimationAttack.CurrentSpecial`, `HitFlash`, `CameraPunch`, `LineFx`).
 - Boss: hành vi chọn đòn bằng data trong `EnemyAttackSO` (trọng số tình huống, `heightReach`, `followUps`, `feintInto`, `teleportMode`) + `EnemyDataSO` (counter*, jitter, maxChainLength).

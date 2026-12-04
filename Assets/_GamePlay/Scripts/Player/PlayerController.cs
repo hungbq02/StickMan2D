@@ -46,6 +46,18 @@ public class PlayerController : MonoBehaviour
     public PotionPouch Potions { get; private set; }
     // Hất tung trúng => mở (PlayerAnimationAttack); AirAttackState lấy 1 lần => chuỗi đánh trên không
     public ComboWindow AirCombo { get; } = new ComboWindow();
+    // Rơi đồ: xu trong lượt chơi (chưa lưu) + bùa sức mạnh (×damage có thời hạn, áp ở PlayerAnimationAttack)
+    public Wallet Coins { get; } = new Wallet();
+    public DamageBuff Power { get; } = new DamageBuff();
+    // Player đang bật trong scene (vật phẩm rơi tìm để hút về) — 1 player mỗi scene
+    public static PlayerController Active { get; private set; }
+
+    private void OnEnable() => Active = this;
+
+    private void OnDisable()
+    {
+        if (Active == this) Active = null;
+    }
 
     /// <summary>Uống 1 bình trong túi (nút bình máu / phím H). false = hết bình, đang hồi, đầy máu hoặc đã chết.</summary>
     public bool TryUsePotion()

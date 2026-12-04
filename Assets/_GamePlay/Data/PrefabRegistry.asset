@@ -16,6 +16,8 @@ MonoBehaviour:
   ghostSprite: {fileID: 7197668107391796144, guid: f1f2b2beece2cc34fa6d06ae9e6d310b, type: 3}
   debris: {fileID: 799299337015191889, guid: cb491b22bfb3dac4a93090d694a9ff24, type: 3}
   healthPickup: {fileID: 439554627076153768, guid: b78b8f5a05681654ebdd4792685b1ed2, type: 3}
+  coinPickup: {fileID: 439554627076153768, guid: 58927406976e49abb5a6fd8a85e1e8e1, type: 3}
+  powerCharmPickup: {fileID: 439554627076153768, guid: 17b3c6ea8e1a475bad2af0c58371192e, type: 3}
   elite: {fileID: 11400000, guid: 42f1ba26c7f9bb34994d0bbc0c72e5c5, type: 2}
   hitFx: {fileID: 5196109145416205173, guid: 17bb9c091d110f6499269aa8b5b20d8a, type: 3}
   critFx: {fileID: 3459455290784099902, guid: 01a1fafd6170c6441baea16783518306, type: 3}

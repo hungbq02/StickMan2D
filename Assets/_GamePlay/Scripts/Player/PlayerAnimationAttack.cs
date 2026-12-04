@@ -77,6 +77,7 @@ public class PlayerAnimationAttack : MonoBehaviour
             attack.knockbackForce = Mathf.Lerp(quick.knockbackForce, charged.knockbackForce, charge);
         }
         attack.sourceTeam = player.Damageable != null ? player.Damageable.Team : Team.Player;
+        attack.damage = player.Power.Apply(attack.damage, Time.time); // bùa sức mạnh
 
         BowTuning t = weapon.bow;
         Vector2 velocity = direction.normalized * BowMath.Speed(charge, t);
@@ -177,6 +178,7 @@ public class PlayerAnimationAttack : MonoBehaviour
 
         attackInfo = new AttackData(attackDataSO, player.transform.position);
         attackInfo.sourceTeam = player.Damageable != null ? player.Damageable.Team : Team.Player;
+        attackInfo.damage = player.Power.Apply(attackInfo.damage, Time.time); // bùa sức mạnh
         return true;
     }
 }

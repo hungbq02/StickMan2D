@@ -3,7 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm + nút bình máu (dựng lúc chạy). Nghe event, không poll Health.
+// HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm + nút bình máu + xu / bùa (LootHUD) (dựng lúc chạy).
+// Nghe event, không poll Health.
 public class PlayerHUD : MonoBehaviour
 {
     [Tooltip("Để trống => tự tìm PlayerController trong scene")]
@@ -28,6 +29,11 @@ public class PlayerHUD : MonoBehaviour
     [SerializeField] private string potionStyleFrom = "BtnSwap";
     [SerializeField] private Vector2 potionButtonPosition = new Vector2(-680f, 340f);
     [SerializeField] private float potionButtonSize = 120f;
+
+    [Header("Xu + bùa sức mạnh (LootHUD, dựng lúc chạy dưới tên vũ khí)")]
+    [SerializeField] private string lootParent = "PlayerStatus";
+    [SerializeField] private Vector2 lootPosition = new Vector2(103f, -244f);
+    [SerializeField] private float lootHeight = 52f;
 
     private Health health;
     private float targetFill = 1f;
@@ -54,6 +60,27 @@ public class PlayerHUD : MonoBehaviour
         player.WeaponManager.OnWeaponChanged += HandleWeaponChanged;
         HandleWeaponChanged(player.WeaponManager.CurrentType);
         CreatePotionButton();
+        CreateLootHUD();
+    }
+
+    private void CreateLootHUD()
+    {
+        var parent = FindChild(transform, lootParent) as RectTransform;
+        if (parent == null)
+        {
+            Debug.LogWarning($"[PlayerHUD] Không thấy '{lootParent}' — bỏ qua HUD xu");
+            return;
+        }
+        var registry = Service.Get<PrefabRegistrySO>();
+        Sprite coin = SpriteOf(registry != null ? registry.coinPickup : null);
+        Sprite charm = SpriteOf(registry != null ? registry.powerCharmPickup : null);
+        LootHUD.Create(parent, player, lootPosition, lootHeight, coin, charm, potionButtonSprite, healthText != null ? healthText.font : null);
+    }
+
+    private static Sprite SpriteOf(Component prefab)
+    {
+        SpriteRenderer sr = prefab != null ? prefab.GetComponentInChildren<SpriteRenderer>() : null;
+        return sr != null ? sr.sprite : null;
     }
 
     private void CreatePotionButton()

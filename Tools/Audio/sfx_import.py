@@ -74,6 +74,9 @@ SFX = {
     "gate_open": ([[L("b_door_03"), L("b_stones_02", -4, at=0.1), L("k_doorOpen_2", -6, at=0.05)]], -17, 1.0),
     "boss_roar": ([[L("r_giant2", rate=0.8, lp=5000)], [L("r_giant5", rate=0.78, lp=5000)]], -12, 1.2),
     "ui_click": ([[L("r_interface1")]], -20, 0.2),
+    "pickup_coin": ([[L("a_bell_01", rate=2.2, cut=0.35), L("a_metal_01", -12, rate=1.8, cut=0.2)],
+                     [L("a_bell_01", rate=2.5, cut=0.35), L("a_metal_01", -12, rate=2.0, cut=0.2)]], -21, 0.35),
+    "pickup_power": ([[L("a_gong_02", -4, rate=1.6, cut=0.8), L("a_bell_01", -3, rate=1.3, cut=0.8), L("b_air_03", -8, rate=1.4)]], -17, 0.8),
     "slam_impact": ([[L("a_slam_03"), L("b_thunder_01", 0, lp=350, cut=0.9), L("nu_hit22", -3, lp=2500)],
                      [L("a_slam_02"), L("b_thunder_01", 0, lp=300, cut=0.9, rate=0.9), L("nu_hit34", -3, lp=2500)]], -11, 0.9),
     "special_whoosh": ([[L("k_knifeSlice2"), L("b_air_03", -4, rate=0.75)], [L("k_knifeSlice"), L("b_air_03", -4, rate=0.7)]],
@@ -95,6 +98,7 @@ LIBRARY = [
     (27, "pickup_health", 0.7, 0.03, 0.1), (28, "checkpoint", 0.7, 0.0, 0.5), (29, "gate_open", 0.8, 0.0, 0.5),
     (30, "boss_roar", 0.95, 0.03, 1.0), (31, "ui_click", 0.6, 0.03, 0.03),
     (32, "slam_impact", 0.95, 0.04, 0.1), (33, "special_whoosh", 0.75, 0.05, 0.06),
+    (34, "pickup_coin", 0.55, 0.06, 0.04), (35, "pickup_power", 0.8, 0.0, 0.3),
 ]
 
 
