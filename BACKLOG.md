@@ -118,7 +118,8 @@
 
 ## Phase 6 — Game structure (P2)
 
-- [ ] **GS-01** `P2` `M` Scene flow: Bootstrap scene → Menu → Level, service lifetime rõ ràng.
+- [x] **GS-01** Scene flow có menu: `Scenes/MainMenu` đứng đầu Build Settings (dựng bằng `Tools/Levels/Build Main Menu Scene`, `MainMenuSceneBuilder`): `MainMenuUI` dựng UI bằng code — PLAY (màn mở sau cùng), LEVELS (màn khoá tới khi qua màn trước, `LevelProgress` lưu `level.unlocked`), SETTINGS (bật / tắt nhạc + âm thanh qua `AudioService`), số xu. Trong màn: nút II góc phải trên (PC / nút Back Android: Esc) => `PauseMenu` dừng game: RESUME / RESTART / nhạc / âm thanh / MAIN MENU; không mở chồng lên cửa hàng nâng cấp. Qua cổng => mở màn kế; màn cuối => về menu. Helper dựng UI chung `UiKit` (cửa hàng nâng cấp dùng lại). Bootstrap / service lifetime giữ như cũ (`LevelBootstrap.LoadScene` gỡ Service). Test `LevelProgressTests` (3), PlayMode `MenuFlowTests` (3).
+- [x] **TU-01** Gợi ý lần đầu: `TutorialHints` (PlayerHUD dựng) — dải chữ giữa trên 4.5s, mỗi gợi ý 1 lần trong đời save (`tut.<id>`), lần lượt: đòn nặng (ra đòn cận chiến đầu tiên), combo trên không (hất tung trúng), cung (cầm cung), bình máu (có bình đầu tiên), đền (cửa hàng nâng cấp). PlayMode test chạy trên bộ nhớ (`UpgradeStoreIsolation`).
 - [ ] **GS-02** 🟡 `P2` `M` Game flow: level start / win / fail / respawn.
   - Đã làm (tạm thời): player hết máu → `DeadState` (phát `death_{weapon}`, khoá điều khiển, không nhận thêm damage) → sau `PlayerStatsSO.respawnDelay` (2s) hồi sinh tại điểm xuất phát (`PlayerController.Respawn`: đầy máu, gỡ status effect, xoá input buffer, i-frame). Player không còn bị tắt khi chết; enemy bỏ qua target đã chết. `SetSpawnPoint` sẵn cho checkpoint.
   - Còn lại: điều kiện thắng màn, giới hạn mạng / màn thua, checkpoint.
@@ -259,6 +260,7 @@ Các thay đổi hành vi có chủ đích — kiểm tra cảm giác chơi, ch�
 | Màn 1 + đấu trường (LV-03) | 190u, bệ đặc không nhảy lên được, đấu trường 11u vách đỏ | 125u, bệ nhảy xuyên từ dưới, đấu trường 20u cột đá trồi — kiểm tốc độ cột trồi (0.55s), chỗ kích hoạt trận (2.5u trong đấu trường), bắn bia trên tường cổng khi tháp tên cách 4u |
 | Màn 2 (LV-04) | 260u, 2 câu đố cổng, nhiều đoạn chạy dài | 164u, 1 câu đố bắn bia từ đỉnh tháp (góc ≈ −12°), đoạn dày CP2→CP3 — kiểm: lính tự nổ đứng sát chỗ nhảy xuống tháp (1.5u), góc bắn bia có dễ không, đoạn con lắc → hầm nhện → hố bệ sụp → Hiệp sĩ tinh anh có quá khó không |
 | Nâng cấp ở đền (UP-01) | Xu mất khi tắt game, không dùng được | Xu được lưu; đứng ở đền => UPGRADE — kiểm giá có hợp số xu rơi không (lính 1–2 xu), bảng trên màn 20:9 / iPad, nút UPGRADE có che gì không (giữa trên, y −150) |
+| Menu / tạm dừng / gợi ý (GS-01, TU-01) | Mở game vào thẳng màn 1, không dừng được | Menu chính (PLAY / LEVELS / SETTINGS), nút II góc phải trên, gợi ý chữ lần đầu — kiểm: nút II có vướng gì không, nút Back Android mở tạm dừng, chữ gợi ý có kịp đọc (4.5s) và có che boss / quái không, menu trên màn 20:9 |
 | Polish hình (VP-01) | Bệ = dải đất cắt ngắn, mép hố phẳng, nền trơn | Phiến đá, vách mép hố, đồ trang trí nền, bụi chân cột — kiểm mật độ trang trí, bụi cột (chưa thấy trong ảnh chụp) |
 
 ---
@@ -533,7 +535,7 @@ Chưa làm hoặc chưa kiểm chứng — user play-test rồi feedback, Claude
 ~~IN-01~~ → ~~AS-07~~ → ~~CB-11~~   (Phase 10, làm ngay)
   → FIX-07 (play-test thủ công — xem bảng "Cần play-test", gồm Phase 8: enemy mới + BossArena)
   → EQ-02 (chờ Q2) → GS-02 phần còn lại (cần chốt: điều kiện thắng màn, giới hạn mạng / màn thua, checkpoint)
-  → GS-01 scene flow (cần chốt: có Menu scene không)
+  → ~~GS-01 scene flow~~ (đã có MainMenu)
   → GS-04 audio (cần file âm thanh) → GS-05 save (khi có nhiều level)
   → AN-04 (khi thêm vũ khí thứ 4), OR-08 CI (cần Unity license secret trên GitHub)
   → OR-05 namespace (tuỳ chọn)

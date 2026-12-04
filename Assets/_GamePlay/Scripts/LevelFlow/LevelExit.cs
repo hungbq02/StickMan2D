@@ -58,6 +58,7 @@ public class LevelExit : MonoBehaviour
     {
         player.Damageable.SetInvulnerable(loadDelay + 5f); // không chết vì đạn / bom còn bay trong lúc chờ nạp
         bool final = layout != null && layout.finalLevel;
+        LevelProgress.MarkCleared(gameObject.scene.name); // mở màn kế ở menu
         if (message != null)
         {
             if (final) message.Show("VICTORY!", "Thanks for playing", 0f);
@@ -65,6 +66,8 @@ public class LevelExit : MonoBehaviour
         }
         yield return new WaitForSecondsRealtime(final ? loadDelay * 2f : loadDelay);
         string next = layout != null ? layout.nextScene : null;
-        if (!string.IsNullOrEmpty(next)) LevelBootstrap.LoadScene(next);
+        // màn cuối => về menu chính (nếu có trong build), không thì nạp nextScene như cũ
+        if (final && Application.CanStreamedLevelBeLoaded(LevelProgress.MenuScene)) LevelBootstrap.LoadScene(LevelProgress.MenuScene);
+        else if (!string.IsNullOrEmpty(next)) LevelBootstrap.LoadScene(next);
     }
 }

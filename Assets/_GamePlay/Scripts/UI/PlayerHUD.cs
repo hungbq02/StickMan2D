@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm + nút bình máu + xu / bùa (LootHUD)
-// + cửa hàng nâng cấp ở đền (UpgradeShop) (dựng lúc chạy).
+// + cửa hàng nâng cấp ở đền (UpgradeShop) + gợi ý lần đầu (TutorialHints) + tạm dừng (PauseMenu) (dựng lúc chạy).
 // Nghe event, không poll Health.
 public class PlayerHUD : MonoBehaviour
 {
@@ -65,12 +65,15 @@ public class PlayerHUD : MonoBehaviour
         CreateUpgradeShop();
     }
 
-    // Cửa hàng nâng cấp ở đền (UP-01): nút + bảng phủ toàn vùng an toàn
+    // Cửa hàng nâng cấp ở đền (UP-01), gợi ý lần đầu, tạm dừng: phủ toàn vùng an toàn
     private void CreateUpgradeShop()
     {
         var parent = FindChild(transform, potionParent) as RectTransform;
         if (parent == null) return;
-        UpgradeShop.Create(parent, player, healthText != null ? healthText.font : null, null);
+        TMP_FontAsset font = healthText != null ? healthText.font : null;
+        TutorialHints.Create(parent, player, font); // trước => bảng cửa hàng / tạm dừng phủ lên dải gợi ý
+        UpgradeShop.Create(parent, player, font, null);
+        PauseMenu.Create(parent, font); // sau cùng => bảng tạm dừng phủ lên trên
     }
 
     private void CreateLootHUD()

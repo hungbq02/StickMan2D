@@ -49,6 +49,8 @@ public class PlayerController : MonoBehaviour
     // Rơi đồ: xu trong lượt chơi (chưa lưu) + bùa sức mạnh (×damage có thời hạn, áp ở PlayerAnimationAttack)
     public Wallet Coins { get; private set; } = new Wallet();
     public PlayerUpgrades Upgrades { get; private set; }
+    /// <summary>Đang ở AttackState (ra đòn trên đất) — gợi ý hướng dẫn đọc.</summary>
+    public bool IsAttacking => stateMachine != null && stateMachine.CurrentState is AttackState;
     /// <summary>Nơi lưu xu + nâng cấp; test PlayMode thay bằng MemoryUpgradeStore để không đụng save thật.</summary>
     public static System.Func<IUpgradeStore> UpgradeStoreFactory = () => new SaveGameUpgradeStore();
     private int baseMaxHealth;

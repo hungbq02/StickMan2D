@@ -38,17 +38,17 @@ public class UpgradeShop : MonoBehaviour
         go.layer = parent.gameObject.layer;
         var rt = (RectTransform)go.transform;
         rt.SetParent(parent, false);
-        Stretch(rt);
+        UiKit.Stretch(rt);
 
         var shop = go.AddComponent<UpgradeShop>();
         shop.player = player;
         shop.font = font;
 
         // nút mở: giữa trên màn (dưới thanh máu boss — đền không nằm trong đấu trường)
-        var btnBg = NewImage(rt, "BtnUpgrade", buttonSprite, new Color(0.35f, 0.22f, 0.05f, 0.92f));
-        Place(btnBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(340f, 96f));
+        var btnBg = UiKit.Image(rt, "BtnUpgrade", new Color(0.35f, 0.22f, 0.05f, 0.92f), buttonSprite);
+        UiKit.Place(btnBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(340f, 96f));
         btnBg.gameObject.AddComponent<Button>().onClick.AddListener(shop.Open);
-        shop.NewText(btnBg.rectTransform, "UPGRADE", 46f, new Color(1f, 0.86f, 0.35f));
+        UiKit.Text(btnBg.rectTransform, "UPGRADE", 46f, new Color(1f, 0.86f, 0.35f), font);
         shop.openButton = btnBg.gameObject;
         shop.openButton.SetActive(false);
 
@@ -60,47 +60,47 @@ public class UpgradeShop : MonoBehaviour
 
     private void BuildPanel(RectTransform root)
     {
-        var dim = NewImage(root, "UpgradePanel", null, new Color(0f, 0f, 0f, 0.7f)); // chặn chạm xuống nút cảm ứng
-        Stretch(dim.rectTransform);
+        var dim = UiKit.Image(root, "UpgradePanel", new Color(0f, 0f, 0f, 0.7f)); // chặn chạm xuống nút cảm ứng
+        UiKit.Stretch(dim.rectTransform);
         panel = dim.gameObject;
 
-        var box = NewImage(dim.rectTransform, "Box", null, new Color(0.12f, 0.1f, 0.09f, 0.97f));
-        Place(box.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 820f));
+        var box = UiKit.Image(dim.rectTransform, "Box", new Color(0.12f, 0.1f, 0.09f, 0.97f));
+        UiKit.Place(box.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 760f));
 
-        var title = NewText(box.rectTransform, "SHRINE UPGRADES", 60f, new Color(1f, 0.86f, 0.35f));
-        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(1000f, 90f));
+        var title = UiKit.Text(box.rectTransform, "SHRINE UPGRADES", 60f, new Color(1f, 0.86f, 0.35f), font);
+        UiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(1000f, 90f));
 
-        coinsText = NewText(box.rectTransform, "", 48f, new Color(1f, 0.86f, 0.35f));
-        Place(coinsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(800f, 70f));
+        coinsText = UiKit.Text(box.rectTransform, "", 48f, new Color(1f, 0.86f, 0.35f), font);
+        UiKit.Place(coinsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(800f, 70f));
 
         rows = new Row[Types.Length];
         for (int i = 0; i < Types.Length; i++) rows[i] = BuildRow(box.rectTransform, Types[i], -260f - i * 125f);
 
-        var close = NewImage(box.rectTransform, "BtnClose", null, new Color(0.45f, 0.12f, 0.1f, 1f));
-        Place(close.rectTransform, new Vector2(1f, 1f), new Vector2(-60f, -60f), new Vector2(90f, 90f));
+        var close = UiKit.Image(box.rectTransform, "BtnClose", new Color(0.45f, 0.12f, 0.1f, 1f));
+        UiKit.Place(close.rectTransform, new Vector2(1f, 1f), new Vector2(-60f, -60f), new Vector2(90f, 90f));
         close.gameObject.AddComponent<Button>().onClick.AddListener(Close);
-        NewText(close.rectTransform, "X", 54f, Color.white);
+        UiKit.Text(close.rectTransform, "X", 54f, Color.white, font);
     }
 
     private Row BuildRow(RectTransform box, UpgradeType type, float y)
     {
         var row = new Row { type = type };
-        var bg = NewImage(box, "Row" + type, null, new Color(1f, 1f, 1f, 0.06f));
-        Place(bg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(1180f, 110f));
+        var bg = UiKit.Image(box, "Row" + type, new Color(1f, 1f, 1f, 0.06f));
+        UiKit.Place(bg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(1180f, 110f));
 
-        var name = NewText(bg.rectTransform, Title(type), 44f, Color.white, TextAlignmentOptions.MidlineLeft);
-        Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 14f), new Vector2(520f, 60f), pivotX: 0f);
-        var effect = NewText(bg.rectTransform, Effect(type), 30f, new Color(0.75f, 0.75f, 0.75f), TextAlignmentOptions.MidlineLeft);
-        Place(effect.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, -28f), new Vector2(520f, 44f), pivotX: 0f);
+        var name = UiKit.Text(bg.rectTransform, Title(type), 44f, Color.white, font, TextAlignmentOptions.MidlineLeft);
+        UiKit.Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 14f), new Vector2(520f, 60f), pivotX: 0f);
+        var effect = UiKit.Text(bg.rectTransform, Effect(type), 30f, new Color(0.75f, 0.75f, 0.75f), font, TextAlignmentOptions.MidlineLeft);
+        UiKit.Place(effect.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, -28f), new Vector2(520f, 44f), pivotX: 0f);
 
-        row.level = NewText(bg.rectTransform, "", 40f, Color.white);
-        Place(row.level.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(140f, 0f), new Vector2(220f, 70f));
+        row.level = UiKit.Text(bg.rectTransform, "", 40f, Color.white, font);
+        UiKit.Place(row.level.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(140f, 0f), new Vector2(220f, 70f));
 
-        row.buyBackground = NewImage(bg.rectTransform, "BtnBuy", null, Color.white);
-        Place(row.buyBackground.rectTransform, new Vector2(1f, 0.5f), new Vector2(-150f, 0f), new Vector2(240f, 84f));
+        row.buyBackground = UiKit.Image(bg.rectTransform, "BtnBuy", Color.white);
+        UiKit.Place(row.buyBackground.rectTransform, new Vector2(1f, 0.5f), new Vector2(-150f, 0f), new Vector2(240f, 84f));
         row.buy = row.buyBackground.gameObject.AddComponent<Button>();
         row.buy.onClick.AddListener(() => Buy(type));
-        row.price = NewText(row.buyBackground.rectTransform, "", 40f, Color.white);
+        row.price = UiKit.Text(row.buyBackground.rectTransform, "", 40f, Color.white, font);
         return row;
     }
 
@@ -132,7 +132,7 @@ public class UpgradeShop : MonoBehaviour
         if (IsOpen)
         {
             if (!can) Close();
-            else if (Keyboard.current != null && (Keyboard.current.uKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame)) Close();
+            else if (Keyboard.current != null && Keyboard.current.uKey.wasPressedThisFrame) Close();
             return;
         }
         if (openButton.activeSelf != can) openButton.SetActive(can);
@@ -141,7 +141,7 @@ public class UpgradeShop : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen || !CanOpen) return;
+        if (IsOpen || !CanOpen || Time.timeScale <= 0f) return; // đang tạm dừng => không mở chồng
         savedTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         panel.SetActive(true);
@@ -192,54 +192,5 @@ public class UpgradeShop : MonoBehaviour
     {
         Close();
         if (player != null && player.Coins != null) player.Coins.Changed -= OnCoinsChanged;
-    }
-
-    private static void Stretch(RectTransform rt)
-    {
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = rt.offsetMax = Vector2.zero;
-    }
-
-    private static void Place(RectTransform rt, Vector2 anchor, Vector2 position, Vector2 size, float pivotX = 0.5f)
-    {
-        rt.anchorMin = rt.anchorMax = anchor;
-        rt.pivot = new Vector2(pivotX, 0.5f);
-        rt.sizeDelta = size;
-        rt.anchoredPosition = position;
-    }
-
-    private static Image NewImage(RectTransform parent, string name, Sprite sprite, Color color)
-    {
-        var go = new GameObject(name, typeof(RectTransform));
-        go.layer = parent.gameObject.layer;
-        ((RectTransform)go.transform).SetParent(parent, false);
-        var img = go.AddComponent<Image>();
-        img.sprite = sprite;
-        if (sprite != null) img.type = Image.Type.Sliced;
-        img.color = color;
-        return img;
-    }
-
-    private TextMeshProUGUI NewText(RectTransform parent, string text, float size, Color color,
-                                    TextAlignmentOptions align = TextAlignmentOptions.Center)
-    {
-        var go = new GameObject("Text", typeof(RectTransform));
-        go.layer = parent.gameObject.layer;
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(parent, false);
-        Stretch(rt);
-        var t = go.AddComponent<TextMeshProUGUI>();
-        if (font != null) t.font = font;
-        t.raycastTarget = false;
-        t.alignment = align;
-        t.fontStyle = FontStyles.Bold;
-        t.fontSize = size;
-        t.color = color;
-        t.enableWordWrapping = false;
-        t.outlineWidth = 0.2f;
-        t.outlineColor = Color.black;
-        t.text = text;
-        return t;
     }
 }

@@ -86,6 +86,11 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Juice đòn đặc biệt: `Scripts/SpecialFx/` (`ComboFx` theo `PlayerAnimationAttack.CurrentSpecial`, `HitFlash`, `CameraPunch`, `LineFx`).
 - Boss: hành vi chọn đòn bằng data trong `EnemyAttackSO` (trọng số tình huống, `heightReach`, `followUps`, `feintInto`, `teleportMode`) + `EnemyDataSO` (counter*, jitter, maxChainLength).
 
+### Menu & UI dựng bằng code
+- `Scenes/MainMenu` (index 0 trong build, dựng lại bằng menu `Tools/Levels/Build Main Menu Scene`) chỉ có camera + `MainMenuUI`. Danh sách màn + màn đã mở: `LevelProgress` (thêm màn mới => thêm tên vào `Levels`). Qua cổng `LevelExit` => `MarkCleared`; màn cuối => về menu.
+- UI runtime (menu, `PauseMenu`, `UpgradeShop`, `TutorialHints`) dựng bằng `UiKit`; `PlayerHUD` tạo theo thứ tự gợi ý → cửa hàng → tạm dừng (sau = phủ trên). Bảng mở = `Time.timeScale = 0`, không mở chồng khi game đã dừng.
+- Gợi ý mới: thêm vào `TutorialHints.Hints` + điều kiện trong `Detect()`.
+
 ### Service & prefab
 - `Bootstrap` (prefab trong scene) đăng ký `Service.Set<Bootstrap>` và `Service.Set<PrefabRegistrySO>`. Lấy prefab runtime: `Service.Get<PrefabRegistrySO>().hitFx`.
 - Spawn/huỷ object lặp lại (đạn, popup, ghost, enemy) qua `ObjectPool.Spawn/Recycle`, không `Instantiate/Destroy`.
