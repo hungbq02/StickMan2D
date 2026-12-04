@@ -17,6 +17,8 @@ public class PlayerAnimationAttack : MonoBehaviour
     public AttackDataSO ActiveOverride { get; set; }
     // Đang đá chéo / đập (AirAttackState kiểm trúng liên tục) => bỏ qua animation event đòn trên không để không trúng 2 lần
     public bool DiveActive { get; set; }
+    // Tăng mỗi lần animation event ra đòn cận chiến (trúng hay trượt) — chuỗi trên không (AirAttackState) biết mốc ra đòn của bước
+    public int SwingSerial { get; private set; }
 
     // Tập mục tiêu trúng của lần kiểm gần nhất (dùng lại, không cấp phát) — PlayerFx loé / juice đúng các mục tiêu này
     private readonly HashSet<IDamageable> swingHits = new HashSet<IDamageable>();
@@ -135,6 +137,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         if (!TryCreateAttackData(weaponType, attackStep, out AttackData attackInfo)) return;
 
         swingHits.Clear();
+        SwingSerial++;
         hitbox.CheckHit(attackInfo, player.FacingDirection, swingHits);
         // Mốc trúng của bước combo => từ đây được ngắt phần thu đòn / ra đòn kế (đòn trên không không thuộc handler)
         if (attackStep != WeaponAttackManager.AirAttackStep) player.MeleeHandler.OnHitFrame();
@@ -142,6 +145,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         int comboSteps = player.WeaponAttackManager.GetComboStepCount(weaponType);
         fx.PlayAttack(weaponType, attackStep, comboSteps);
         SpecialKind kind = CurrentSpecial(weaponType);
+        if (kind == SpecialKind.Launcher && swingHits.Count > 0) player.AirCombo.Open(Time.time, player.stats.airComboWindow);
         if (kind == SpecialKind.None && attackStep > 0 && attackStep >= comboSteps) kind = SpecialKind.Finisher;
         fx.PlaySpecial(kind, swingHits);
     }
@@ -156,6 +160,8 @@ public class PlayerAnimationAttack : MonoBehaviour
         if (weapon.dashAttack.data == ActiveOverride) return SpecialKind.DashAttack;
         if (weapon.slideAttack.data == ActiveOverride) return SpecialKind.SlideAttack;
         if (weapon.launcher.data == ActiveOverride) return SpecialKind.Launcher;
+        if (weapon.heavyAttack.data == ActiveOverride) return SpecialKind.Heavy;
+        if (weapon.airCombo.data == ActiveOverride) return SpecialKind.AirCombo;
         return SpecialKind.None;
     }
 

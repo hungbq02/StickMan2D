@@ -44,6 +44,8 @@ public class PlayerController : MonoBehaviour
     public bool SkillReady(PlayerSkill skill) => Cooldowns.IsReady(skill, Time.time);
     public void StartCooldown(PlayerSkill skill) => Cooldowns.Start(skill, Time.time);
     public PotionPouch Potions { get; private set; }
+    // Hất tung trúng => mở (PlayerAnimationAttack); AirAttackState lấy 1 lần => chuỗi đánh trên không
+    public ComboWindow AirCombo { get; } = new ComboWindow();
 
     /// <summary>Uống 1 bình trong túi (nút bình máu / phím H). false = hết bình, đang hồi, đầy máu hoặc đã chết.</summary>
     public bool TryUsePotion()

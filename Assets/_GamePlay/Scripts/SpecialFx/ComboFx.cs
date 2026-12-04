@@ -12,6 +12,8 @@ public enum SpecialKind
     Dive = 5,
     Finisher = 6,
     ChargedShot = 7,
+    Heavy = 8,    // giữ nút qua hết combo
+    AirCombo = 9, // chuỗi đánh trên không sau hất tung
 }
 
 // Thông số juice của 1 loại đòn (thời lượng < 0.3s để đọc rõ trên mobile mà không rối)
@@ -48,6 +50,10 @@ public static class ComboFx
                 return new ComboFxProfile { flash = 0.08f, punch = 0.025f, rays = 4, raySize = 0.7f, raySpread = 120f, rayAngle = -30f, color = White };
             case SpecialKind.Finisher:
                 return new ComboFxProfile { flash = 0.12f, punch = 0.045f, rays = 8, raySize = 1.1f, raySpread = 360f, rayAngle = 0f, color = new Color(1f, 0.95f, 0.7f, 0.95f) };
+            case SpecialKind.Heavy:
+                return new ComboFxProfile { flash = 0.14f, punch = 0.06f, rays = 8, raySize = 1.3f, raySpread = 140f, rayAngle = 0f, color = new Color(1f, 0.6f, 0.3f, 0.95f) };
+            case SpecialKind.AirCombo:
+                return new ComboFxProfile { flash = 0.08f, punch = 0.02f, rays = 4, raySize = 0.7f, raySpread = 90f, rayAngle = 60f, color = new Color(1f, 0.9f, 0.6f, 0.95f) };
             case SpecialKind.ChargedShot:
                 return new ComboFxProfile { flash = 0.10f, punch = 0.03f, rays = 7, raySize = 1.0f, raySpread = 60f, rayAngle = 0f, color = new Color(0.75f, 1f, 0.85f, 0.95f) };
             default:
@@ -67,6 +73,16 @@ public static class ComboFx
         Vector2 at = center + (low ? Vector2.down * 0.35f : Vector2.zero);
         LineFx fx = LineFx.Spawn(at);
         if (fx != null) fx.Streaks(low ? 4 : 6, 0.9f, low ? 0.45f : 0.9f, 0.06f, c, 0.22f, facing);
+    }
+
+    /// <summary>Vào đòn nặng: vòng tụ lực co về thân + tia ngắn phía trước. center = tâm thân.</summary>
+    public static void ChargeBurst(Vector2 center, int facing)
+    {
+        ComboFxProfile p = For(SpecialKind.Heavy);
+        LineFx ring = LineFx.Spawn(center);
+        if (ring != null) ring.Ring(0.9f, 0.08f, p.color, 0.16f);
+        LineFx rays = LineFx.Spawn(center + new Vector2(0.3f * facing, 0f));
+        if (rays != null) rays.Rays(5, 0.8f, 0.08f, p.color, 0.16f, WorldAngle(0f, facing), 60f);
     }
 
     /// <summary>Hất tung: vòng cung chém quét từ dưới lên phía trước.</summary>

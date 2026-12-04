@@ -37,6 +37,10 @@ public class WeaponDataSO : ScriptableObject
     public SpecialMove launcher = new SpecialMove();
     [Tooltip("Giữ xuống + đánh trên không: đập thẳng xuống (clipStep 0 = clip airAttack)")]
     public SpecialMove slam = new SpecialMove();
+    [Tooltip("Giữ nút đánh qua hết combo (không nhả): đòn nặng kết chuỗi thay cho quay lại đòn 1")]
+    public SpecialMove heavyAttack = new SpecialMove();
+    [Tooltip("Combo trên không sau hất tung: data dùng cho mọi bước (clip attack1..N trên đất phát lại trên không); clipStep bỏ qua")]
+    public SpecialMove airCombo = new SpecialMove();
 }
 
 // Một đòn đặc biệt: data damage / lao tới / huỷ đòn riêng, phát lại clip combo có sẵn (chưa có art riêng)

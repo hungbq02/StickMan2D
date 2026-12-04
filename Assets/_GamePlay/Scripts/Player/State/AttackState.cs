@@ -3,7 +3,8 @@
 // Đánh trên mặt đất. Mỗi bước đòn: quay theo hướng đang giữ, bước tới (AttackDataSO.lunge*, giữ hướng => xa hơn),
 // tốc độ trong lúc đánh ≤ attackMoveSpeedRatio × moveSpeed rồi hãm dần (AttackMotion). Qua frame trúng: Jump / Dash / Slide ngắt được phần thu đòn,
 // giữ hướng di chuyển thêm moveCancelDelay thì chạy luôn — độ trễ / cờ cho phép theo từng đòn (AttackDataSO, AttackCancel). Rời đòn chủ động / hết clip => giữ bước combo
-// (bấm lại trong cửa sổ combo đánh tiếp bước sau); bị đánh / đổi vũ khí => Cancel, combo về 1.
+// (bấm lại trong cửa sổ combo đánh tiếp bước sau; né bằng dash / slide => ân hạn comboResumeGrace); bị đánh / đổi vũ khí => Cancel, combo về 1.
+// Giữ nút qua hết combo => đòn nặng kết chuỗi (MeleeAttackHandler, WeaponDataSO.heavyAttack).
 // Cung: handler kéo dây / bắn (BowAttackHandler); đang kéo dây trên không mà chạm đất => vào đây giữ nguyên lực đã kéo.
 // Vừa đi vừa ra đòn (mọi vũ khí): giữ D-pad trên đất => đi với tốc độ attackMoveSpeedRatio × moveSpeed (chung mọi vũ khí);
 // cung: hướng mặt theo ngắm (WalkWhileBow); cận chiến: chân bước, tay + vũ khí theo frame combo (MeleeWalkRenderer), trừ đòn đặc biệt.
@@ -221,12 +222,14 @@ public class AttackState : State
         if (input.DashPressed && groundCheck.IsGrounded && player.SkillReady(PlayerSkill.Dash) && AttackCancel.Allows(data, CancelAction.Dash, sinceHit))
         {
             input.ConsumeDash();
+            KeepComboThroughDodge();
             Leave(States.Dash);
             return;
         }
         if (input.SlidePressed && groundCheck.IsGrounded && player.SkillReady(PlayerSkill.Slide) && AttackCancel.Allows(data, CancelAction.Slide, sinceHit))
         {
             input.ConsumeSlide();
+            KeepComboThroughDodge();
             Leave(States.Slide);
             return;
         }
@@ -235,6 +238,12 @@ public class AttackState : State
         if (!attackHandler.NextStepQueued && !input.AttackPressed && !input.AttackHeld && MoveHeld() && groundCheck.IsGrounded
             && AttackCancel.Allows(data, CancelAction.Move, sinceHit))
             Leave(States.Run);
+    }
+
+    // Né giữa combo (dash / slide) không mất bước: bấm đánh trong comboResumeGrace sau đó => đánh tiếp bước sau
+    private void KeepComboThroughDodge()
+    {
+        if (attackHandler is MeleeAttackHandler melee) melee.HoldCombo(player.stats.comboResumeGrace);
     }
 
     private bool MoveHeld() => Mathf.Abs(player.InputHandler.MoveInput.x) > MoveDeadZone;

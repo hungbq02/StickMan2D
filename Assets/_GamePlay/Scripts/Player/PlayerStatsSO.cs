@@ -61,6 +61,20 @@ public class PlayerStatsSO : ScriptableObject
     [Header("Combat")]
     [Tooltip("Thời gian cho phép bấm tiếp combo (fighter, sword)")]
     public float attackComboCooldown = 0.4f;
+    [Tooltip("Rời combo bằng dash / slide, hoặc vừa xong đòn đặc biệt: bấm đánh trong ngần này giây vẫn nối tiếp bước combo")]
+    public float comboResumeGrace = 0.8f;
+    [Tooltip("Đòn cuối combo: giữ nút liên tục ít nhất ngần này giây (tính từ đầu đòn cuối) => ra đòn nặng (WeaponDataSO.heavyAttack)")]
+    public float heavyHoldTime = 0.25f;
+    [Tooltip("Hất tung trúng => mở cửa sổ combo trên không (giây): nhảy + đánh trong cửa sổ => chuỗi đánh trên không")]
+    public float airComboWindow = 1.6f;
+    [Tooltip("Số đòn tối đa của chuỗi đánh trên không")]
+    public int airComboMaxSteps = 3;
+    [Tooltip("Lúc đánh trên không trong chuỗi: vận tốc dọc giữ ở mức này (lơ lửng), ngang lướt tối đa airComboDrift về phía mục tiêu")]
+    public float airComboHangVelocity = 0.3f;
+    public float airComboDrift = 3f;
+    [Tooltip("Tầm tìm mục tiêu bị hất để quay mặt / lướt tới trong chuỗi trên không (ngang, dọc)")]
+    public float airComboAssistRange = 2.5f;
+    public float airComboAssistMaxHeight = 2.5f;
     [Tooltip("Giữ hướng tiến khi ra đòn => quãng bước (AttackDataSO.lungeDistance) nhân hệ số này")]
     public float attackLungeHoldMultiplier = 1.25f;
     [Tooltip("Trần tốc độ ngang trong lúc đánh = tỉ lệ này × moveSpeed (đang chạy vào đòn => tụt ngay về trần). " +

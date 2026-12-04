@@ -32,3 +32,9 @@ MonoBehaviour:
   slam:
     data: {fileID: 11400000, guid: 771508188f80b1a4f85a73bbc18c3e7e, type: 2}
     clipStep: 0
+  heavyAttack:
+    data: {fileID: 11400000, guid: 258a7056798848b79c84949c1330e109, type: 2}
+    clipStep: 3
+  airCombo:
+    data: {fileID: 11400000, guid: c5c6802f937844f19557acc5f5adfc93, type: 2}
+    clipStep: 1

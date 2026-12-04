@@ -50,20 +50,20 @@ public class CombatFlowTests
     }
 
     [UnityTest]
-    public IEnumerator HoldAttack_RunsFullCombo_ThenLoops()
+    public IEnumerator HoldAttack_RunsFullCombo_ThenHeavy_ThenLoops()
     {
         Assert.IsTrue(player.GroundCheck.IsGrounded);
-        var steps = new List<int>();
+        var steps = new List<int>(); // -1 = đòn nặng
         HoldAttack(true);
-        yield return Hold(Vector2.zero, 1.5f, () =>
+        yield return Hold(Vector2.zero, 2.5f, () =>
         {
-            int s = machine.CurrentState == player.States.Attack ? player.MeleeHandler.CurrentStep : 0;
+            int s = machine.CurrentState != player.States.Attack ? 0 : ((MeleeAttackHandler)player.MeleeHandler).IsSpecial ? -1 : player.MeleeHandler.CurrentStep;
             if (s != 0 && (steps.Count == 0 || steps[steps.Count - 1] != s)) steps.Add(s);
         });
         HoldAttack(false);
         string seq = string.Join(",", steps);
-        StringAssert.StartsWith("1,2,3", seq, "giữ nút phải ra đủ combo 1→2→3: " + seq);
-        Assert.Contains(1, steps.GetRange(3, steps.Count - 3), "hết combo vẫn giữ thì đánh lại từ đòn 1: " + seq);
+        StringAssert.StartsWith("1,2,3,-1", seq, "giữ nút phải ra đủ combo 1→2→3 rồi đòn nặng: " + seq);
+        Assert.Contains(1, steps.GetRange(4, steps.Count - 4), "xong đòn nặng vẫn giữ thì đánh lại từ đòn 1: " + seq);
         yield return Hold(Vector2.zero, 0.8f);
         Assert.AreNotSame(player.States.Attack, machine.CurrentState, "thả nút thì dừng đánh");
     }
@@ -79,6 +79,59 @@ public class CombatFlowTests
         bool attacked = false;
         yield return Hold(Vector2.zero, 0.6f, () => attacked |= machine.CurrentState == player.States.Attack);
         Assert.IsTrue(attacked, "bấm đánh trong lúc dash phải ra đòn sau dash");
+    }
+
+    [UnityTest]
+    public IEnumerator DashMidCombo_KeepsComboStep()
+    {
+        Press("attackPressedTime");
+        yield return null;
+        yield return null;
+        float t0 = Time.time;
+        while (player.MeleeHandler.TimeSinceHit < 0f && Time.time - t0 < 0.5f) yield return null;
+        Assert.AreEqual(1, player.MeleeHandler.CurrentStep);
+        Press("dashPressedTime");
+        yield return Hold(Vector2.zero, 0.45f); // dash 0.15s + đứng chờ: quá cửa sổ combo thường (0.4s từ đầu đòn)
+        Assert.AreNotSame(player.States.Attack, machine.CurrentState);
+        Press("attackPressedTime");
+        yield return null;
+        yield return null;
+        Assert.AreSame(player.States.Attack, machine.CurrentState);
+        Assert.AreEqual(2, player.MeleeHandler.CurrentStep, "né giữa combo không mất bước");
+    }
+
+    [UnityTest]
+    public IEnumerator AfterLaunch_AirAttack_IsAirCombo_UpToMaxSteps()
+    {
+        var weapon = player.WeaponAttackManager.GetWeaponData(WeaponType.Fighter);
+        Vector2 start = player.Rigidbody.position + new Vector2(0f, 2.5f);
+        player.Rigidbody.position = start; player.transform.position = start; player.Rigidbody.velocity = Vector2.zero;
+        yield return Hold(Vector2.zero, 0.06f);
+        Assert.IsFalse(player.GroundCheck.IsGrounded, "phải đang trên không");
+        player.AirCombo.Open(Time.time, 2f); // như vừa hất tung trúng
+        Press("attackPressedTime");
+        HoldAttack(true);
+        yield return null;
+        yield return null;
+        Assert.AreSame(player.States.AirAttack, machine.CurrentState);
+        Assert.AreSame(weapon.airCombo.data, player.AnimationAttack.ActiveOverride, "chuỗi trên không dùng data riêng");
+        int swings0 = player.AnimationAttack.SwingSerial;
+        float y0 = player.Rigidbody.position.y;
+        bool fell = false;
+        int swingsAtFall = -1;
+        float yAtFall = 0f;
+        yield return Hold(Vector2.zero, 1.6f, () =>
+        {
+            if (fell || machine.CurrentState != player.States.Fall) return;
+            fell = true;
+            swingsAtFall = player.AnimationAttack.SwingSerial;
+            yAtFall = player.Rigidbody.position.y;
+        });
+        HoldAttack(false);
+        Assert.IsTrue(fell, "hết chuỗi thì rơi");
+        Assert.AreEqual(player.stats.airComboMaxSteps, swingsAtFall - swings0, "giữ nút => đủ số đòn chuỗi");
+        Assert.IsFalse(player.AirCombo.IsOpen(Time.time), "cửa sổ dùng 1 lần");
+        Assert.Greater(yAtFall, y0 - 0.3f, "lơ lửng trong chuỗi, không rơi tự do");
     }
 
     [UnityTest]

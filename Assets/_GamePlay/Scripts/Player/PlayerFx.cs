@@ -113,8 +113,8 @@ public class PlayerFx : MonoBehaviour
         }
     }
 
-    // Vào đòn đặc biệt (AttackState / AirAttackState đã gán data đè trong Enter): vệt tốc độ + tiếng vút nặng
-    private void PlaySpecialStart()
+    // Vào đòn đặc biệt (AttackState / AirAttackState đã gán data đè trong Enter; đòn nặng giữa AttackState gọi thẳng): vệt tốc độ + tiếng vút nặng
+    public void PlaySpecialStart()
     {
         if (player.AnimationAttack == null) return;
         SpecialKind kind = player.AnimationAttack.CurrentSpecial(player.WeaponManager.CurrentType);
@@ -122,6 +122,7 @@ public class PlayerFx : MonoBehaviour
         Body(out Vector2 center, out _);
         if (kind == SpecialKind.DashAttack) ComboFx.SpeedLines(center, player.FacingDirection, false);
         else if (kind == SpecialKind.SlideAttack) ComboFx.SpeedLines(center, player.FacingDirection, true);
+        else if (kind == SpecialKind.Heavy) ComboFx.ChargeBurst(center, player.FacingDirection);
         Sfx.Play(kind == SpecialKind.Dive ? SfxId.PunchSwing : SfxId.SpecialWhoosh, center);
     }
 
