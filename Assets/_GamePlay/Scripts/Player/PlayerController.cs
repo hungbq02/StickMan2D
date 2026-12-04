@@ -47,7 +47,30 @@ public class PlayerController : MonoBehaviour
     // Hất tung trúng => mở (PlayerAnimationAttack); AirAttackState lấy 1 lần => chuỗi đánh trên không
     public ComboWindow AirCombo { get; } = new ComboWindow();
     // Rơi đồ: xu trong lượt chơi (chưa lưu) + bùa sức mạnh (×damage có thời hạn, áp ở PlayerAnimationAttack)
-    public Wallet Coins { get; } = new Wallet();
+    public Wallet Coins { get; private set; } = new Wallet();
+    public PlayerUpgrades Upgrades { get; private set; }
+    /// <summary>Nơi lưu xu + nâng cấp; test PlayMode thay bằng MemoryUpgradeStore để không đụng save thật.</summary>
+    public static System.Func<IUpgradeStore> UpgradeStoreFactory = () => new SaveGameUpgradeStore();
+    private int baseMaxHealth;
+
+    // Mua thêm máu tối đa: nâng trần + hồi đúng phần vừa thêm
+    private void ApplyHealthUpgrade()
+    {
+        if (Health == null) return;
+        int newMax = baseMaxHealth + Upgrades.BonusMaxHealth;
+        int added = newMax - Health.Max;
+        if (added == 0) return;
+        Health.SetMaxHealth(newMax, false);
+        if (added > 0) Health.Heal(added);
+    }
+
+    /// <summary>Damage đòn của player sau nâng cấp (UP-01) và bùa sức mạnh.</summary>
+    public int ModifyDamage(int damage)
+    {
+        if (damage <= 0) return damage;
+        float upgraded = Upgrades != null ? damage * Upgrades.DamageMultiplier : damage;
+        return Power.Apply(Mathf.Max(damage, Mathf.RoundToInt(upgraded)), Time.time);
+    }
     public DamageBuff Power { get; } = new DamageBuff();
     // Player đang bật trong scene (vật phẩm rơi tìm để hút về) — 1 player mỗi scene
     public static PlayerController Active { get; private set; }
@@ -109,8 +132,20 @@ public class PlayerController : MonoBehaviour
         Health = GetComponent<Health>();
         stunEffect = GetComponent<StunEffect>();
         spawnPoint = transform.position;
-        Cooldowns = new SkillCooldowns(skill => stats != null ? stats.CooldownOf(skill) : 0f);
-        Potions = new PotionPouch(() => stats != null ? stats.potionCapacity : 0, () => stats != null ? stats.potionUseCooldown : 0f);
+        // nâng cấp mua ở đền (UP-01) + xu đã lưu: nạp trước khi dựng hồi chiêu / túi bình (đọc hệ số qua lambda)
+        IUpgradeStore store = UpgradeStoreFactory != null ? UpgradeStoreFactory() : new SaveGameUpgradeStore();
+        Upgrades = new PlayerUpgrades(store);
+        Coins = new Wallet(store.Coins);
+        Coins.Changed += c => store.Coins = c;
+        Cooldowns = new SkillCooldowns(skill => stats != null ? stats.CooldownOf(skill) * Upgrades.CooldownMultiplier : 0f);
+        Potions = new PotionPouch(() => stats != null ? stats.potionCapacity + Upgrades.BonusPotionSlots : 0,
+            () => stats != null ? stats.potionUseCooldown : 0f);
+        if (Health != null)
+        {
+            baseMaxHealth = Health.Max;
+            Health.SetMaxHealth(baseMaxHealth + Upgrades.BonusMaxHealth);
+        }
+        Upgrades.Changed += ApplyHealthUpgrade;
 
         originalSizeCollider = Collider.size;
         originalOffsetCollider = Collider.offset;

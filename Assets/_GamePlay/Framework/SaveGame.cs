@@ -162,7 +162,12 @@ public enum SaveNumber
     SfxOff,
     MusicOff,
     UnlockedFeatureCount,
-    freeHammerBoosterUses
+    freeHammerBoosterUses,
+    // StickFigure UP-01: cấp nâng cấp mua ở đền (key = tên, chỉ thêm ở cuối)
+    UpgradeMaxHealth,
+    UpgradePotionCapacity,
+    UpgradeDamage,
+    UpgradeCooldown,
 }
 
 public enum CacheFlag

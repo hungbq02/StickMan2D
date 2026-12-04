@@ -19,6 +19,9 @@ public class CheckpointShrine : MonoBehaviour
 
     public bool IsActive { get; private set; }
 
+    /// <summary>Đền đã thắp mà player đang đứng trong (mở được cửa hàng nâng cấp, UP-01); null = không ở đền nào.</summary>
+    public static CheckpointShrine Nearby { get; private set; }
+
     private void Awake()
     {
         GetComponent<Collider2D>().isTrigger = true;
@@ -27,10 +30,22 @@ public class CheckpointShrine : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (IsActive) return;
         var player = other.GetComponentInParent<PlayerController>();
         if (player == null || player.IsDead) return;
-        Activate(player);
+        if (!IsActive) Activate(player);
+        if (other == player.Collider) Nearby = this; // chỉ thân chính (collider con / hitbox ra vào không tính)
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (Nearby != this) return;
+        var player = other.GetComponentInParent<PlayerController>();
+        if (player != null && other == player.Collider) Nearby = null;
+    }
+
+    private void OnDisable()
+    {
+        if (Nearby == this) Nearby = null;
     }
 
     public void Activate(PlayerController player)

@@ -3,7 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm + nút bình máu + xu / bùa (LootHUD) (dựng lúc chạy).
+// HUD player: thanh máu (fill chạy mượt, đổi màu theo %) + vũ khí đang cầm + nút bình máu + xu / bùa (LootHUD)
+// + cửa hàng nâng cấp ở đền (UpgradeShop) (dựng lúc chạy).
 // Nghe event, không poll Health.
 public class PlayerHUD : MonoBehaviour
 {
@@ -61,6 +62,15 @@ public class PlayerHUD : MonoBehaviour
         HandleWeaponChanged(player.WeaponManager.CurrentType);
         CreatePotionButton();
         CreateLootHUD();
+        CreateUpgradeShop();
+    }
+
+    // Cửa hàng nâng cấp ở đền (UP-01): nút + bảng phủ toàn vùng an toàn
+    private void CreateUpgradeShop()
+    {
+        var parent = FindChild(transform, potionParent) as RectTransform;
+        if (parent == null) return;
+        UpgradeShop.Create(parent, player, healthText != null ? healthText.font : null, null);
     }
 
     private void CreateLootHUD()
