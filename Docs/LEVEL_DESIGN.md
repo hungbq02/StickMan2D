@@ -81,31 +81,32 @@ Mục tiêu: mỗi yếu tố gặp **một lần riêng lẻ** ở chỗ an to�
 
 Đã bỏ so với bản ~200 u: bậc + hố đầu lặp, cặp gai thứ 2, 2 lính đi qua thùng nổ, khiên thủ + thùng nổ, rìu + nhện, đoạn thưởng thang lên gờ cao; mái nhện / bục ném bom cũ không nhảy lên được.
 
-## 4. Level 2 — "Fortress Ascent" (x −192 → 57.5, ~250 u)
+## 4. Level 2 — "Fortress Ascent" (x −96 → 68.5, ~165 u)
 
-Mục tiêu: ghép nhiều thứ, leo cao (thang, bật tường, gờ), 2 câu đố bia/cổng, tinh anh 10–30%, kết thúc Unmaker. Bầu trời bộ L2, nền tô ấm.
+Mục tiêu: khó hơn Level 1 — **ghép** các yếu tố Level 1 đã dạy (không còn đoạn giới thiệu riêng lẻ), thêm quái nặng (Axeman, Knight ép tinh anh, Stalker), leo cao (thang, bật tường, bệ một chiều 2 tầng), 1 câu đố bia/cổng, tinh anh 15–30%, kết thúc Unmaker. Bầu trời bộ L2, nền tô ấm.
 
 | Beat | x | Nội dung |
 |---|---|---|
-| Start | −188 | |
-| A | −184…−175 | Hũ, thùng, Axeman |
-| B | −170.4…−168.4 | 3 gai "sóng" (phase 0/0.5/1.0) |
-| C | −162.6…−150 | **Tháp cao 6**: leo thang trong lúc Lính ném bom trên đỉnh ném xuống; hũ trên tháp; nhảy xuống |
-| D | −145…−137.5 | Lính + **bia cao 4.6 bên trái cổng 1** (tường trên cổng tới trần) — dạy đổi cung |
-| **CP1** | −134 | sau đó 3 gai sóng |
-| E | −125…−120 | **Giếng bật tường**: trụ treo (đáy 2.2, đi dưới được) cách vách cao nguyên 3 u |
-| F | −120…−96 (cao 7) | Trên cao nguyên: Khiên thủ trước, Lính ném bom sau, 2 gai lệch nhịp |
-| G | −90 | Nhảy xuống, rìu con lắc |
-| H | −88…−72.5 | Hố 14 + 4 bục sụp, **tháp tên** bắn ngang qua bục |
-| **CP2** | −66 | |
-| I | −60.5…−44 | Thang lên gờ bắn (cao 4); dưới gờ 5 gai lệch nhịp + Lính tự nổ; **bia nằm trên mái che** (dưới đất bị mái chặn, phải bắn từ gờ); tháp tên gác **cổng 2** |
-| J | −38.5…−35 | Sau cổng: 2 thùng nổ sát Khiên thủ + lính → nổ dây chuyền |
-| Bí mật | −32.6…−14 | Thang → bậc nổi (3.0) → **mái hầm (5.0)**: 2 bình máu, thùng, hũ |
-| K | −28…−14 | **Hầm nhện**: 2 nhện treo + Lính tự nổ trong hầm thấp |
-| L | −10…28 | Hố 2.5, **rìu đôi** lệch nửa chu kỳ, **Knight ép tinh anh**, ném bom trên bệ một chiều (cao 2.0), Stalker, Axeman, hũ/thùng |
-| **CP3** | 39 | hũ ở 35–36 |
+| Start | −94 | |
+| A | −91…−85 | Hũ, thùng, Axeman (15%) trên đất trống |
+| B | −81.5…−79.5 | 3 gai "sóng" (phase 0/0.5/1.0) |
+| C | −76.6…−66 | **Tháp cao 6**: leo thang trong lúc Lính ném bom trên đỉnh ném xuống; hũ trên tháp |
+| D | −64.5…−55 | **Bia nằm trên mái che** (cao 5–5.8; dưới đất bị mái chặn) → chỉ bắn được **từ đỉnh tháp**; dưới mái 3 gai lệch nhịp, Lính tự nổ chờ chỗ đáp (bắn từ tháp được), tháp tên gác **cổng** (tường trên cổng tới trần) |
+| **CP1** | −53 | |
+| E | −51…−46 | **Giếng bật tường**: trụ treo (đáy 2.2, đi dưới được) cách vách cao nguyên 3 u |
+| F | −46…−30 (cao 7) | Trên cao nguyên: Khiên thủ + **thùng nổ sau lưng**, Lính ném bom, 2 gai lệch nhịp ở mép |
+| G | −22.5 | Nhảy xuống (chỗ đáp ngoài tầm rìu), rìu con lắc |
+| **CP2** | −18.5 | |
+| H | −17.5…−7 | Thang lên **mái hầm (5.0)**: bình máu + hũ (thưởng); dưới mái **hầm nhện** (trần 3.3) + Lính tự nổ |
+| I | −7…1 | Hố 8 + 3 bục sụp, **tháp tên** (x 3.5) bắn ngang qua bục |
+| J | 10 | **Knight ép tinh anh** (mini-boss) trên đất trống |
+| K | 13…21.5 | **Bệ một chiều 2 tầng** (1.8 có hũ → 3.6 có Lính ném bom 30%) |
+| L | 23.5…28.5 | Thùng nổ cạnh Stalker (25%), Axeman (25%) |
+| **CP3** | 32.5 | hũ / thùng ở 35.5–36.7 |
 | Boss | 42.5…62.5 | Unmaker — đấu trường 20 u dựng bằng code, cột đá hai đầu |
 | Exit | 65.5 | "VICTORY!" → quay lại Level1 |
+
+Đã bỏ so với bản ~260 u: đoạn đầu dài, câu đố cổng thứ 2 (bia trên vách cổng — Level 1 đã dạy), cặp gai sóng thứ 2, gờ bắn + 5 gai, chuỗi thùng nổ sau cổng, bậc nổi lên mái hầm, rìu đôi, đoạn trống 27–39.
 
 ## 5. Cách dựng lúc chạy (không cần mở Editor)
 

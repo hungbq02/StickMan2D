@@ -191,119 +191,94 @@ def level1():
 
 
 # ======================================================================
-# LEVEL 2 — "Fortress Ascent": ghép nhiều thứ + leo cao + câu đố bia/cổng -> Unmaker
+# LEVEL 2 — "Fortress Ascent" (~165u): ghép các thứ Level 1 đã dạy + quái nặng + leo cao (thang, bật tường, bệ một chiều)
+# + 1 câu đố bia/cổng (bắn từ đỉnh tháp) -> đấu trường Unmaker 20u
 # ======================================================================
 def level2():
     L = Level('Level2', 'LEVEL 2', 'Fortress Ascent', 'Level1', True, 'Unmaker', (42.5, 62.5),
-              min_x=-192.0, max_x=68.5, max_h=18.3, theme='L2')
-    L.start(-188)
+              min_x=-96.0, max_x=68.5, max_h=18.3, theme='L2')
+    L.start(-94)
     # --- nền chính ---
-    L.ground(-192, -162)
-    L.ground(-162, -150, 6.0, assist='ladder')   # tháp: leo thang
-    L.ground(-150, -120)
-    L.ground(-120, -96, 7.0, assist='walljump')  # cao nguyên: bật tường giữa trụ treo và vách
-    L.ground(-96, -88)
-    #                                              hố dài -88..-74 (14) + 4 bục sụp
-    L.ground(-74, -10)
-    #                                              hố -10..-7.5 (2.5)
-    L.ground(-7.5, 68.5)                         # tới hết đấu trường Unmaker (42.5..62.5, dựng bằng code) + cổng ra
+    L.ground(-96, -76)
+    L.ground(-76, -66, 6.0, assist='ladder')     # tháp: leo thang, đỉnh = chỗ bắn bia
+    L.ground(-66, -46)
+    L.ground(-46, -30, 7.0, assist='walljump')   # cao nguyên: bật tường giữa trụ treo và vách
+    L.ground(-30, -7)
+    #                                              hố -7..1 (8) + 3 bục sụp, tháp tên bắn ngang
+    L.ground(1, 68.5)                            # tới hết đấu trường Unmaker (42.5..62.5, dựng bằng code) + cổng ra
 
-    # A. Khởi động
-    L.beat(-184, 'A hũ + Axeman')
-    L.put('Pot', -184)
-    L.put('Crate', -182.8)
-    L.put('Axeman', -175, elite=0.1)
-    L.beat(-170, 'B gai sóng')
-    L.put('SpikeTrap', -170.4)
-    L.put('SpikeTrap', -169.4, phase=0.5)
-    L.put('SpikeTrap', -168.4, phase=1.0)
+    # A. Khởi động: hũ / thùng, Axeman trên đất trống, 3 gai sóng
+    L.beat(-90, 'A hũ + Axeman')
+    L.put('Pot', -91)
+    L.put('Crate', -89.8)
+    L.put('Axeman', -85, elite=0.15)
+    L.beat(-80.5, 'B gai sóng')
+    L.put('SpikeTrap', -81.5)
+    L.put('SpikeTrap', -80.5, phase=0.5)
+    L.put('SpikeTrap', -79.5, phase=1.0)
     # C. Tháp: leo thang trong lúc bị ném bom
-    L.beat(-158, 'C tháp thang + bom')
-    L.ladder(-162.6, 0, 7.0)
-    L.put('Bomber', -155, on=6.0, elite=0.15)
-    L.put('Pot', -151.5, on=6.0)
-    # D. Câu đố cổng 1 (dạy): bia trên cao bên trái cổng
-    L.beat(-141, 'D bia/cổng 1')
-    L.put('MeleeEnemy', -145, elite=0.15)
-    L.put('BowTarget', -142, h=4.6, links=['gate1'])
-    L.block(-142.6, -141.4, 4.6, 4.2)  # gờ đỡ bia (không lơ lửng)
-    L.put('Gate', -138, pid='gate1')
-    L.block(-138.5, -137.5, 18.3, 3.0)           # tường trên cổng (không nhảy qua được)
-    L.put('CheckpointShrine', -134)
-    L.beat(-134, 'CP1')
-    L.put('SpikeTrap', -131)
-    L.put('SpikeTrap', -129.8, phase=0.5)
-    L.put('SpikeTrap', -128.6, phase=1.0)
-    # E. Giếng bật tường lên cao nguyên
-    L.beat(-122, 'E bật tường')
-    L.block(-125, -123, 7.0, 2.2)                # trụ treo (đi dưới được), cách vách 3
-    L.put('Pot', -117, on=7.0)
-    L.beat(-110, 'F khiên + bom')
-    L.put('Shieldbearer', -112, on=7.0, elite=0.2)
-    L.put('Bomber', -105, on=7.0, elite=0.2)
-    L.put('SpikeTrap', -100, on=7.0)
-    L.put('SpikeTrap', -99, on=7.0, phase=1.4)
-    # G. Nhảy xuống, rìu, hố dài với bục sụp + tháp tên bắn ngang
-    L.beat(-90, 'G rìu')
-    L.put('Pendulum', -90, h=3.4)
-    L.block(-91.2, -88.8, 3.8, 3.4)    # xà treo rìu
-    L.beat(-81, 'H bục sụp + tháp tên')
-    for x in (-86.2, -83.0, -79.8, -76.6):
-        L.put('CrumblePlatform', x, on=0.4)
-    L.put('ArrowTurret', -72.5, facing=-1)
-    L.put('CheckpointShrine', -66)
-    L.beat(-66, 'CP2')
-    # I. Câu đố cổng 2: leo thang lên gờ, bắn bia nằm trên mái che (dưới đất bị mái chặn)
-    L.beat(-57, 'I gờ + gai + tự nổ')
-    L.ladder(-60.5, 0, 5.0)
-    L.block(-60, -55, 4.0, 3.4)                  # gờ bắn
-    for x, ph in ((-57.5, 0.0), (-56.5, 0.6), (-55.5, 1.2), (-52, 0.3), (-51, 1.7)):
+    L.beat(-71, 'C tháp thang + bom')
+    L.ladder(-76.6, 0, 7.0)
+    L.put('Bomber', -71, on=6.0, elite=0.15)
+    L.put('Pot', -67.6, on=6.0)
+    # D. Câu đố bia/cổng: bia nằm trên mái che (dưới đất bị mái chặn) -> bắn từ đỉnh tháp;
+    #    dưới mái 3 gai lệch nhịp, lính tự nổ chờ chỗ đáp (bắn từ tháp), tháp tên gác cổng
+    L.beat(-61, 'D bia trên mái / cổng')
+    L.put('Exploder', -64.5, elite=0.15)
+    L.block(-62, -58, 5.0, 4.4)                  # mái che bia
+    L.put('BowTarget', -60, on=5.0, h=0.8, links=['gate1'])
+    L.block(-60.3, -59.7, 5.8, 5.0)              # bệ đỡ bia trên mái
+    for x, ph in ((-61.5, 0.0), (-60.5, 0.6), (-59.5, 1.2)):
         L.put('SpikeTrap', x, phase=ph)
-    L.put('Exploder', -48.5, elite=0.2)  # cách gai ≥ 2 (luật quái chỗ trống)
-    L.block(-50, -46, 5.0, 4.4)                  # mái che bia
-    L.put('BowTarget', -48, on=5.0, h=0.8, links=['gate2'])
-    L.block(-48.3, -47.7, 5.8, 5.0)    # bệ đỡ bia trên mái
-    L.put('ArrowTurret', -45.5, facing=-1)
-    L.put('Gate', -44, pid='gate2')
-    L.block(-44.5, -43.5, 18.3, 3.0)
-    L.beat(-44, 'cổng 2')
-    # J. Chuỗi thùng nổ sau cổng
-    L.beat(-37, 'J thùng nổ chuỗi')
-    L.put('ExplosiveBarrel', -38.5)
-    L.put('ExplosiveBarrel', -37.8)
-    L.put('Shieldbearer', -36.5, elite=0.2)
-    L.put('MeleeEnemy', -35, elite=0.2)
-    # K. Hầm nhện + đường bí mật trên mái hầm
-    L.beat(-31, 'S bí mật: thang -> bậc -> mái')
-    L.ladder(-32.6, 0, 3.8)                      # thang sát bậc nổi
-    L.block(-32, -29, 3.0, 2.4)                  # bậc nổi
-    L.block(-28, -14, 5.0, 3.3)                  # mái hầm
-    L.put('HealthPickup', -24, on=5.0, h=0.5)
-    L.put('HealthPickup', -22.5, on=5.0, h=0.5)
-    L.put('Crate', -19, on=5.0)
-    L.put('Pot', -17, on=5.0)
-    L.beat(-21, 'K hầm nhện')
-    L.put('Spider', -24, h=3.0, elite=0.2)
-    L.put('Pot', -20)
-    L.put('Spider', -18, h=3.0, elite=0.2)
-    L.put('Exploder', -15.5, elite=0.2)
-    # L. Đoạn cuối: rìu đôi lệch nửa nhịp, tinh anh, ném bom trên bục, Stalker, Axeman
-    L.beat(-2.5, 'L rìu đôi')
-    L.put('Pendulum', -5, h=3.4)
-    L.put('Pendulum', 0, h=3.4, phase=1.58)
-    L.block(-6.2, 1.2, 3.8, 3.4)       # xà chung cho rìu đôi
-    L.beat(6, 'Knight tinh anh')
-    L.put('Knight', 6, force_elite=True)
-    L.platform(10, 14, 2.0)                      # bệ một chiều (cao 2.0: nhảy lên được)
-    L.put('Bomber', 12, on=2.0, elite=0.3)
-    L.put('Stalker', 18, elite=0.25)
-    L.put('Axeman', 24, elite=0.25)
-    L.put('Pot', 27)
-    L.put('Crate', 28.2)
-    L.put('Pot', 35)
-    L.put('Pot', 36.2)
-    L.put('CheckpointShrine', 39)
-    L.beat(39, 'CP3')
+    L.put('ArrowTurret', -57.6, facing=-1)
+    L.put('Gate', -55.5, pid='gate1')
+    L.block(-56, -55, 18.3, 3.0)                 # tường trên cổng (không nhảy qua được)
+    L.put('CheckpointShrine', -53)
+    L.beat(-53, 'CP1')
+    # E. Bật tường lên cao nguyên; trên đó Khiên thủ có thùng nổ sau lưng, Lính ném bom, 2 gai lệch nhịp
+    L.beat(-48, 'E bật tường')
+    L.block(-51, -49, 7.0, 2.2)                  # trụ treo (đi dưới được), cách vách 3
+    L.put('Pot', -44.5, on=7.0)
+    L.beat(-39, 'F khiên + TNT + bom')
+    L.put('Shieldbearer', -42, on=7.0, elite=0.2)
+    L.put('ExplosiveBarrel', -40.8, on=7.0)
+    L.put('Bomber', -36.5, on=7.0, elite=0.2)
+    L.put('SpikeTrap', -33, on=7.0)
+    L.put('SpikeTrap', -32, on=7.0, phase=1.4)
+    # G. Nhảy xuống, rìu (cách chỗ đáp), đền, hầm nhện có lính tự nổ; thang lên mái hầm (thưởng)
+    L.beat(-22.5, 'G rìu')
+    L.put('Pendulum', -22.5, h=3.4)
+    L.block(-23.7, -21.3, 3.8, 3.4)              # xà treo rìu
+    L.put('CheckpointShrine', -18.5)
+    L.beat(-18.5, 'CP2')
+    L.ladder(-17.5, 0, 5.8)                      # thang lên mái hầm
+    L.block(-17, -7, 5.0, 3.3)                   # mái hầm (trần thấp: không nhảy né nhện)
+    L.put('HealthPickup', -13, on=5.0, h=0.5)
+    L.put('Pot', -10, on=5.0)
+    L.beat(-12, 'H hầm nhện + tự nổ')
+    L.put('Spider', -13.5, h=3.0, elite=0.2)
+    L.put('Exploder', -9.5, elite=0.2)
+    # I. Hố 8 + 3 bục sụp, tháp tên bắn ngang qua bục
+    L.beat(-3, 'I bục sụp + tháp tên')
+    for x in (-5.6, -3.0, -0.4):
+        L.put('CrumblePlatform', x, on=0.4)
+    L.put('ArrowTurret', 3.5, facing=-1)
+    # J. Knight ép tinh anh (mini-boss), 2 tầng bệ một chiều có Lính ném bom, Stalker cạnh thùng nổ, Axeman
+    L.beat(10, 'J Knight tinh anh')
+    L.put('Knight', 10, force_elite=True)
+    L.beat(17, 'K bệ 2 tầng + bom')
+    L.platform(13, 16, 1.8)
+    L.put('Pot', 14.5, on=1.8)
+    L.platform(16.5, 21.5, 3.6)
+    L.put('Bomber', 19, on=3.6, elite=0.3)
+    L.beat(25, 'L Stalker + TNT, Axeman')
+    L.put('ExplosiveBarrel', 23.5)
+    L.put('Stalker', 25, elite=0.25)
+    L.put('Axeman', 28.5, elite=0.25)
+    L.put('CheckpointShrine', 32.5)
+    L.beat(32.5, 'CP3')
+    L.put('Pot', 35.5)
+    L.put('Crate', 36.7)
     L.beat(52.5, 'BOSS Unmaker (cột đá)')
     L.exit(65.5)
     L.beat(65.5, 'EXIT')

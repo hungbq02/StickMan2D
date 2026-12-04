@@ -237,8 +237,12 @@ public class LevelLayoutTests
     public void Level2_HasGatePuzzlesAndVerticality()
     {
         var layout = Load("Level2");
-        Assert.GreaterOrEqual(layout.PlacementsOf("Gate").Count(), 2);
-        Assert.GreaterOrEqual(layout.PlacementsOf("BowTarget").Count(), 2);
+        Assert.That(layout.maxX - layout.minX, Is.InRange(150f, 175f), "màn 2 rút gọn ~165u");
+        Assert.GreaterOrEqual(layout.PlacementsOf("Gate").Count(), 1);
+        Assert.GreaterOrEqual(layout.PlacementsOf("BowTarget").Count(), 1);
+        foreach (string k in new[] { "Axeman", "Knight", "Stalker" })
+            Assert.IsTrue(layout.PlacementsOf(k).Any(), $"Level2 thiếu quái nặng {k}");
+        Assert.GreaterOrEqual(layout.terrain.Count(t => t.type == TerrainPiece.Platform), 2, "cần bệ một chiều");
         Assert.IsTrue(layout.terrain.Any(t => t.type == TerrainPiece.Ladder));
         Assert.IsTrue(layout.FloorPieces().Any(t => t.assist == "walljump"));
         Assert.Greater(layout.FloorPieces().Max(t => t.top) - LevelLayout.ArenaFloorY, 5f);
