@@ -431,6 +431,8 @@ public class EnemyController : MonoBehaviour
             {
                 AttackData data = CreateAttackData(attack.damage);
                 data.slideDodgeable = !attack.lowAttack;
+                data.parryable = true; // đạn / vùng nguy hiểm / nổ không đỡ được
+                data.attacker = this;
                 hitbox.CheckHit(data, FacingDirection);
             }
         }
@@ -444,6 +446,12 @@ public class EnemyController : MonoBehaviour
         attackData.sourceTeam = Damageable.Team;
         if (IsElite) attackData.damage = Mathf.RoundToInt(attackData.damage * elite.damageMultiplier);
         return attackData;
+    }
+
+    /// <summary>Bị player đỡ đòn (CB-20): choáng (đang ra đòn thì bị ngắt — CanAct false).</summary>
+    public void Parried(float stunDuration)
+    {
+        if (stunEffect != null && Health != null && Health.IsAlive) stunEffect.Apply(stunDuration);
     }
 
     public Hitbox GetHitbox(string hitboxName)

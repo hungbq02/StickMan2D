@@ -125,6 +125,16 @@ public class PlayerStatsSO : ScriptableObject
              "Collider dùng NoFriction nên không hãm thì bị đẩy là trượt mãi")]
     public float groundDeceleration = 40f;
 
+    [Header("Parry (CB-20): chạm nút đánh ngay trước khi đòn cận chiến của quái trúng")]
+    [Tooltip("Chạm sớm tối đa bao lâu trước mốc trúng vẫn đỡ được (giây)")]
+    public float parryWindow = 0.2f;
+    [Tooltip("Chạm hụt (không có đòn tới trong cửa sổ) => khoá thêm bấy lâu mới mở cửa sổ mới — bấm loạn không đỡ được mọi đòn")]
+    public float parryLockout = 0.45f;
+    [Tooltip("Quái bị đỡ choáng bao lâu (giây)")]
+    public float parryStunDuration = 1.2f;
+    [Tooltip("Hit-stop khi đỡ (giây thật)")]
+    public float parryHitStop = 0.12f;
+
     [Header("Death")]
     [Tooltip("Thời gian (giây) từ lúc hết máu tới lúc hồi sinh tại điểm xuất phát")]
     public float respawnDelay = 2f;

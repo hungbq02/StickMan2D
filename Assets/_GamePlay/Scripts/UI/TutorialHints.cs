@@ -5,7 +5,7 @@ using UnityEngine;
 
 // Gợi ý lần đầu (TU-01, PlayerHUD dựng lúc chạy): dải chữ giữa trên màn, mỗi gợi ý hiện 1 lần trong đời save
 // (SaveGame bool "tut.<id>"), lần lượt từng cái. Kích hoạt khi: ra đòn cận chiến đầu tiên (đòn nặng), hất tung trúng
-// (combo trên không), cầm cung, có bình máu đầu tiên, đứng ở đền (cửa hàng nâng cấp).
+// (combo trên không), cầm cung, có bình máu đầu tiên, đứng ở đền (cửa hàng nâng cấp), lần đầu dính đòn cận chiến đỡ được (parry).
 public class TutorialHints : MonoBehaviour
 {
     public const float ShowSeconds = 4.5f;
@@ -18,6 +18,7 @@ public class TutorialHints : MonoBehaviour
         ("bow", "BOW: hold ATTACK to draw, drag your thumb to aim, release to shoot"),
         ("potion", "Potion stored - tap the potion button to heal"),
         ("shrine", "Shrine lit! Tap UPGRADE to spend your coins"),
+        ("parry", "Tap ATTACK just before an enemy strike lands to PARRY and stun it"),
     };
 
     // Lưu "đã xem" (test thay bằng bộ nhớ)
@@ -45,7 +46,18 @@ public class TutorialHints : MonoBehaviour
         hints.group.alpha = 0f;
         hints.group.blocksRaycasts = false;
         hints.label = UiKit.Text(bg.rectTransform, "", 44f, Color.white, font);
+        if (player != null && player.Damageable != null) player.Damageable.OnDamaged += hints.OnPlayerDamaged;
         return hints;
+    }
+
+    private void OnPlayerDamaged(int damage, AttackData data)
+    {
+        if (data.parryable) Trigger("parry");
+    }
+
+    private void OnDestroy()
+    {
+        if (player != null && player.Damageable != null) player.Damageable.OnDamaged -= OnPlayerDamaged;
     }
 
     /// <summary>Xếp gợi ý vào hàng nếu chưa xem / chưa xếp.</summary>

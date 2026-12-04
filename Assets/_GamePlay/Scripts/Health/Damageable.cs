@@ -14,6 +14,8 @@ public class Damageable : MonoBehaviour, IDamageable
 
     public event Action<int, AttackData> OnDamaged;
     public event Action<AttackData> OnBlocked;
+    /// <summary>Mọi Damageable trúng đòn (bộ đếm combo nghe chung 1 chỗ): (mục tiêu, đòn, damage).</summary>
+    public static event Action<Damageable, AttackData, int> AnyDamaged;
 
     // I-frame: trong thời gian này mọi đòn đánh bị bỏ qua (DoT như Burn trừ thẳng Health nên vẫn tác dụng)
     private float invulnerableUntil;
@@ -77,6 +79,7 @@ public class Damageable : MonoBehaviour, IDamageable
 
         // Popup, knockback, effect... nghe OnDamaged (vd: DamagePopupSpawner)
         OnDamaged?.Invoke(finalDamage, attackData);
+        AnyDamaged?.Invoke(this, attackData, finalDamage);
         Sfx.Play(attackData.isCritical ? SfxId.HitCrit : SfxId.HitFlesh, transform.position);
     }
 }

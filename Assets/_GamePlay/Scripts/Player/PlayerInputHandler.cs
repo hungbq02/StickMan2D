@@ -77,8 +77,11 @@ public class PlayerInputHandler : MonoBehaviour
     public void OnAttack(InputValue value)
     {
         if (value.isPressed)
-            attackPressedTime = Time.time;
+            attackPressedTime = LastAttackPressTime = Time.time;
     }
+
+    /// <summary>Lần chạm nút đánh gần nhất (không bị Consume xoá) — PlayerParry đọc.</summary>
+    public float LastAttackPressTime { get; private set; } = float.NegativeInfinity;
 
     public void OnDash(InputValue value)
     {

@@ -23,6 +23,8 @@ public struct AttackData
     public float shake; // rung màn hình khi trúng (CameraShake trauma)
     public float launchUp; // hất tung: vận tốc dọc gán cho mục tiêu (0 = không)
     public float hitStop;  // hit-stop riêng của đòn (0 = mặc định HitFeedback)
+    public bool parryable;          // đòn cận chiến của quái: player chạm nút đánh đúng lúc => đỡ (PlayerParry, CB-20)
+    public EnemyController attacker; // quái ra đòn (chỉ gán cho đòn cận chiến) — bị choáng khi bị đỡ
 
     public int FinalDamage => isCritical ? Mathf.RoundToInt(damage * criticalMultiplier) : damage;
 
@@ -45,6 +47,8 @@ public struct AttackData
         this.hitStop = 0f;
         this.projectile = false;
         this.slideDodgeable = false;
+        this.parryable = false;
+        this.attacker = null;
     }
 
     public AttackData(AttackDataSO dataSO, Vector2 attackerPosition)
