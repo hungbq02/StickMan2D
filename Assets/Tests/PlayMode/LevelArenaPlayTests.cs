@@ -96,4 +96,32 @@ public class LevelArenaPlayTests
         Assert.IsTrue(player.GroundCheck.IsGrounded, "phải đáp xuống");
         Assert.GreaterOrEqual(player.GroundCheck.FeetPosition.y, platform.bounds.max.y - 0.1f, "phải đứng trên mặt bệ (nhảy xuyên từ dưới lên)");
     }
+
+    [UnityTest]
+    public IEnumerator OneWayPlatform_DownJump_DropsThrough()
+    {
+        yield return Load("Level1");
+        var platform = builder.GetComponentsInChildren<PlatformEffector2D>().Select(e => e.GetComponent<Collider2D>()).First();
+        float cx = platform.bounds.min.x + 0.5f;
+        Teleport(new Vector2(cx, platform.bounds.max.y + LevelLayout.PlayerPivotHeight + 0.05f));
+        yield return new WaitForSeconds(0.4f);
+        Assert.AreSame(platform, player.GroundCheck.OneWayUnderfoot, "đứng trên bệ một chiều");
+        var input = player.GetComponent<PlayerInputHandler>();
+        typeof(PlayerInputHandler).GetProperty("MoveInput").GetSetMethod(true).Invoke(input, new object[] { Vector2.down });
+        typeof(PlayerInputHandler).GetField("jumpPressedTime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(input, Time.time);
+        yield return new WaitForSeconds(0.6f);
+        typeof(PlayerInputHandler).GetProperty("MoveInput").GetSetMethod(true).Invoke(input, new object[] { Vector2.zero });
+        Assert.Less(player.GroundCheck.FeetPosition.y, platform.bounds.min.y, "xuống + nhảy => rơi xuyên xuống dưới bệ");
+        Assert.IsTrue(player.GroundCheck.IsGrounded, "đáp xuống nền bên dưới");
+        yield return new WaitForSeconds(0.3f);
+        Assert.IsFalse(Physics2D.GetIgnoreCollision(player.Collider, platform), "hết thời gian thì va chạm lại với bệ");
+    }
+
+    [Test]
+    public void Arrow_OneWay_BlocksOnlyFromAbove()
+    {
+        Assert.IsTrue(Arrow.BlocksOneWay(Vector2.up));
+        Assert.IsFalse(Arrow.BlocksOneWay(Vector2.down), "bắn từ dưới lên: bay xuyên");
+        Assert.IsFalse(Arrow.BlocksOneWay(Vector2.left), "trúng cạnh bệ: bay xuyên");
+    }
 }

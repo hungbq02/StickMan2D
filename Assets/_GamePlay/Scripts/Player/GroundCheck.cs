@@ -31,8 +31,39 @@ public class GroundCheck : MonoBehaviour
         player = GetComponent<PlayerController>();
     }
 
+    // Bệ một chiều đang đứng (chỉ khi không có đất đặc dưới chân) — xuống + nhảy thì rơi xuyên qua (TryDropThrough)
+    public Collider2D OneWayUnderfoot { get; private set; }
+    private Collider2D dropping;
+    private Collider2D droppingSelf;
+    private float dropUntil;
+
+    /// <summary>Rơi xuyên bệ một chiều đang đứng: bỏ va chạm với bệ trong `duration` giây. false = không đứng trên bệ một chiều.</summary>
+    public bool TryDropThrough(Collider2D self, float duration)
+    {
+        if (OneWayUnderfoot == null || self == null) return false;
+        EndDrop();
+        dropping = OneWayUnderfoot;
+        droppingSelf = self;
+        dropUntil = Time.time + duration;
+        Physics2D.IgnoreCollision(self, dropping, true);
+        OneWayUnderfoot = null;
+        IsGrounded = false;
+        LastGroundedTime = float.NegativeInfinity; // không cho coyote jump bật lại lên bệ
+        return true;
+    }
+
+    private void EndDrop()
+    {
+        if (dropping != null && droppingSelf != null) Physics2D.IgnoreCollision(droppingSelf, dropping, false);
+        dropping = null;
+        droppingSelf = null;
+    }
+
+    private void OnDisable() => EndDrop();
+
     void FixedUpdate()
     {
+        if (dropping != null && Time.time >= dropUntil) EndDrop();
         IsGrounded = CheckGround();
         IsTouchingWall = CheckWall();
         CurrentLadder = Physics2D.OverlapCircle(ladderCheckPoint.position, checkRadiusLadder, ladderLayer);
@@ -53,12 +84,20 @@ public class GroundCheck : MonoBehaviour
         Vector2 point = groundCheckPoint.position;
         int count = Physics2D.OverlapCircle(point, checkRadiusGround, Filter(groundLayer), overlapBuffer);
         float velocityY = player != null && player.Rigidbody != null ? player.Rigidbody.velocity.y : 0f;
+        Collider2D oneWay = null;
         for (int i = 0; i < count; i++)
         {
             Collider2D c = overlapBuffer[i];
-            if (!IsOneWay(c) || StandsOnOneWay(point.y, c.bounds.max.y, velocityY)) return true;
+            if (c == dropping) continue; // đang rơi xuyên
+            if (!IsOneWay(c))
+            {
+                OneWayUnderfoot = null;
+                return true;
+            }
+            if (StandsOnOneWay(point.y, c.bounds.max.y, velocityY)) oneWay = c;
         }
-        return false;
+        OneWayUnderfoot = oneWay;
+        return oneWay != null;
     }
 
     private bool CheckWall()

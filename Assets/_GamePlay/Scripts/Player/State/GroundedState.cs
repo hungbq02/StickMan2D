@@ -59,6 +59,13 @@ public abstract class GroundedState : State
             else ChangeState(States.Attack);
             return;
         }
+        //xuống + nhảy trên bệ một chiều => rơi xuyên xuống
+        if (input.JumpPressed && input.MoveDirectionY < 0 && groundCheck.TryDropThrough(player.Collider, player.stats.dropThroughTime))
+        {
+            input.ConsumeJump();
+            ChangeState(States.Fall);
+            return;
+        }
         //jump
         if (input.JumpPressed && player.CanGroundJump)
         {

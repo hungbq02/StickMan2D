@@ -27,6 +27,24 @@ public class Arrow : MonoBehaviour
 
     private static readonly List<Arrow> stuckArrows = new List<Arrow>();
     private static readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[8];
+    private static readonly RaycastHit2D[] terrainBuffer = new RaycastHit2D[8];
+
+    // Va chạm địa hình đầu tiên trên đường bay; bệ một chiều (bệ màn, mũi tên đang cắm) chỉ chặn khi trúng mặt trên
+    // (mũi rơi xuống) — bắn từ dưới lên / ngang qua cạnh thì bay xuyên, không cắm vào mặt dưới bệ.
+    public static RaycastHit2D FirstSolidHit(Vector2 from, Vector2 dir, float distance, LayerMask mask)
+    {
+        int count = Physics2D.RaycastNonAlloc(from, dir, terrainBuffer, distance, mask);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit2D hit = terrainBuffer[i];
+            if (GroundCheck.IsOneWay(hit.collider) && !BlocksOneWay(hit.normal)) continue;
+            return hit;
+        }
+        return default;
+    }
+
+    // Bệ một chiều chỉ chặn khi trúng mặt trên (pháp tuyến hướng lên)
+    public static bool BlocksOneWay(Vector2 normal) => normal.y > 0.5f;
 
     private readonly HashSet<IDamageable> alreadyHit = new HashSet<IDamageable>();
     private AttackData attackData;
@@ -101,7 +119,7 @@ public class Arrow : MonoBehaviour
         Vector2 dir = step / distance;
 
         // Địa hình chặn trước => chỉ tính mục tiêu nằm trước điểm chạm
-        RaycastHit2D wall = Physics2D.Raycast(from, dir, distance, stickLayer);
+        RaycastHit2D wall = FirstSolidHit(from, dir, distance, stickLayer);
         float travel = wall.collider != null ? wall.distance : distance;
 
         if (HitTargets(from, dir, travel)) return;

@@ -61,6 +61,8 @@ public class PlayerStatsSO : ScriptableObject
     [Header("Combat")]
     [Tooltip("Thời gian cho phép bấm tiếp combo (fighter, sword)")]
     public float attackComboCooldown = 0.4f;
+    [Tooltip("Xuống + nhảy trên bệ một chiều: bỏ va chạm với bệ ngần này giây để rơi xuyên")]
+    public float dropThroughTime = 0.35f;
     [Tooltip("Rời combo bằng dash / slide, hoặc vừa xong đòn đặc biệt: bấm đánh trong ngần này giây vẫn nối tiếp bước combo")]
     public float comboResumeGrace = 0.8f;
     [Tooltip("Đòn cuối combo: giữ nút liên tục ít nhất ngần này giây (tính từ đầu đòn cuối) => ra đòn nặng (WeaponDataSO.heavyAttack)")]
