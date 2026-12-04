@@ -1,3 +1,4 @@
+using Kore.Utils.Core;
 using UnityEngine;
 
 // Cột đá chặn hai đầu đấu trường boss (màn dựng từ json, LevelBuilder tạo): bình thường chìm dưới sàn, collider tắt.
@@ -14,7 +15,12 @@ public class ArenaPillars : MonoBehaviour
     [SerializeField] private float wobble = 0.05f;
     [SerializeField] private float wobbleFrequency = 45f;
 
+    [Tooltip("Bụi ở chân cột lúc đang trồi / hạ: mỗi ngần này giây 1 đợt")]
+    [SerializeField] private float dustInterval = 0.12f;
+
     private BossEncounter encounter;
+    private HitFx dust;
+    private float floorY, nextDust;
     private Rigidbody2D[] bodies = new Rigidbody2D[0];
     private Vector2[] raisedPositions = new Vector2[0];
     private float travel;
@@ -43,6 +49,25 @@ public class ArenaPillars : MonoBehaviour
         direction = 0;
         SetSolid(false);
         Apply(true);
+    }
+
+    // Bụi bốc ở chân cột (mặt sàn floorY) suốt lúc cột di chuyển; prefab null => không bụi
+    public void SetDust(HitFx prefab, float floor)
+    {
+        dust = prefab;
+        floorY = floor;
+    }
+
+    private void SpawnDust()
+    {
+        if (dust == null || Time.time < nextDust) return;
+        nextDust = Time.time + dustInterval;
+        for (int i = 0; i < bodies.Length; i++)
+        {
+            if (bodies[i] == null) continue;
+            var fx = ObjectPool.Spawn(dust, new Vector2(raisedPositions[i].x + Random.Range(-0.35f, 0.35f), floorY), Quaternion.identity);
+            fx.Init(i == 0 ? -1 : 1, Random.Range(0.9f, 1.3f));
+        }
     }
 
     private void OnEnable()
@@ -75,6 +100,7 @@ public class ArenaPillars : MonoBehaviour
     private void FixedUpdate()
     {
         if (direction == 0) return;
+        SpawnDust();
         float duration = direction > 0 ? riseTime : sinkTime;
         progress = Mathf.Clamp01(progress + direction * Time.fixedDeltaTime / Mathf.Max(0.01f, duration));
         if (direction > 0 && progress >= 1f)

@@ -108,6 +108,62 @@ public class LevelBuilder : MonoBehaviour
             var go = new GameObject($"Pit {pit.x:0.#}..{pit.y:0.#}");
             go.transform.SetParent(terrainRoot, false);
             AddSolidSprite(go.transform, pit.x, pit.y, layout.deathY - 30f, edgeTop - 0.05f, registry.pit, -6);
+            AddPitEdges(go.transform, floor, pit.x, pit.y);
+        }
+        AddDecorations();
+    }
+
+    // ---------- polish (VP-01) ----------
+
+    private const float SlabLift = 0.04f;      // mặt phiến đá nhô hơn mặt va chạm chút (viền sáng nằm đúng chỗ đứng)
+    private const float PitEdgeInset = 0.45f;  // vách mép hố: phần gờ ăn vào trong đất
+
+    // Bệ một chiều: phiến đá tile ngang (viền 2 đầu giữ nguyên), mặt trên = mặt đứng
+    private void AddSlab(Transform parent, float x0, float x1, float top)
+    {
+        Sprite sprite = registry.platformSlab;
+        var sr = NewRenderer(parent, "Slab", sprite, -5, theme != null ? theme.groundTint : Color.white);
+        sr.drawMode = SpriteDrawMode.Tiled;
+        float h = sprite.bounds.size.y;
+        sr.size = new Vector2(Mathf.Max(x1 - x0, sprite.border.x / sprite.pixelsPerUnit * 2f), h);
+        // pivot giữa => tâm hình ở giữa bệ, mép trên = top + SlabLift (ảnh có viền sáng ở ~3/56 từ trên)
+        sr.transform.position = new Vector3((x0 + x1) * 0.5f, top + SlabLift - h * 0.5f + h * 3f / 56f, 0f);
+    }
+
+    // Vách đá lởm chởm ở 2 mép hố (che mép phẳng của dải đất), mỗi bên theo độ cao nền của chính nó
+    private void AddPitEdges(Transform parent, List<TerrainPiece> floor, float pitX0, float pitX1)
+    {
+        if (registry.pitEdge == null) return;
+        foreach (var g in floor)
+        {
+            if (Mathf.Abs(g.x1 - pitX0) < 0.01f) AddPitEdge(parent, pitX0 - PitEdgeInset, g.top, false);
+            if (Mathf.Abs(g.x0 - pitX1) < 0.01f) AddPitEdge(parent, pitX1 + PitEdgeInset, g.top, true);
+        }
+    }
+
+    private void AddPitEdge(Transform parent, float x, float top, bool flip)
+    {
+        var sr = NewRenderer(parent, flip ? "EdgeR" : "EdgeL", registry.pitEdge, -4, theme != null ? theme.groundTint : Color.white);
+        sr.flipX = flip; // pivot trên-trái: lật => hình mọc sang trái của điểm đặt
+        sr.transform.position = new Vector3(x, top + GroundStripLift - 0.04f, 0f);
+    }
+
+    // Đồ trang trí nền trên mặt đất (sau quái / player, trước nền xa), tất định theo tên scene
+    private void AddDecorations()
+    {
+        if (registry.decorations == null || registry.decorations.Length == 0) return;
+        var avoid = new List<float>();
+        foreach (var p in layout.placements) avoid.Add(p.x);
+        int seed = gameObject.scene.name.GetHashCode();
+        var root = new GameObject("Decorations");
+        root.transform.SetParent(terrainRoot, false);
+        foreach (var spot in LevelDecor.Scatter(layout.terrain, avoid, layout.arenaMinX, layout.arenaMaxX, registry.decorations.Length, seed))
+        {
+            Sprite sprite = registry.decorations[spot.sprite];
+            if (sprite == null) continue;
+            var sr = NewRenderer(root.transform, sprite.name, sprite, -8, theme != null ? theme.groundTint : Color.white);
+            sr.flipX = spot.flip;
+            sr.transform.position = new Vector3(spot.x, spot.y + GroundStripLift - 0.06f, 0f);
         }
     }
 
@@ -133,6 +189,12 @@ public class LevelBuilder : MonoBehaviour
             default: // ground / block / platform
                 go.layer = GroundLayer;
                 float height = t.top - t.bottom;
+                if (t.type == TerrainPiece.Platform && registry.platformSlab != null)
+                {
+                    AddSlab(go.transform, t.x0, t.x1, t.top);
+                    MakeOneWay(go, box);
+                    break;
+                }
                 float strip = t.type == TerrainPiece.Platform ? Mathf.Min(0.7f, height + 0.3f) : Mathf.Min(GroundStripHeight, height + GroundStripLift);
                 Color fill = theme != null ? theme.fill : registry.fill;
                 if (height > strip - GroundStripLift)
@@ -178,6 +240,7 @@ public class LevelBuilder : MonoBehaviour
         };
         Pillars = root.AddComponent<ArenaPillars>();
         Pillars.Init(Encounter, pillars, top - bottom + 0.3f);
+        Pillars.SetDust(registry.pillarDust, LevelLayout.ArenaFloorY);
     }
 
     private Rigidbody2D BuildPillar(Transform parent, string objName, float x0, float x1, float bottom, float top)

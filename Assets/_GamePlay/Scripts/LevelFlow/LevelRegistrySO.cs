@@ -39,6 +39,11 @@ public class LevelRegistrySO : ScriptableObject
     public Sprite ladder;
     public Sprite solid;       // ô trắng 1 màu: thân khối, hố
     public Sprite exitGate;
+    [Header("Polish (VP-01) — trống = bỏ qua")]
+    public Sprite platformSlab;  // bệ một chiều: phiến đá (viền trái / phải giữ nguyên, giữa lặp)
+    public Sprite pitEdge;       // vách đá mép hố (pivot trên-trái, đặt bên trái hố; lật cho bên phải)
+    public Sprite[] decorations = new Sprite[0]; // đồ trang trí nền (pivot đáy)
+    public HitFx pillarDust;     // bụi ở chân cột đá đấu trường lúc trồi / hạ
     public Color fill = new Color(0.07f, 0.05f, 0.11f, 1f);
     public Color pit = new Color(0.01f, 0.01f, 0.02f, 1f);
 

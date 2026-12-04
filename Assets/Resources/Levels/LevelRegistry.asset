@@ -78,6 +78,15 @@ MonoBehaviour:
   ladder: {fileID: 21300000, guid: e615eeb1188eada46ae9bf608c6fffad, type: 3}
   solid: {fileID: 21300000, guid: 09bfd6603a5982b46b947e05b0fe9727, type: 3}
   exitGate: {fileID: 21300000, guid: 5037338e06921db41b885c6d42e96048, type: 3}
+  platformSlab: {fileID: 21300000, guid: 8e30dc3191a244d689d45f56337502c3, type: 3}
+  pitEdge: {fileID: 21300000, guid: b577d2d2444f4a7f82bfd032d56f9ed7, type: 3}
+  decorations:
+  - {fileID: 21300000, guid: 4be3b2c36c924fd09caac44c15ada938, type: 3}
+  - {fileID: 21300000, guid: e6821d61b4b24538800eb0d90a82e188, type: 3}
+  - {fileID: 21300000, guid: 7bafd0cad2ca41fba9f67a9fc8245c73, type: 3}
+  - {fileID: 21300000, guid: b49a7019731d4361a82b8586ea79405a, type: 3}
+  - {fileID: 21300000, guid: 9d5efe9d9f2b42cb96c2cdcf859df3e4, type: 3}
+  pillarDust: {fileID: 5196109145416205173, guid: 360cf23e5a05a784b940e0f6ab55ce29, type: 3}
   fill: {r: 0.07, g: 0.05, b: 0.11, a: 1}
   pit: {r: 0.01, g: 0.01, b: 0.02, a: 1}
   themes:
