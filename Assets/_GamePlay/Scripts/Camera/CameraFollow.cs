@@ -33,6 +33,13 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("Thời gian look-ahead chạy tới / trả về")]
     [SerializeField] private float lookAheadSmoothTime = 0.2f;
 
+    [Header("Look-ahead ngang (FL-03)")]
+    [Tooltip("Chạy nhanh => dời điểm nhắm về phía trước tối đa khoảng này (unit) để thấy chỗ sắp tới")]
+    [SerializeField] private float runLookAhead = 1.2f;
+    [Tooltip("Tốc độ ngang (unit/s) ứng với look-ahead tối đa; dưới 1 u/s coi như đứng")]
+    [SerializeField] private float fullRunSpeed = 4.5f;
+    [SerializeField] private float runLookAheadSmoothTime = 0.6f;
+
     [Header("Safe Frame")]
     [Tooltip("Player luôn cách mép khung hình ít nhất tỉ lệ này (theo nửa khung, 0..1) — camera bắt kịp ngay nếu vượt")]
     [SerializeField] private Vector2 safeMargin = new Vector2(0.2f, 0.2f);
@@ -47,6 +54,7 @@ public class CameraFollow : MonoBehaviour
     private Vector3 focus; // điểm camera đang nhắm (trước khi clamp biên)
     private float velocityX, velocityY;
     private float lookAheadY, lookAheadVelocity;
+    private float lookAheadX, lookAheadXVelocity;
     private Vector3 lastTargetPosition;
     private Vector3 basePosition; // vị trí bám theo (chưa cộng rung) — smoothing đọc từ đây, không từ transform
 
@@ -68,7 +76,7 @@ public class CameraFollow : MonoBehaviour
         targetBody = target.GetComponent<Rigidbody2D>();
         focus = AimPoint();
         lastTargetPosition = target.position;
-        velocityX = velocityY = lookAheadY = lookAheadVelocity = 0f;
+        velocityX = velocityY = lookAheadY = lookAheadVelocity = lookAheadX = lookAheadXVelocity = 0f;
         basePosition = WithZ(Clamp(focus));
         transform.position = basePosition;
     }
@@ -92,7 +100,11 @@ public class CameraFollow : MonoBehaviour
 
         lookAheadY = Mathf.SmoothDamp(lookAheadY, -fallLookAhead * fall, ref lookAheadVelocity, lookAheadSmoothTime);
 
-        Vector3 goal = Clamp(focus + new Vector3(0f, lookAheadY, 0f));
+        float vx = targetBody != null ? targetBody.velocity.x : 0f;
+        float run = Mathf.InverseLerp(1f, fullRunSpeed, Mathf.Abs(vx)) * Mathf.Sign(vx);
+        lookAheadX = Mathf.SmoothDamp(lookAheadX, runLookAhead * run, ref lookAheadXVelocity, runLookAheadSmoothTime);
+
+        Vector3 goal = Clamp(focus + new Vector3(lookAheadX, lookAheadY, 0f));
         Vector3 pos = basePosition;
         if (smoothTime > 0f)
         {

@@ -72,6 +72,7 @@ public class PlayerHUD : MonoBehaviour
         var parent = FindChild(transform, potionParent) as RectTransform;
         if (parent == null) return;
         TMP_FontAsset font = healthText != null ? healthText.font : null;
+        if (health != null) LowHealthVignette.Create(parent, health);
         ComboHUD.Create(parent, player, font);
         TutorialHints.Create(parent, player, font); // trước => bảng cửa hàng / tạm dừng phủ lên dải gợi ý
         UpgradeShop.Create(parent, player, font, null);

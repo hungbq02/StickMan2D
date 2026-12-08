@@ -198,9 +198,16 @@ public class EnemyController : MonoBehaviour
         machine?.Stop();
     }
 
+    private const float HitFlashTime = 0.08f;
+    private static readonly Color HitFlashColor = new Color(1f, 0.45f, 0.45f, 1f);
+    private float hitFlashUntil;
+    private bool hitFlashing;
+
     private void Update()
     {
-        if (IsElite) ApplyTint(); // viền tinh anh nhấp nháy
+        bool flash = Time.time < hitFlashUntil;
+        if (IsElite || flash || hitFlashing) ApplyTint(); // viền tinh anh nhấp nháy / nháy trúng đòn (FL-02)
+        hitFlashing = flash;
         if (Suspended) return;
         machine.Update();
     }
@@ -264,6 +271,9 @@ public class EnemyController : MonoBehaviour
     {
         LastHitFromX = attackData.attackerPosition.x;
         if (attackData.projectile) lastRangedHitTime = Time.time;
+        hitFlashUntil = Time.time + HitFlashTime;
+        hitFlashing = true; // Update sau khi hết nháy chắc chắn tô lại màu thường (kể cả frame dài nhảy qua cả lúc nháy)
+        ApplyTint();
         if (!isActiveAndEnabled || !Health.IsAlive) return;
         EnemyState current = machine.CurrentState;
         if (current == Dead || current == PhaseChange) return;
@@ -634,6 +644,7 @@ public class EnemyController : MonoBehaviour
         {
             Color c = baseColors[i] * phaseTint;
             if (windup) c *= windupTint;
+            if (Time.time < hitFlashUntil) c *= HitFlashColor;
             if (IsElite) c *= Color.Lerp(Color.white, elite.tint, 0.5f + 0.5f * Mathf.Sin(Time.time * elite.pulseSpeed));
             c.a = baseColors[i].a * fade;
             renderers[i].color = c;

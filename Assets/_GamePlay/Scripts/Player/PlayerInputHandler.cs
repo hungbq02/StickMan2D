@@ -60,7 +60,10 @@ public class PlayerInputHandler : MonoBehaviour
         health = GetComponent<Health>();
         var playerInput = GetComponent<PlayerInput>();
         if (playerInput != null && playerInput.actions != null)
+        {
             attackAction = playerInput.actions.FindAction("Attack");
+            jumpAction = playerInput.actions.FindAction("Jump");
+        }
     }
 
     public void OnMove(InputValue value)
@@ -71,13 +74,24 @@ public class PlayerInputHandler : MonoBehaviour
     public void OnJump(InputValue value)
     {
         if (value.isPressed)
-            jumpPressedTime = Time.time;
+            jumpPressedTime = LastJumpPressTime = Time.time;
     }
 
     public void OnAttack(InputValue value)
     {
         if (value.isPressed)
             attackPressedTime = LastAttackPressTime = Time.time;
+    }
+
+    /// <summary>Lần bấm / nhả nút nhảy gần nhất (không bị Consume xoá) — JumpState cắt nhảy khi nhả sớm (FL-01).
+    /// Nhả đọc từ action (thiết bị thật); test không nhả => nhảy luôn cao tối đa như cũ.</summary>
+    public float LastJumpPressTime { get; private set; } = float.NegativeInfinity;
+    public float LastJumpReleaseTime { get; private set; } = float.NegativeInfinity;
+    private InputAction jumpAction;
+
+    private void Update()
+    {
+        if (jumpAction != null && jumpAction.WasReleasedThisFrame()) LastJumpReleaseTime = Time.time;
     }
 
     /// <summary>Lần chạm nút đánh gần nhất (không bị Consume xoá) — PlayerParry đọc.</summary>

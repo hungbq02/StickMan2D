@@ -125,6 +125,12 @@ public class PlayerStatsSO : ScriptableObject
              "Collider dùng NoFriction nên không hãm thì bị đẩy là trượt mãi")]
     public float groundDeceleration = 40f;
 
+    [Header("Cảm giác nhảy (FL-01)")]
+    [Tooltip("Nhả nút nhảy khi còn đang lên => vận tốc lên × hệ số này (nhảy thấp). 1 = tắt")]
+    [Range(0.1f, 1f)] public float jumpCutMultiplier = 0.5f;
+    [Tooltip("Tốc độ rơi tối đa (unit/s) ở FallState")]
+    public float maxFallSpeed = 20f;
+
     [Header("Parry (CB-20): chạm nút đánh ngay trước khi đòn cận chiến của quái trúng")]
     [Tooltip("Chạm sớm tối đa bao lâu trước mốc trúng vẫn đỡ được (giây)")]
     public float parryWindow = 0.2f;

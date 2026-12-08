@@ -258,6 +258,8 @@ public class PlayerController : MonoBehaviour
     {
         if (!isActiveAndEnabled || stateMachine.CurrentState == null) return;
         stateMachine.ChangeState(States.Dead);
+        HitStop.Request(0.45f, 0.3f); // chậm hình 1 nhịp khi chết (FL-06)
+        Haptics.Pulse(70);
     }
 
     public void SetSpawnPoint(Vector2 position) => spawnPoint = position;
@@ -281,6 +283,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!isActiveAndEnabled || stateMachine.CurrentState == null || IsDead) return;
         Damageable.SetInvulnerable(stats.invincibilityDuration);
+        Haptics.Pulse(40);
         stateMachine.ChangeState(States.Hurt);
     }
 

@@ -1,4 +1,6 @@
-﻿public class FallState : AirborneState
+﻿using UnityEngine;
+
+public class FallState : AirborneState
 {
     public override PlayerStateType StateType => PlayerStateType.fall;
 
@@ -11,6 +13,14 @@
     {
         base.Enter();
         player.AnimationController.Play(StateType);
+    }
+
+    // Kẹp tốc độ rơi (FL-01): rơi từ cao không lao vút quá nhanh khó canh
+    public override void FixedUpdate()
+    {
+        base.FixedUpdate();
+        var rb = player.Rigidbody;
+        if (rb.velocity.y < -player.stats.maxFallSpeed) rb.velocity = new Vector2(rb.velocity.x, -player.stats.maxFallSpeed);
     }
 
     public override void Update()

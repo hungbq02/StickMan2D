@@ -149,6 +149,7 @@ public class BossEncounter : MonoBehaviour
     private IEnumerator Defeat()
     {
         defeating = true;
+        Haptics.Pulse(90);
         HitStop.Request(killHitStop, 0.02f); // đè khựng thường của HitFeedback (giữ mốc xa nhất)
         CameraShake.Add(killShake);
         while (HitStop.IsActive) yield return null;

@@ -91,23 +91,30 @@ public static class UiKit
         return (RectTransform)go.transform;
     }
 
-    /// <summary>2 nút bật / tắt Nhạc + Âm thanh (AudioService, lưu PlayerPrefs) xếp dọc quanh `y`.</summary>
+    /// <summary>3 nút bật / tắt Nhạc + Âm thanh (AudioService) + Rung (Haptics), lưu PlayerPrefs, xếp dọc quanh `y`.</summary>
     public static void AudioToggles(RectTransform parent, float y, TMP_FontAsset font)
     {
-        Button music = null, sfx = null;
+        Button music = null, sfx = null, vibe = null;
         void Refresh()
         {
             LabelOf(music).text = AudioService.MusicVolume > 0.001f ? "MUSIC: ON" : "MUSIC: OFF";
             LabelOf(sfx).text = AudioService.SfxVolume > 0.001f ? "SOUND: ON" : "SOUND: OFF";
+            LabelOf(vibe).text = Haptics.Enabled ? "VIBRATION: ON" : "VIBRATION: OFF";
         }
-        music = Button(parent, "BtnMusic", "", new Vector2(0.5f, 0.5f), new Vector2(0f, y + 65f), new Vector2(520f, 110f), () =>
+        music = Button(parent, "BtnMusic", "", new Vector2(0.5f, 0.5f), new Vector2(0f, y + 120f), new Vector2(520f, 100f), () =>
         {
             AudioService.MusicVolume = AudioService.MusicVolume > 0.001f ? 0f : DefaultMusicVolume;
             Refresh();
         }, font);
-        sfx = Button(parent, "BtnSound", "", new Vector2(0.5f, 0.5f), new Vector2(0f, y - 65f), new Vector2(520f, 110f), () =>
+        sfx = Button(parent, "BtnSound", "", new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(520f, 100f), () =>
         {
             AudioService.SfxVolume = AudioService.SfxVolume > 0.001f ? 0f : 1f;
+            Refresh();
+        }, font);
+        vibe = Button(parent, "BtnVibration", "", new Vector2(0.5f, 0.5f), new Vector2(0f, y - 120f), new Vector2(520f, 100f), () =>
+        {
+            Haptics.Enabled = !Haptics.Enabled;
+            if (Haptics.Enabled) Haptics.Pulse(40);
             Refresh();
         }, font);
         Refresh();

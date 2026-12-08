@@ -32,14 +32,14 @@ public class PauseMenu : MonoBehaviour
         UiKit.Stretch(dim.rectTransform);
         menu.panel = dim.gameObject;
         var box = UiKit.Image(dim.rectTransform, "Box", UiKit.PanelColor);
-        UiKit.Place(box.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 860f));
+        UiKit.Place(box.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 960f));
         var b = box.rectTransform;
         var title = UiKit.Text(b, "PAUSED", 80f, UiKit.Gold, font);
         UiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -75f), new Vector2(700f, 110f));
-        UiKit.Button(b, "BtnResume", "RESUME", new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(520f, 110f), menu.Close, font);
-        UiKit.Button(b, "BtnRestart", "RESTART", new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(520f, 110f), Restart, font);
-        UiKit.AudioToggles(b, -75f, font);
-        UiKit.Button(b, "BtnMenu", "MAIN MENU", new Vector2(0.5f, 0.5f), new Vector2(0f, -280f), new Vector2(520f, 110f), ToMenu, font);
+        UiKit.Button(b, "BtnResume", "RESUME", new Vector2(0.5f, 0.5f), new Vector2(0f, 290f), new Vector2(520f, 110f), menu.Close, font);
+        UiKit.Button(b, "BtnRestart", "RESTART", new Vector2(0.5f, 0.5f), new Vector2(0f, 165f), new Vector2(520f, 110f), Restart, font);
+        UiKit.AudioToggles(b, -40f, font);
+        UiKit.Button(b, "BtnMenu", "MAIN MENU", new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(520f, 110f), ToMenu, font);
         menu.panel.SetActive(false);
         return menu;
     }

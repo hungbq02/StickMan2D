@@ -37,11 +37,11 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 
 ### Player
 - `PlayerController` giữ component + helper di chuyển; logic nằm trong state. `PlayerStates` tạo mỗi state **1 lần** (`player.States.Idle`...), không `new` state khi chuyển.
-- `PlayerStateMachine` bọc `StateMachine<State>`: chặn `ChangeState` lồng trong Enter/Exit, cảnh báo (Editor) khi đổi state nhiều lần / frame. **Luôn `return` ngay sau `ChangeState`** trong Update.
+- `PlayerStateMachine` bọc `StateMachine<State>`: chặn `ChangeState` lồng trong Enter/Exit, cảnh báo (Editor) khi đổi state nhiều lần / frame. **Luôn `return` ngay sau `ChangeState`** trong Update. `State.ChangeState` bỏ qua khi state gọi không còn là state hiện tại (vd đã bị đòn chí mạng đẩy sang Dead — FIX-16).
 - State cha: `GroundedState` (Idle, Run, Land), `AirborneState` (Jump, Fall) gom transition chung. Thứ tự `if` = độ ưu tiên.
 - Bị đánh: `Damageable.OnDamaged` → `HurtState` (`stats.hurtDuration`) → `StunState` nếu đang choáng → Idle/Fall; bật i-frame `stats.invincibilityDuration`.
 - Hết máu: `Health.OnDeath` → `DeadState` (animation `death_{Weapon}`) → sau `stats.respawnDelay` gọi `PlayerController.Respawn()` (điểm hồi sinh: `SetSpawnPoint`). `Death` của Player để `deactivateOnDeath = false`.
-- Input: `PlayerInputHandler` buffer nút 0.1s — dùng xong phải `Consume*()`. Coyote time qua `player.CanGroundJump`.
+- Input: `PlayerInputHandler` buffer nút 0.1s — dùng xong phải `Consume*()`. Coyote time qua `player.CanGroundJump`. Nhả nhảy sớm => `JumpState` cắt vận tốc × `stats.jumpCutMultiplier` (`LastJumpPressTime/ReleaseTime`); `FallState` kẹp `stats.maxFallSpeed`. Không đổi trọng lực / jumpForce mà không cập nhật `LevelLayout.JumpReach` + `build_levels.py`.
 - Chỉ số: asset `Data/PlayerStats` (`PlayerStatsSO`), truy cập `player.stats.X`.
 - Hình nhiều lớp: `CharacterSpriteLayers` (trên PlayerAnimation) là **nơi duy nhất ghi `SpriteRenderer.enabled`** của thân + lớp phủ, chạy cuối LateUpdate. Nguồn hình (vd `BowPoseRenderer`) **nộp mỗi frame** `SubmitBody` / `SubmitOverlay` — không nộp = thân theo Animator, lớp phủ trống (đổi state không để lại lớp cũ). Nhấp nháy bất tử chỉ đặt `Visible`. Không bật / tắt renderer của nhân vật ở chỗ khác.
 - Vừa đi vừa ra đòn (mọi vũ khí, `AttackState`): giữ D-pad trên đất => đi với `stats.attackMoveSpeedRatio × moveSpeed` (chung mọi vũ khí). Thân = `Data/WalkBodySet` (thân đi bộ không tay + vai, dùng chung); lớp tay + vũ khí: cung `BowPoseSet.walk`, cận chiến `Data/MeleeWalkSet` (frame combo gốc → lớp tách sẵn, `MeleeWalkRenderer`; frame đá không tách => không bước). Rig: `SpriteGenRuns/bow/rig/build.py` (thân, cung) + `rig/melee.py` (lớp cận chiến).
@@ -84,6 +84,7 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Rơi đồ (IT-02): `EnemyDataSO.drops` (`LootDrop`) tung lúc chết (`EnemyController.DropLoot`; minion triệu hồi `NoLoot`) → prefab trong `PrefabRegistrySO` (`healthPickup` / `coinPickup` / `powerCharmPickup`), đều kế thừa `Pickup` (bật ra, rơi, hút về `PlayerController.Active`). Xu `player.Coins` (lưu qua `SaveGameUpgradeStore`), bùa `player.Power` (nhân damage ở `PlayerAnimationAttack`); HUD `LootHUD` do `PlayerHUD` dựng.
 - Nâng cấp ở đền (UP-01): `player.Upgrades` (`PlayerUpgrades` + `UpgradeTable`: máu tối đa, ô bình, damage, hồi chiêu; lưu `SaveNumber.Upgrade*`). Damage đòn player đi qua `player.ModifyDamage`. Cửa hàng `UpgradeShop` (PlayerHUD dựng) hiện khi đứng ở đền đã thắp (`CheckpointShrine.Nearby`), mở = dừng game. Test PlayMode dùng `MemoryUpgradeStore` (`UpgradeStoreIsolation`), không đụng save thật.
 - Bình máu: nhặt `HealthPickup` => `player.Potions` (`PotionPouch`), uống qua `player.TryUsePotion()` (nút `PotionButton` do `PlayerHUD` dựng lúc chạy, PC phím H).
+- Rung máy: `Haptics.Pulse(ms)` (`Scripts/Juice/`, tự giới hạn nhịp, tắt bằng nút VIBRATION — `Haptics.Enabled`). Máu thấp: `LowHealthVignette` (PlayerHUD dựng). Camera nhìn trước theo hướng chạy: `CameraFollow.runLookAhead`.
 - Juice đòn đặc biệt: `Scripts/SpecialFx/` (`ComboFx` theo `PlayerAnimationAttack.CurrentSpecial`, `HitFlash`, `CameraPunch`, `LineFx`).
 - Boss: hành vi chọn đòn bằng data trong `EnemyAttackSO` (trọng số tình huống, `heightReach`, `followUps`, `feintInto`, `teleportMode`) + `EnemyDataSO` (counter*, jitter, maxChainLength).
 

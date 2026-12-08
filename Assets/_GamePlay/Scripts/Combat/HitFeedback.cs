@@ -52,6 +52,7 @@ public class HitFeedback : MonoBehaviour
         HitStop.Request(StopFor(data, hitStop, critHitStop));
         float shake = Mathf.Max(data.shake, minShake);
         CameraShake.Add(data.isCritical ? shake * critShakeMultiplier : shake);
+        if (data.sourceTeam == Team.Player && StopFor(data, hitStop, critHitStop) >= 0.1f) Haptics.Pulse(25); // đòn nặng / chí mạng
     }
 
     // Hit-stop của 1 đòn: riêng của đòn nếu có, không thì mặc định; chí mạng không ngắn hơn mức chí mạng

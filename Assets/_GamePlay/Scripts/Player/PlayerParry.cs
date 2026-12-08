@@ -66,6 +66,7 @@ public class PlayerParry : MonoBehaviour, IDamageBlocker
         data.attacker.Parried(stats != null ? stats.parryStunDuration : 1.2f);
         HitStop.Request(stats != null ? stats.parryHitStop : 0.12f);
         CameraShake.Add(0.3f);
+        Haptics.Pulse(35);
         player.Damageable.SetInvulnerable(0.25f); // các mốc trúng sát nhau của cùng đòn không xuyên qua
         Parried?.Invoke(data);
         return true;
