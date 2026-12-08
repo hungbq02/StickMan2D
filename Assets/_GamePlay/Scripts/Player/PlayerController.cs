@@ -165,10 +165,22 @@ public class PlayerController : MonoBehaviour
         BowHandler = new BowAttackHandler(this, AnimationController);
 
         States = new PlayerStates(stateMachine, this);
+
+        spriteLayers = GetComponentInChildren<CharacterSpriteLayers>();
+        GearSelection.Changed += ApplyGear;
+        ApplyGear();
+    }
+
+    // Trang bị mặc lên hình (EQ-02) theo bộ đã chọn
+    private CharacterSpriteLayers spriteLayers;
+    private void ApplyGear()
+    {
+        if (spriteLayers != null) spriteLayers.Gear = GearSelection.Current;
     }
 
     private void OnDestroy()
     {
+        GearSelection.Changed -= ApplyGear;
         if (WeaponManager != null)
             WeaponManager.OnWeaponChanged -= HandleWeaponChanged;
         if (Damageable != null)

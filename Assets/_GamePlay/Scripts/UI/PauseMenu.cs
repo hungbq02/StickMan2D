@@ -40,6 +40,13 @@ public class PauseMenu : MonoBehaviour
         UiKit.Button(b, "BtnRestart", "RESTART", new Vector2(0.5f, 0.5f), new Vector2(0f, 165f), new Vector2(520f, 110f), Restart, font);
         UiKit.AudioToggles(b, -40f, font);
         UiKit.Button(b, "BtnMenu", "MAIN MENU", new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(520f, 110f), ToMenu, font);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // bản test: xem thử trang bị (EQ-02) trên điện thoại — chưa có cửa hàng / kho đồ
+        UnityEngine.UI.Button gearButton = null;
+        gearButton = UiKit.Button(dim.rectTransform, "BtnGear", "GEAR: " + GearSelection.DisplayName, new Vector2(0f, 1f),
+            new Vector2(200f, -80f), new Vector2(340f, 100f),
+            () => { GearSelection.Cycle(); UiKit.LabelOf(gearButton).text = "GEAR: " + GearSelection.DisplayName; }, font, 44f);
+#endif
         menu.panel.SetActive(false);
         return menu;
     }
