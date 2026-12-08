@@ -25,7 +25,13 @@ public abstract class State : IState
         animationController.Play(StateType);
     }
 
-    protected void ChangeState(State newState) => stateMachine.ChangeState(newState);
+    // State đã bị thay giữa chừng (vd: đòn chí mạng tới trong lúc Update / animation event => DeadState) thì code còn lại
+    // của state cũ không được đổi state nữa — trước đây ghi đè DeadState => máu 0 mà không bao giờ hồi sinh (FIX-16).
+    protected void ChangeState(State newState)
+    {
+        if (stateMachine.CurrentState != this) return;
+        stateMachine.ChangeState(newState);
+    }
 
     // Vào AttackState, ra đòn đặc biệt của vũ khí hiện tại nếu có (melee + data được gán), không thì đánh thường
     protected void EnterAttack(System.Func<WeaponDataSO, SpecialMove> pick)

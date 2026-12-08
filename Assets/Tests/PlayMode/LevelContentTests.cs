@@ -35,6 +35,21 @@ public class LevelContentTests
         return a;
     }
 
+    // FIX-16 (bot chơi thử): chết giữa lúc state khác đang chạy => state cũ đổi sang Fall đè DeadState, không bao giờ hồi sinh
+    [UnityTest]
+    public IEnumerator Death_DuringStaleStateUpdate_StillRespawns()
+    {
+        var machine = player.GetComponent<PlayerStateMachine>();
+        Teleport(player.Rigidbody.position + Vector2.up * 3f); // đang trên không
+        yield return null;
+        player.Damageable.TakeDamage(Hit(9999, (Vector2)player.transform.position + Vector2.right, Team.Neutral));
+        Assert.AreSame(player.States.Dead, machine.CurrentState);
+        player.States.Idle.Update(); // phần còn lại của state cũ chạy sau khi đã chết
+        Assert.AreSame(player.States.Dead, machine.CurrentState, "state cũ không được ghi đè DeadState");
+        yield return new WaitForSeconds(player.stats.respawnDelay + 0.5f);
+        Assert.IsFalse(player.IsDead, "hồi sinh sau respawnDelay");
+    }
+
     [UnityTest]
     public IEnumerator SpikeTrap_HurtsPlayerWhenUp()
     {
