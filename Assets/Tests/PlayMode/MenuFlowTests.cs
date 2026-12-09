@@ -104,6 +104,9 @@ public class MenuFlowTests
         Assert.AreEqual("ui_button", SpriteOf(menu, "BtnPlay"));
         Assert.AreEqual("card_level1", SpriteOf(menu, "BtnLevel1"));
         Assert.AreEqual("card_level2", SpriteOf(menu, "BtnLevel2"));
+        Assert.AreEqual("card_level2", SpriteOf(menu, "BtnLevel3"), "màn 3 dùng lại ảnh màn 2 (tô màu)");
+        Assert.AreEqual("card_level1", SpriteOf(menu, "BtnLevel4"), "màn 4 dùng lại ảnh màn 1 (tô màu)");
+        Assert.AreEqual("ui_btn_locked", SpriteOf(menu, "LockedLevel4"));
         Assert.AreEqual("ui_btn_locked", SpriteOf(menu, "LockedLevel2"), "màn khoá => thanh ổ khoá");
 
         yield return LoadSample();

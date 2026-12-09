@@ -32,6 +32,9 @@ public class LevelLayout
     public const float BowShotRange = 10f;
     public const float BowShoulderHeight = 1.2f;
     public const float BowTargetRadius = 0.3f;
+    // Checkpoint: điểm hồi sinh liền nhau (start, các đền) cách ≤ CheckpointSpacing; số đền tối đa = max(3, dài màn / CheckpointPerUnits)
+    public const float CheckpointSpacing = 55f;
+    public const float CheckpointPerUnits = 50f;
     private static readonly string[] EnemyKeys = { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder" };
     // đồ không cần player đứng tới (mặt đỡ chúng không phải kiểm tầm với)
     private static readonly string[] NoReachKeys = { "BowTarget", "Gate", "Pendulum", "ArrowTurret", "SpikeTrap", "CrumblePlatform" };
@@ -47,7 +50,7 @@ public class LevelLayout
     public float exitX, exitY;
     public float deathY;          // rơi thấp hơn => chết (hố)
     public float minX, maxX, minY, maxY; // biên level = biên camera
-    public string theme;          // "" = bộ hình gốc, "L2" = bộ hình Art/Environment/L2
+    public string theme;          // "" = bộ hình gốc, "L2" / "L3" / "L4" = theme trong LevelRegistrySO.themes
     public TerrainPiece[] terrain = new TerrainPiece[0];
     public Placement[] placements = new Placement[0];
 
@@ -95,6 +98,8 @@ public class LevelLayout
     }
 
     public float ArenaWidth => arenaMaxX - arenaMinX;
+    // Màn dài được thêm đền (màn ≤ 199u: tối đa 3 như Level1/2)
+    public int MaxCheckpoints => Mathf.Max(3, Mathf.FloorToInt((maxX - minX) / CheckpointPerUnits));
     public float ArenaTriggerX => arenaMinX + ArenaTriggerInset;
     // Chỗ boss ngủ: lệch về phía cổng ra (Demon cũ đứng cách tường phải 4 trong đấu trường 11)
     public float ArenaBossX => arenaMaxX - Mathf.Min(6f, ArenaWidth * 0.3f);
@@ -157,11 +162,17 @@ public class LevelLayout
                 Err($"{p.key} x={p.x} nằm trong đấu trường boss / chỗ cột đá");
         }
 
-        // checkpoint: 2..3 đền, đều trước đấu trường, đền cuối gần cửa đấu trường
+        // checkpoint: 2..MaxCheckpoints đền, đều trước đấu trường, cách nhau ≤ CheckpointSpacing, đền cuối gần cửa đấu trường
         var shrines = new List<float>();
         foreach (var p in PlacementsOf("CheckpointShrine")) shrines.Add(p.x);
         shrines.Sort();
-        if (shrines.Count < 2 || shrines.Count > 3) Err($"cần 2–3 checkpoint, có {shrines.Count}");
+        if (shrines.Count < 2 || shrines.Count > MaxCheckpoints) Err($"cần 2–{MaxCheckpoints} checkpoint, có {shrines.Count}");
+        float previousSpawn = startX;
+        foreach (float x in shrines)
+        {
+            if (x - previousSpawn > CheckpointSpacing + 0.001f) Err($"checkpoint x={x} cách điểm hồi sinh trước {x - previousSpawn:0.#} > {CheckpointSpacing}");
+            previousSpawn = x;
+        }
         foreach (float x in shrines)
             if (x >= arenaMinX || x <= startX) Err($"checkpoint x={x} phải nằm giữa start và đấu trường");
         if (shrines.Count > 0 && arenaMinX - shrines[shrines.Count - 1] > 12f) Err("checkpoint cuối cách đấu trường > 12");

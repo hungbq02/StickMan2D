@@ -40,10 +40,14 @@ public class LevelProgressTests
         Assert.AreEqual(2, stored);
         Assert.AreEqual("Level2", LevelProgress.ContinueScene);
         LevelProgress.MarkCleared("Level1"); // chơi lại màn 1
-        LevelProgress.MarkCleared("Level2"); // màn cuối => kẹp
-        Assert.AreEqual(2, LevelProgress.Unlocked);
+        Assert.AreEqual(2, LevelProgress.Unlocked, "chơi lại màn cũ không đổi tiến độ");
+        LevelProgress.MarkCleared("Level2");
+        LevelProgress.MarkCleared("Level3");
+        Assert.AreEqual("Level4", LevelProgress.ContinueScene);
+        LevelProgress.MarkCleared("Level4"); // màn cuối => kẹp
+        Assert.AreEqual(4, LevelProgress.Unlocked);
         LevelProgress.MarkCleared("SampleScene");
-        Assert.AreEqual(2, stored, "scene không phải màn chơi => bỏ qua");
+        Assert.AreEqual(4, stored, "scene không phải màn chơi => bỏ qua");
     }
 
     [Test]

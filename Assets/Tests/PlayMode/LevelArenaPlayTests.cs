@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-// Màn dựng từ json (Level1 / Level2 thật): đấu trường boss dựng bằng code (trigger + boss dời vào, cột đá chìm -> trồi -> hạ),
+// Màn dựng từ json (Level1..Level4 thật): đấu trường boss dựng bằng code (trigger + boss dời vào, cột đá chìm -> trồi -> hạ),
 // bệ một chiều nhảy xuyên từ dưới lên rồi đứng được.
 public class LevelArenaPlayTests
 {
@@ -31,7 +31,7 @@ public class LevelArenaPlayTests
     }
 
     [UnityTest]
-    public IEnumerator Arena_BuiltFromLayout_PillarsHidden([Values("Level1", "Level2")] string scene)
+    public IEnumerator Arena_BuiltFromLayout_PillarsHidden([Values("Level1", "Level2", "Level3", "Level4")] string scene)
     {
         yield return Load(scene);
         var layout = builder.Layout;
@@ -43,6 +43,26 @@ public class LevelArenaPlayTests
         Assert.AreEqual(2, builder.Pillars.Count);
         Assert.IsFalse(builder.Pillars.Solid, "cột chưa vào trận phải chìm, không chặn");
         Assert.AreEqual(0f, builder.Pillars.Progress);
+    }
+
+    // LV-05: màn 3 / 4 trong build, dựng đủ 2 cổng có bia, player ở điểm xuất phát, bầu trời theo theme
+    [UnityTest]
+    public IEnumerator LaterLevels_Build_GatesWired_ThemeApplied([Values("Level3", "Level4")] string scene)
+    {
+        Assert.IsTrue(Application.CanStreamedLevelBeLoaded(scene), $"{scene} phải có trong Build Settings");
+        yield return Load(scene);
+        var layout = builder.Layout;
+        Assert.AreEqual(scene, layout.id);
+        Assert.AreEqual(layout.startX, player.transform.position.x, 0.6f, "player dời về điểm xuất phát");
+        Assert.AreEqual(2, Object.FindObjectsOfType<Gate>().Length, "2 câu đố bia / cổng");
+        Assert.AreEqual(2, Object.FindObjectsOfType<BowTarget>().Length);
+        Assert.AreEqual(layout.PlacementsOf("CheckpointShrine").Count(), Object.FindObjectsOfType<CheckpointShrine>().Length);
+        var theme = LevelRegistrySO.Load().FindTheme(layout.theme);
+        Assert.IsNotNull(theme);
+        var sky = Object.FindObjectsOfType<ParallaxLayer>().Select(l => l.GetComponent<SpriteRenderer>())
+            .FirstOrDefault(sr => sr != null && sr.name == "Sky");
+        Assert.IsNotNull(sky, "scene phải có lớp nền Sky");
+        Assert.AreEqual(theme.sky, sky.sprite, "bầu trời theo theme");
     }
 
     [UnityTest]

@@ -10,6 +10,8 @@ public class UiSkinSO : ScriptableObject
     public Sprite logo;
     [Tooltip("Ảnh thẻ màn theo thứ tự LevelProgress.Levels (thiếu => dùng ảnh cuối)")]
     public Sprite[] levelCards;
+    [Tooltip("Màu nhân lên ảnh thẻ màn (cùng thứ tự; thiếu => trắng) — màn 3 / 4 dùng lại ảnh màn 1 / 2 tô màu theo theme")]
+    public Color[] levelCardTints;
 
     [Header("Khung (9-slice)")]
     public Sprite button;
@@ -43,6 +45,9 @@ public class UiSkinSO : ScriptableObject
         if (levelCards == null || levelCards.Length == 0) return null;
         return levelCards[Mathf.Clamp(index, 0, levelCards.Length - 1)];
     }
+
+    public Color LevelCardTint(int index) =>
+        levelCardTints != null && index >= 0 && index < levelCardTints.Length ? levelCardTints[index] : Color.white;
 
     public Sprite UpgradeIcon(UpgradeType type)
     {

@@ -1,8 +1,8 @@
-# StickFigure — Thiết kế 2 màn (Level 1, Level 2)
+# StickFigure — Thiết kế 4 màn (Level 1–4)
 
-Ảnh bố cục: `Docs/levels/Level1_preview.png`, `Docs/levels/Level2_preview.png` (mỗi ảnh 2 hàng; 1 unit = 22 px).
-Nguồn dữ liệu: `Docs/levels/build_levels.py` → `Assets/Resources/Levels/Level1.json`, `Level2.json` (+ ảnh preview).
-Sửa màn: sửa hàm `level1()` / `level2()` trong script → `python -I -B -X utf8 Docs/levels/build_levels.py` (tự kiểm luật, exit 1 nếu sai).
+Ảnh bố cục: `Docs/levels/Level{1..4}_preview.png` (2–4 hàng tuỳ độ dài; 1 unit = 22 px).
+Nguồn dữ liệu: `Docs/levels/build_levels.py` → `Assets/Resources/Levels/Level{1..4}.json` (+ ảnh preview).
+Sửa màn: sửa hàm `level1()` … `level4()` trong script → `python -I -B -X utf8 Docs/levels/build_levels.py` (tự kiểm luật, exit 1 nếu sai).
 
 ## 1. Số đo nền tảng (đọc từ code / asset)
 
@@ -26,6 +26,7 @@ Luật kiểm tự động (`build_levels.py` + `LevelLayout.Validate`, cùng s�
 - **Quái chỗ trống**: cách mép rơi (hố / mép bục, hụt > 0.6) ≥ 2; cách vùng bẫy ≥ 2 (gai bán kính 0.5, rìu 2.5·sin60° + 0.55 = 2.72, cùng tầng ±1.5).
 - **Bia mở cổng**: trước cổng, cách ≤ 10; có chỗ đứng tới được trước cổng bắn thẳng (vai cao 1.2, tầm 1–10, góc ≥ −45°) tới một điểm của bia (bán kính 0.3) không vướng địa hình.
 - **Đấu trường**: rộng ≥ 18 (thiết kế 20), không placement trong đấu trường / chỗ cột (±1.5), cổng ra sau cột phải.
+- **Checkpoint** (LV-05): 2..max(3, dài màn ÷ 50) đền, đều trước đấu trường, điểm hồi sinh liền nhau (start → đền 1 → …) cách ≤ **55 u**, đền cuối cách đấu trường ≤ 12.
 - Màn dạy (Level1): lần đầu gặp mỗi mối nguy (quái, gai, rìu, tháp tên, thùng nổ) không có mối nguy loại khác trong 4.5 u (chỉ kiểm ở Python).
 
 ## 2. Phân tích từng yếu tố
@@ -108,9 +109,48 @@ Mục tiêu: khó hơn Level 1 — **ghép** các yếu tố Level 1 đã dạy 
 
 Đã bỏ so với bản ~260 u: đoạn đầu dài, câu đố cổng thứ 2 (bia trên vách cổng — Level 1 đã dạy), cặp gai sóng thứ 2, gờ bắn + 5 gai, chuỗi thùng nổ sau cổng, bậc nổi lên mái hầm, rìu đôi, đoạn trống 27–39.
 
-## 5. Cách dựng lúc chạy (không cần mở Editor)
+## 5. Level 3 — "Twilight Ramparts" (x −150 → 98, 248 u ≈ 1.5× Level 2)
 
-- `Assets/Scenes/Level1.unity`, `Level2.unity` = bản sao byte của SampleScene (guid mới). Build Settings: Level1, Level2, SampleScene.
+Mục tiêu: dài + nhiều tầng hơn Level 2, **2 câu đố bia / cổng**, 4 đền (cách nhau ≤ 55), tinh anh 15–30%, Stalker ép tinh anh, kết thúc Demon. Theme `L3` (bầu trời tím chạng vạng, nền tô tím).
+
+| Đoạn | x | Nội dung |
+|---|---|---|
+| 1 | −148…−105.5 | Hũ / thùng, MeleeEnemy, cặp gai lệch nhịp → **tháp thang cao 5** (Lính ném bom trên đỉnh) → bậc 2 → hố 2.5 |
+| **CP1** | −100 | |
+| 2 | −97…−58 | 4 gai sóng dưới **bệ một chiều 2.0** (đi trên bệ né được) → Khiên thủ + thùng nổ → **câu đố 1**: bệ 1.8 → 3.6 (Lính ném bom) là chỗ duy nhất bắn thấy bia trên mái (5.4; dưới đất mái chặn), 2 gai dưới mái, tháp tên gác cổng |
+| 3 | −55…−24 | **Giếng bật tường** lên cao nguyên 7 → **CP2** (−45.5) → nhện dưới mái thấp trên cao nguyên → **rìu đôi lệch nửa chu kỳ** ở cuối cao nguyên (xà cao 10.8, không nhảy lên đi tắt) → nhảy xuống |
+| 3b | −24…−2 | Thang lên mái hầm (bình máu) / dưới mái **hầm 2 nhện** → Lính tự nổ → tháp tên ở mép hố **bắn theo lưng** |
+| 4 | −2…9 | **Hố 11** + 3 bục sụp (khe 1.4) |
+| **CP3** | 9.5 | |
+| 4b | 20…64 | **Stalker ép tinh anh** → bệ 1.8 → 3.6 (Lính ném bom) + Khiên thủ + thùng nổ bên dưới → **câu đố 2**: thang lên gờ 4.0 là chỗ bắn thấy bia trên mái 5.6, tháp tên gác cổng → Knight + MeleeEnemy (30%) |
+| **CP4** | 64 | hũ / thùng |
+| Boss | 72…92 | Demon (đấu trường 20 u) |
+| Exit | 95 | → Level4 |
+
+## 6. Level 4 — "Crimson Keep" (x −180 → 118, 298 u ≈ 1.8× Level 2)
+
+Mục tiêu: khó nhất — quái dày hơn (18 so với 13 ở Level 3, 10 ở Level 2), tinh anh 30–40%, mọi yếu tố ghép đôi, 5 đền, 2 câu đố, Knight ép tinh anh, kết thúc Unmaker → VICTORY. Theme `L4` (bầu trời bụi L2, nền tô đỏ thẫm).
+
+| Đoạn | x | Nội dung |
+|---|---|---|
+| 1 | −178…−130 | Hũ / thùng, Axeman → 4 gai sóng → **tường thành đặc 5.4** leo bằng 2 bệ một chiều (1.8 / 3.6); trên tường Khiên thủ + thùng nổ + Lính ném bom → hố 2.5 |
+| **CP1** | −126 | |
+| 2 | −118…−82.5 | Lính tự nổ (nhìn thấy trước 8 u) → **rìu + hầm nhện** → **câu đố 1**: bệ 1.8 / 3.6 để bắn bia trên mái, **tháp tên đứng trên mái** bắn vào bệ lúc ngắm; MeleeEnemy dưới bệ |
+| **CP2** | −78 | |
+| 3 | −67…−22 | Giếng bật tường lên cao nguyên 7 (Stalker + thùng nổ, bình máu ở mép) → nhảy xuống **3 bục sụp cao 4 trên thảm 7 gai** (sóng phase 0…3.6) → gờ 2: Khiên thủ + Lính ném bom |
+| **CP3** | −24 (trên gờ) | |
+| 4 | −22…24 | Thang lên mái (hũ) / **hầm 2 nhện** + Lính tự nổ → **hố 14** + 4 bục sụp, tháp tên + Lính ném bom trên gờ 2 phía sau |
+| **CP4** | 26.5 | |
+| 5 | 34…77 | **Knight ép tinh anh** → bệ 1.8 / 3.6 (Lính ném bom) + Axeman + thùng nổ → **câu đố 2** (thang lên gờ, tháp tên gác cổng) → Stalker + Lính tự nổ + 2 gai |
+| **CP5** | 80 | hũ / thùng |
+| Boss | 90…110 | Unmaker (đấu trường 20 u) |
+| Exit | 114 | "VICTORY!" → menu chính |
+
+Chuỗi màn: Level1 → Level2 → Level3 → Level4 (finalLevel) → menu. Thẻ chọn màn 3 / 4 dùng lại ảnh `card_level2` / `card_level1` tô màu theo theme (`UiSkinSO.levelCardTints`); 4 thẻ thu nhỏ cho vừa màn 16:9.
+
+## 7. Cách dựng lúc chạy (không cần mở Editor)
+
+- `Assets/Scenes/Level1..4.unity` = bản sao byte của SampleScene (guid mới). Build Settings: MainMenu, Level1, Level2, Level3, Level4, SampleScene.
 - `LevelBootstrap` (`[RuntimeInitializeOnLoadMethod]` + `SceneManager.sceneLoaded`): scene nào có `Resources/Levels/<tên>.json` thì tạo `LevelBuilder`. SampleScene không có json → không đổi gì (PlayMode test an toàn).
 - `LevelBuilder` (chạy sau Awake/OnEnable, trước Start):
   1. Tắt `Map`, `LevelContent`, mọi enemy đặt sẵn, cặp BossEncounter + boss không dùng.

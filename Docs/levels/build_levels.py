@@ -1,4 +1,4 @@
-"""Sinh Assets/Resources/Levels/Level1.json + Level2.json và ảnh preview Docs/levels/Level*_preview.png.
+"""Sinh Assets/Resources/Levels/Level1..4.json và ảnh preview Docs/levels/Level*_preview.png.
 
 Chạy:  python -I -B Docs/levels/build_levels.py            (từ thư mục gốc project)
 Toạ độ world của Unity. G = mặt sàn chuẩn (-2.27, trùng sàn đấu trường boss trong SampleScene).
@@ -43,6 +43,12 @@ TARGET_RADIUS = 0.3   # collider bia (BowTarget.prefab)
 NO_REACH_KEYS = {'BowTarget', 'Gate', 'Pendulum', 'ArrowTurret', 'SpikeTrap', 'CrumblePlatform'}  # đồ không cần player đứng tới
 INTRO_RADIUS = 4.5    # Level1: lần đầu gặp mỗi mối nguy => không có mối nguy loại khác trong bán kính này
 INTRO_KEYS = ENEMY_KEYS | {'SpikeTrap', 'Pendulum', 'ArrowTurret', 'ExplosiveBarrel'}
+CP_SPACING = 55.0     # điểm hồi sinh liền nhau (start, các đền) cách nhau tối đa — chết không mất quá ~1 đoạn
+CP_PER_UNITS = 50.0   # số đền tối đa = max(3, dài màn // 50): màn dài được thêm đền, màn ngắn giữ ≤ 3
+
+
+def max_checkpoints(d):
+    return max(3, int((d['maxX'] - d['minX']) // CP_PER_UNITS))
 
 
 def jump_reach(rise):
@@ -195,7 +201,7 @@ def level1():
 # + 1 câu đố bia/cổng (bắn từ đỉnh tháp) -> đấu trường Unmaker 20u
 # ======================================================================
 def level2():
-    L = Level('Level2', 'LEVEL 2', 'Fortress Ascent', 'Level1', True, 'Unmaker', (42.5, 62.5),
+    L = Level('Level2', 'LEVEL 2', 'Fortress Ascent', 'Level3', False, 'Unmaker', (42.5, 62.5),
               min_x=-96.0, max_x=68.5, max_h=18.3, theme='L2')
     L.start(-94)
     # --- nền chính ---
@@ -286,6 +292,249 @@ def level2():
 
 
 # ======================================================================
+# LEVEL 3 — "Twilight Ramparts" (~248u ≈ 1.5× Level2): 4 đoạn, 4 đền, 2 câu đố bia/cổng, leo thang / bật tường / bệ 2 tầng,
+# rìu đôi lệch nhịp trên cao nguyên, hầm 2 nhện, hố 11u bục sụp + tháp tên, Stalker ép tinh anh -> đấu trường Demon 20u
+# ======================================================================
+def level3():
+    L = Level('Level3', 'LEVEL 3', 'Twilight Ramparts', 'Level4', False, 'Demon', (72.0, 92.0),
+              min_x=-150.0, max_x=98.0, max_h=14.0, theme='L3')
+    L.start(-148)
+    # --- nền chính ---
+    L.ground(-150, -130)
+    L.ground(-130, -118, 5.0, assist='ladder')    # tháp canh: leo thang, Lính ném bom trên đỉnh
+    L.ground(-118, -108, 2.0)                     # bậc xuống
+    #                                               hố -108..-105.5 (2.5)
+    L.ground(-105.5, -50)                         # 2 tầng + câu đố 1 + chân giếng bật tường
+    L.ground(-50, -24, 7.0, assist='walljump')    # cao nguyên (bật tường giữa trụ treo và vách) + rìu đôi ở cuối
+    L.ground(-24, -2)                             # hầm 2 nhện
+    #                                               hố -2..9 (11) + 3 bục sụp, tháp tên bắn ngang
+    L.ground(9, 98)                               # tinh anh, 2 tầng, câu đố 2, đoạn cuối, đấu trường Demon, cổng ra
+
+    # ---- ĐOẠN 1: khởi động -> tháp thang -> hố ----
+    L.beat(-144, 'A hũ + lính')
+    L.put('Pot', -145.5)
+    L.put('Crate', -144.3)
+    L.put('MeleeEnemy', -139, elite=0.15)
+    L.put('SpikeTrap', -135)
+    L.put('SpikeTrap', -134, phase=1.4)
+    L.beat(-125, 'B tháp thang + bom')
+    L.ladder(-130.6, 0, 5.8)
+    L.put('Bomber', -124, on=5.0, elite=0.15)
+    L.put('Pot', -120, on=5.0)
+    L.put('Crate', -112, on=2.0)
+    L.put('CheckpointShrine', -100)
+    L.beat(-100, 'CP1')
+    # ---- ĐOẠN 2: 2 tầng (gai sóng dưới bệ) -> Khiên thủ + TNT -> câu đố 1 (bia trên mái, bắn từ bệ cao) ----
+    L.beat(-94, 'C gai sóng / bệ trên')
+    L.platform(-97, -91, 2.0)
+    L.put('Pot', -92, on=2.0)
+    for i, x in enumerate((-96, -95, -94, -93)):
+        L.put('SpikeTrap', x, phase=0.5 * i)
+    L.beat(-85, 'D khiên + TNT')
+    L.put('Shieldbearer', -85, elite=0.2)
+    L.put('ExplosiveBarrel', -83.8)
+    L.beat(-72, 'E bệ + bom -> bia 1')
+    L.platform(-78, -75, 1.8)
+    L.platform(-75.5, -70.5, 3.6)
+    L.put('Bomber', -73, on=3.6, elite=0.2)
+    L.block(-68, -64, 5.4, 4.8)                   # mái: dưới đất bị mái che, chỉ bắn được từ bệ 3.6
+    L.put('BowTarget', -66, on=5.4, h=0.6, links=['gate1'])
+    L.put('SpikeTrap', -67)
+    L.put('SpikeTrap', -65, phase=1.4)
+    L.put('ArrowTurret', -63.6, facing=-1)
+    L.put('Gate', -62.5, pid='gate1')
+    L.block(-63, -62, 14.0, 3.0)                  # tường trên cổng
+    L.put('Pot', -58.5)
+    # ---- ĐOẠN 3: bật tường lên cao nguyên (đền + nhện dưới mái) -> cầu rìu đôi -> hầm 2 nhện + tự nổ ----
+    L.beat(-52, 'F bật tường')
+    L.block(-55, -53, 7.0, 2.2)                   # trụ treo, cách vách 3
+    L.put('CheckpointShrine', -45.5, on=7.0)
+    L.beat(-45.5, 'CP2')
+    L.block(-43, -37, 10.6, 10.3)                 # mái thấp trên cao nguyên
+    L.put('Spider', -40, on=7.0, h=3.0, elite=0.2)
+    L.put('Pot', -37.5, on=7.0)
+    L.beat(-29, 'G rìu đôi')
+    # rìu đôi lệch nửa chu kỳ trên cao nguyên (xà cao 10.8: từ cao nguyên không nhảy lên xà để đi tắt được)
+    for x, ph in ((-31.0, 0.0), (-26.5, 1.58)):
+        L.put('Pendulum', x, on=7.0, h=3.4, phase=ph)
+        L.block(x - 1.2, x + 1.2, 7.0 + 3.8, 7.0 + 3.4)  # xà treo rìu
+    L.beat(-15, 'H hầm 2 nhện')
+    L.ladder(-20.5, 0, 5.0)                       # thang lên mái hầm (thưởng)
+    L.block(-20, -9, 4.5, 3.3)                    # mái hầm
+    L.put('HealthPickup', -14.5, on=4.5, h=0.5)
+    L.put('Spider', -17, h=3.0, elite=0.2)
+    L.put('Spider', -12, h=3.0, elite=0.2)
+    L.put('Exploder', -7, elite=0.2)
+    L.put('ArrowTurret', -3.5, facing=1)          # mép trái hố, bắn theo lưng lúc nhảy bục sụp (phá trước khi qua)
+    # ---- ĐOẠN 4: hố 11 + 3 bục sụp, tháp tên sau lưng -> đền -> Stalker tinh anh -> 2 tầng -> câu đố 2 (thang lên gờ) -> cuối ----
+    L.beat(3, 'I bục sụp + tháp tên')
+    for x in (0.0, 3.4, 6.8):
+        L.put('CrumblePlatform', x, on=0.4)
+    L.put('CheckpointShrine', 9.5)
+    L.beat(9.5, 'CP3')
+    L.beat(20, 'J Stalker tinh anh')
+    L.put('Stalker', 20, force_elite=True)
+    L.put('Pot', 24.5)
+    L.put('Crate', 25.7)
+    L.beat(33, 'K 2 tầng + khiên')
+    L.platform(27, 31, 1.8)
+    L.put('Pot', 29, on=1.8)
+    L.platform(30.5, 37.5, 3.6)
+    L.put('Bomber', 34, on=3.6, elite=0.3)
+    L.put('Shieldbearer', 34, elite=0.3)
+    L.put('ExplosiveBarrel', 35.2)
+    L.beat(46, 'L thang lên gờ -> bia 2')
+    L.ladder(40.6, 0, 4.5)
+    L.block(41, 44, 4.0, 3.4)                     # gờ bắn (lên bằng thang, đi dưới được)
+    L.block(46, 50, 5.6, 5.0)                     # mái che bia 2
+    L.put('BowTarget', 48, on=5.6, h=0.6, links=['gate2'])
+    L.put('SpikeTrap', 47)
+    L.put('SpikeTrap', 49, phase=1.4)
+    L.put('ArrowTurret', 50.4, facing=-1)
+    L.put('Gate', 51.5, pid='gate2')
+    L.block(51, 52, 14.0, 3.0)
+    L.beat(58, 'M Knight + lính')
+    L.put('Knight', 57.5, elite=0.3)
+    L.put('MeleeEnemy', 61, elite=0.3)
+    L.put('CheckpointShrine', 64)
+    L.beat(64, 'CP4')
+    L.put('Pot', 66.5)
+    L.put('Crate', 67.7)
+    L.beat(82, 'BOSS Demon (cột đá)')
+    L.exit(95)
+    L.beat(95, 'EXIT')
+    return L
+
+
+# ======================================================================
+# LEVEL 4 — "Crimson Keep" (~298u ≈ 1.8× Level2): 5 đoạn, 5 đền, khó nhất — tường thành leo bằng bệ, rìu + nhện,
+# câu đố bia dưới tháp tên, giếng bật tường + thảm gai dưới bục sụp, hố 14u, Knight ép tinh anh, câu đố 2 -> đấu trường Unmaker
+# ======================================================================
+def level4():
+    L = Level('Level4', 'LEVEL 4', 'Crimson Keep', 'Level1', True, 'Unmaker', (90.0, 110.0),
+              min_x=-180.0, max_x=118.0, max_h=16.0, theme='L4')
+    L.start(-178)
+    # --- nền chính ---
+    L.ground(-180, -130)                          # khởi động + tường thành (khối đặc leo bằng bệ)
+    #                                               hố -130..-127.5 (2.5)
+    L.ground(-127.5, -62)                         # rìu + nhện, câu đố 1, chân giếng
+    L.ground(-62, -46, 7.0, assist='walljump')    # cao nguyên
+    L.ground(-46, -34)                            # thảm gai dưới bục sụp
+    L.ground(-34, -22, 2.0)                       # gờ: khiên + bom
+    L.ground(-22, -6)                             # hầm 2 nhện + tự nổ
+    #                                               hố -6..8 (14) + 4 bục sụp
+    L.ground(8, 12)
+    L.ground(12, 24, 2.0)                         # gờ Lính ném bom (tháp tên bên dưới)
+    L.ground(24, 118)                             # Knight, 2 tầng, câu đố 2, đoạn cuối, đấu trường Unmaker, cổng ra
+
+    # ---- ĐOẠN 1: Axeman + gai sóng 4 -> leo tường thành bằng 2 bệ (khiên + TNT + bom trên đỉnh) ----
+    L.beat(-170, 'A hũ + Axeman')
+    L.put('Pot', -175)
+    L.put('Crate', -173.8)
+    L.put('Axeman', -167, elite=0.3)
+    L.beat(-160, 'B gai sóng 4')
+    for i, x in enumerate((-161, -160, -159, -158)):
+        L.put('SpikeTrap', x, phase=0.5 * i)
+    L.beat(-143, 'C tường thành')
+    L.platform(-154, -150.5, 1.8)
+    L.platform(-151, -148, 3.6)
+    L.block(-148, -136, 5.4, 0.0)                 # tường thành đặc: lên từ bệ, nhảy xuống phía sau
+    L.put('Shieldbearer', -144, on=5.4, elite=0.3)
+    L.put('ExplosiveBarrel', -142.8, on=5.4)
+    L.put('Bomber', -139.5, on=5.4, elite=0.3)
+    L.put('Pot', -133)
+    L.put('CheckpointShrine', -126)
+    L.beat(-126, 'CP1')
+    # ---- ĐOẠN 2: tự nổ -> rìu -> hầm nhện -> câu đố 1 (bia trên mái, tháp tên trên mái bắn vào bệ) ----
+    L.put('Exploder', -118, elite=0.3)
+    L.beat(-112, 'D rìu + nhện')
+    L.put('Pendulum', -112, h=3.4)
+    L.block(-113.2, -110.8, 3.8, 3.4)
+    L.block(-108, -102, 4.6, 3.3)                 # mái hầm
+    L.put('Spider', -105, h=3.0, elite=0.3)
+    L.beat(-92, 'E bệ dưới tháp tên -> bia 1')
+    L.put('MeleeEnemy', -100.5, elite=0.35)
+    L.platform(-99, -95, 1.8)
+    L.platform(-95.5, -90.5, 3.6)
+    L.block(-88, -84, 5.4, 4.8)                   # mái che bia
+    L.put('BowTarget', -86.5, on=5.4, h=0.6, links=['gate1'])
+    L.put('ArrowTurret', -84.6, on=5.4, facing=-1)  # trên mái: bắn vào bệ 3.6 lúc ngắm bia
+    L.put('SpikeTrap', -87)
+    L.put('SpikeTrap', -85, phase=1.4)
+    L.put('Gate', -82.5, pid='gate1')
+    L.block(-83, -82, 16.0, 3.0)
+    L.put('CheckpointShrine', -78)
+    L.beat(-78, 'CP2')
+    # ---- ĐOẠN 3: bật tường lên cao nguyên (Stalker + TNT) -> bục sụp trên thảm gai -> gờ khiên + bom ----
+    L.beat(-66, 'F bật tường')
+    L.block(-67, -65, 7.0, 2.2)
+    L.put('Pot', -60, on=7.0)
+    L.beat(-53, 'G Stalker + TNT')
+    L.put('Stalker', -54, on=7.0, elite=0.3)
+    L.put('ExplosiveBarrel', -52.2, on=7.0)
+    L.put('HealthPickup', -47.5, on=7.0, h=0.5)
+    L.beat(-40, 'H bục sụp / thảm gai')
+    for x in (-43.0, -40.0, -37.0):
+        L.put('CrumblePlatform', x, on=4.0)
+    for i, x in enumerate((-43, -42, -41, -40, -39, -38, -37)):
+        L.put('SpikeTrap', x, phase=0.6 * i)
+    L.beat(-31, 'I gờ khiên + bom')
+    L.put('Shieldbearer', -31, on=2.0, elite=0.35)
+    L.put('Bomber', -27, on=2.0, elite=0.35)
+    L.put('CheckpointShrine', -24, on=2.0)
+    L.beat(-24, 'CP3')
+    # ---- ĐOẠN 4: hầm 2 nhện + tự nổ -> hố 14 + 4 bục sụp, tháp tên + Lính ném bom trên gờ ----
+    L.beat(-15, 'J hầm 2 nhện + tự nổ')
+    L.ladder(-20.5, 0, 4.8)
+    L.block(-20, -11, 4.3, 3.3)
+    L.put('Pot', -15.5, on=4.3)
+    L.put('Spider', -18, h=3.0, elite=0.35)
+    L.put('Spider', -13.5, h=3.0, elite=0.35)
+    L.put('Exploder', -9, elite=0.35)
+    L.beat(1, 'K hố 14 bục sụp')
+    for x in (-4.4, -1.1, 2.2, 5.5):
+        L.put('CrumblePlatform', x, on=0.4)
+    L.put('ArrowTurret', 10.5, facing=-1)
+    L.put('Bomber', 18, on=2.0, elite=0.4)
+    L.put('Pot', 22, on=2.0)
+    L.put('CheckpointShrine', 26.5)
+    L.beat(26.5, 'CP4')
+    # ---- ĐOẠN 5: Knight ép tinh anh -> 2 tầng (bom trên, Axeman + TNT dưới) -> câu đố 2 (thang lên gờ) -> Stalker + tự nổ ----
+    L.beat(34, 'L Knight tinh anh')
+    L.put('Knight', 34, force_elite=True)
+    L.beat(42, 'M 2 tầng')
+    L.platform(37, 41, 1.8)
+    L.put('Pot', 39, on=1.8)
+    L.platform(40.5, 46.5, 3.6)
+    L.put('Bomber', 43.5, on=3.6, elite=0.4)
+    L.put('Axeman', 43, elite=0.35)
+    L.put('ExplosiveBarrel', 44.5)
+    L.beat(54, 'N thang lên gờ -> bia 2')
+    L.ladder(49.6, 0, 4.5)
+    L.block(50, 53, 4.0, 3.4)
+    L.block(55, 59, 5.6, 5.0)
+    L.put('BowTarget', 57, on=5.6, h=0.6, links=['gate2'])
+    L.put('SpikeTrap', 56)
+    L.put('SpikeTrap', 58, phase=1.4)
+    L.put('ArrowTurret', 59.4, facing=-1)
+    L.put('Gate', 60.5, pid='gate2')
+    L.block(60, 61, 16.0, 3.0)
+    L.beat(68, 'O Stalker + tự nổ')
+    L.put('Stalker', 66, elite=0.4)
+    L.put('Exploder', 71, elite=0.4)
+    L.put('SpikeTrap', 74)
+    L.put('SpikeTrap', 75, phase=1.4)
+    L.put('CheckpointShrine', 80)
+    L.beat(80, 'CP5')
+    L.put('Pot', 82.5)
+    L.put('Crate', 83.7)
+    L.beat(100, 'BOSS Unmaker (cột đá)')
+    L.exit(114)
+    L.beat(114, 'EXIT')
+    return L
+
+
+# ======================================================================
 # Kiểm luật (khớp LevelLayout.Validate)
 # ======================================================================
 def support_at(d, x, y, tol=0.05):
@@ -367,8 +616,11 @@ def validate(d, keys):
         if d['arenaMinX'] - ARENA_PILLAR - 0.5 < p['x'] < d['arenaMaxX'] + ARENA_PILLAR + 0.5:
             e.append('%s trong đấu trường / chỗ cột' % p['key'])
     cps = sorted(p['x'] for p in d['placements'] if p['key'] == 'CheckpointShrine')
-    if not 2 <= len(cps) <= 3:
-        e.append('số checkpoint %d' % len(cps))
+    if not 2 <= len(cps) <= max_checkpoints(d):
+        e.append('số checkpoint %d (2..%d)' % (len(cps), max_checkpoints(d)))
+    for a, b in zip([d['startX']] + cps, cps):
+        if b - a > CP_SPACING + 1e-3:
+            e.append('checkpoint x=%s cách điểm hồi sinh trước %.1f > %.0f' % (b, b - a, CP_SPACING))
     if cps and d['arenaMinX'] - cps[-1] > 12:
         e.append('checkpoint cuối xa đấu trường')
     if any(not (d['startX'] < c < d['arenaMinX']) for c in cps):
@@ -606,7 +858,9 @@ def render(L, path, rows=2):
     S = 22  # pixel / unit
     span = d['maxX'] - d['minX']
     seg = span / rows
-    y_top, y_bot = max(d['maxY'] - 7, G + 9), d['deathY'] - 1
+    # đỉnh khung = vật cao nhất (trừ tường trên cổng, cao tới biên) để màn nhiều tầng không tràn sang hàng trên
+    feat = max([t['top'] for t in d['terrain'] if t['top'] < d['maxY'] - 0.01] + [p['y'] + p['h'] for p in d['placements']])
+    y_top, y_bot = max(d['maxY'] - 7, G + 9, feat + 1.5), d['deathY'] - 1
     hpx = int((y_top - y_bot) * S) + 40
     wpx = int(seg * S) + 60
     img = Image.new('RGB', (wpx, hpx * rows), (24, 28, 40))
@@ -632,6 +886,7 @@ def render(L, path, rows=2):
         rect(d['arenaMinX'], G, d['arenaMaxX'], min(G + 8, y_top), (70, 30, 40))  # đấu trường
         for t in d['terrain']:
             y0 = max(t['bottom'], y_bot)
+            t = dict(t, top=min(t['top'], y_top + 20.0 / S))  # tường trên cổng: cắt ở mép hàng
             if t['type'] == 'ladder':
                 rect(t['x0'], y0, t['x1'], t['top'], (110, 80, 40), (200, 160, 90))
             elif t['type'] == 'wall':
@@ -711,7 +966,7 @@ def main():
     print('Tầm nhảy: v=%.0f g=%.2f => đỉnh %.3f (bậc tối đa %.1f); xa cùng độ cao %.2f (hố tối đa %.1f); '
           'xa khi lên %.1f: %.2f (tin %.0f%%)' % (JUMP_SPEED, GRAVITY, JUMP_APEX, MAX_STEP, jump_reach(0), MAX_JUMP_GAP,
                                                MAX_STEP, jump_reach(MAX_STEP), REACH_MARGIN * 100))
-    for L in (level1(), level2()):
+    for L in (level1(), level2(), level3(), level4()):
         errs = validate(L.d, KEYS)
         if L.teach:
             errs += check_intro(L)
@@ -721,7 +976,7 @@ def main():
         with open(os.path.join(OUT_JSON, L.d['id'] + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(L.d, f, ensure_ascii=False, indent=1)
             f.write('\n')
-        render(L, os.path.join(OUT_DOC, L.d['id'] + '_preview.png'))
+        render(L, os.path.join(OUT_DOC, L.d['id'] + '_preview.png'), rows=max(2, math.ceil((L.d['maxX'] - L.d['minX']) / 90)))
         n = len(L.d['placements'])
         print('%s: %d terrain, %d placements, %.0f units, arena %.0f..%.0f (%.0fu), errors=%d' % (
             L.d['id'], len(L.d['terrain']), n, L.d['maxX'] - L.d['minX'], L.d['arenaMinX'], L.d['arenaMaxX'],

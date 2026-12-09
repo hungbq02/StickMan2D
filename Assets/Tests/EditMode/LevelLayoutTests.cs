@@ -4,12 +4,12 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// Màn Level1 / Level2 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
+// Màn Level1..Level4 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
 // mọi placement đứng trên nền / trong biên, checkpoint trước boss, cổng có bia, hố nhảy qua được,
 // bệ / đồ đều nhảy tới được, quái đứng chỗ trống, bia bắn được, đấu trường boss dựng bằng code ~20u.
 public class LevelLayoutTests
 {
-    private static readonly string[] LevelIds = { "Level1", "Level2" };
+    private static readonly string[] LevelIds = { "Level1", "Level2", "Level3", "Level4" };
 
     private static LevelLayout Load(string id)
     {
@@ -77,21 +77,77 @@ public class LevelLayoutTests
     {
         var layout = Load(id);
         var shrines = layout.PlacementsOf("CheckpointShrine").Select(p => p.x).OrderBy(x => x).ToList();
-        Assert.That(shrines.Count, Is.InRange(2, 3));
+        Assert.That(shrines.Count, Is.InRange(2, layout.MaxCheckpoints));
+        float previous = layout.startX;
+        foreach (float x in shrines)
+        {
+            Assert.LessOrEqual(x - previous, LevelLayout.CheckpointSpacing, $"đền x={x} xa điểm hồi sinh trước");
+            previous = x;
+        }
         Assert.IsTrue(shrines.All(x => x > layout.startX && x < layout.arenaMinX));
         Assert.LessOrEqual(layout.arenaMinX - shrines.Last(), 12f, "checkpoint cuối phải sát đấu trường");
     }
 
     [Test]
-    public void Level1_EndsWithDemon_Level2_EndsWithUnmaker_AndLoops()
+    public void Levels_ChainInOrder_LastIsFinal_AndLoops()
     {
-        var l1 = Load("Level1");
+        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker" };
+        var levels = LevelProgress.Levels;
+        Assert.AreEqual(4, levels.Length);
+        for (int i = 0; i < levels.Length; i++)
+        {
+            var layout = Load(levels[i]);
+            bool last = i == levels.Length - 1;
+            Assert.AreEqual(bosses[i], layout.boss, levels[i]);
+            Assert.AreEqual(last, layout.finalLevel, $"{levels[i]}: chỉ màn cuối là finalLevel");
+            Assert.AreEqual(last ? levels[0] : levels[i + 1], layout.nextScene, levels[i]);
+        }
+    }
+
+    // LV-05: màn 3 / 4 dài hơn và phức tạp hơn màn 2, độ khó tăng dần 3 -> 4
+    [TestCase("Level3", 1.4f, 1.6f, 4)]
+    [TestCase("Level4", 1.75f, 2.0f, 5)]
+    public void LaterLevels_LongerAndMoreComplex_ThanLevel2(string id, float minRatio, float maxRatio, int checkpoints)
+    {
         var l2 = Load("Level2");
-        Assert.AreEqual("Demon", l1.boss);
-        Assert.AreEqual("Unmaker", l2.boss);
-        Assert.AreEqual("Level2", l1.nextScene);
-        Assert.IsTrue(l2.finalLevel);
-        Assert.AreEqual("Level1", l2.nextScene);
+        var layout = Load(id);
+        float len2 = l2.maxX - l2.minX, len = layout.maxX - layout.minX;
+        Assert.That(len / len2, Is.InRange(minRatio, maxRatio), $"{id} dài {len} so với Level2 {len2}");
+        Assert.GreaterOrEqual(layout.PlacementsOf("Gate").Count(), 2, "2 câu đố bia / cổng");
+        Assert.AreEqual(checkpoints, layout.PlacementsOf("CheckpointShrine").Count());
+        foreach (string k in new[] { "Shieldbearer", "Bomber", "Spider", "Exploder", "SpikeTrap", "Pendulum", "CrumblePlatform",
+                                     "ArrowTurret", "ExplosiveBarrel", "HealthPickup", "Pot", "Crate" })
+            Assert.IsTrue(layout.PlacementsOf(k).Any(), $"{id} thiếu {k}");
+        Assert.IsTrue(layout.placements.Any(p => p.forceElite), "1 quái ép tinh anh (mini-boss)");
+        Assert.IsTrue(layout.terrain.Any(t => t.type == TerrainPiece.Ladder));
+        Assert.IsTrue(layout.FloorPieces().Any(t => t.assist == "walljump"));
+        Assert.GreaterOrEqual(layout.terrain.Count(t => t.type == TerrainPiece.Platform), 4, "nhiều bệ một chiều");
+        int enemies = layout.placements.Count(p => LevelLayout.IsEnemyKey(p.key));
+        int enemies2 = l2.placements.Count(p => LevelLayout.IsEnemyKey(p.key));
+        Assert.Greater(enemies, enemies2, $"{id} nhiều quái hơn Level2");
+        Assert.IsFalse(string.IsNullOrEmpty(layout.theme), "màn 3 / 4 có theme riêng");
+        Assert.IsNotNull(LevelRegistrySO.Load().FindTheme(layout.theme), $"thiếu theme {layout.theme} trong LevelRegistry");
+    }
+
+    [Test]
+    public void Level4_HarderThanLevel3()
+    {
+        var l3 = Load("Level3");
+        var l4 = Load("Level4");
+        Assert.Greater(l4.maxX - l4.minX, l3.maxX - l3.minX);
+        Assert.Greater(l4.placements.Count(p => LevelLayout.IsEnemyKey(p.key)), l3.placements.Count(p => LevelLayout.IsEnemyKey(p.key)));
+        Assert.Greater(l4.placements.Where(p => LevelLayout.IsEnemyKey(p.key)).Average(p => p.eliteChance),
+                       l3.placements.Where(p => LevelLayout.IsEnemyKey(p.key)).Average(p => p.eliteChance), "tỉ lệ tinh anh cao hơn");
+    }
+
+    [Test]
+    public void Validate_CatchesCheckpointsTooFarApart()
+    {
+        var layout = Load("Level3");
+        var shrine = layout.PlacementsOf("CheckpointShrine").OrderBy(p => p.x).First();
+        shrine.x = layout.startX + LevelLayout.CheckpointSpacing + 5f; // đền 1 xa start quá 55
+        Assert.IsTrue(layout.Validate().Any(e => e.Contains("cách điểm hồi sinh trước")));
+        Assert.AreEqual(3, Load("Level2").MaxCheckpoints, "màn ngắn vẫn tối đa 3 đền");
     }
 
     [Test]

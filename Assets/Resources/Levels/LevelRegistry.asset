@@ -96,3 +96,15 @@ MonoBehaviour:
     farTint: {r: 0.92, g: 0.78, b: 0.66, a: 1}
     midTint: {r: 0.82, g: 0.68, b: 0.56, a: 1}
     fill: {r: 0.1, g: 0.07, b: 0.05, a: 1}
+  - name: L3
+    sky: {fileID: 21300000, guid: e18a675ecb91c754398e6ed932f2c3fc, type: 3}
+    groundTint: {r: 0.74, g: 0.72, b: 0.88, a: 1}
+    farTint: {r: 0.8, g: 0.76, b: 0.94, a: 1}
+    midTint: {r: 0.68, g: 0.64, b: 0.84, a: 1}
+    fill: {r: 0.07, g: 0.05, b: 0.12, a: 1}
+  - name: L4
+    sky: {fileID: 21300000, guid: fb8b912821afeab40b1fc975167cada0, type: 3}
+    groundTint: {r: 0.82, g: 0.56, b: 0.52, a: 1}
+    farTint: {r: 0.88, g: 0.56, b: 0.5, a: 1}
+    midTint: {r: 0.74, g: 0.46, b: 0.42, a: 1}
+    fill: {r: 0.11, g: 0.04, b: 0.04, a: 1}

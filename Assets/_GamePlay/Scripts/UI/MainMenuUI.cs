@@ -105,16 +105,18 @@ public class MainMenuUI : MonoBehaviour
     // Thẻ màn: ảnh màn trong khung + thanh tên bên dưới; khoá => ảnh tối + thanh ổ khoá, không bấm được.
     private void LevelCard(RectTransform parent, int index, string scene, bool open, Sprite card, UiSkinSO skin)
     {
-        const float spacing = 500f;
+        // 2 màn: thẻ 440 cách 500; nhiều màn hơn thì thu nhỏ cho vừa ~1800 (màn 16:9 rộng 1920 theo canvas cao 1080)
+        float spacing = Mathf.Min(500f, 1800f / LevelProgress.Levels.Length);
+        float width = spacing - 60f;
         float x = (index - (LevelProgress.Levels.Length - 1) * 0.5f) * spacing;
-        var size = new Vector2(440f, 440f * card.rect.height / card.rect.width);
+        var size = new Vector2(width, width * card.rect.height / card.rect.width);
         var frame = UiKit.Image(parent, "Frame" + scene, Color.white);
         UiKit.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 90f), size + new Vector2(40f, 40f));
         frame.raycastTarget = false;
         if (skin.panel != null) UiKit.Frame(frame, skin.panel, PauseMenu.PanelThin);
         else frame.color = UiKit.PanelColor;
 
-        var img = UiKit.Image(parent, "Btn" + scene, open ? Color.white : new Color(0.6f, 0.6f, 0.62f, 1f));
+        var img = UiKit.Image(parent, "Btn" + scene, (open ? Color.white : new Color(0.6f, 0.6f, 0.62f, 1f)) * skin.LevelCardTint(index));
         img.sprite = card;
         img.type = Image.Type.Simple;
         UiKit.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 90f), size);
@@ -127,7 +129,7 @@ public class MainMenuUI : MonoBehaviour
         if (open || skin.buttonLocked == null)
         {
             var bar = UiKit.Image(parent, "Label" + scene, Color.white);
-            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), barPos, new Vector2(400f, 100f));
+            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), barPos, new Vector2(width - 40f, 100f));
             bar.raycastTarget = false;
             if (skin.button != null) UiKit.Frame(bar, skin.button);
             else bar.color = UiKit.ButtonColor;
@@ -135,7 +137,7 @@ public class MainMenuUI : MonoBehaviour
         }
         else
         {
-            var bar = UiKit.Icon(parent, "Label" + scene, skin.buttonLocked, new Vector2(0.5f, 0.5f), barPos, new Vector2(400f, 100f));
+            var bar = UiKit.Icon(parent, "Label" + scene, skin.buttonLocked, new Vector2(0.5f, 0.5f), barPos, new Vector2(width - 40f, 100f));
             bar.name = "Locked" + scene;
         }
     }
