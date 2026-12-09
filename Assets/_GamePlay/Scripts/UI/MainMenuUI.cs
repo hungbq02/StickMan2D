@@ -23,20 +23,54 @@ public class MainMenuUI : MonoBehaviour
     public void Build()
     {
         if (IsBuilt) return;
-        var root = UiKit.OverlayCanvas("MenuCanvas", 10, transform);
-        var bg = UiKit.Image(root, "Background", new Color(0.07f, 0.06f, 0.08f, 1f));
+        var skin = UiKit.Skin;
+        var canvas = UiKit.OverlayCanvas("MenuCanvas", 10, transform);
+        var bg = UiKit.Image(canvas, "Background", new Color(0.07f, 0.06f, 0.08f, 1f));
         UiKit.Stretch(bg.rectTransform);
+        if (skin != null && skin.menuBackground != null)
+        {
+            // phủ kín màn, giữ tỉ lệ ảnh (cắt bớt mép thừa)
+            bg.sprite = skin.menuBackground;
+            bg.type = Image.Type.Simple;
+            bg.color = Color.white;
+            var fit = bg.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = skin.menuBackground.rect.width / skin.menuBackground.rect.height;
+        }
+        // nội dung trong vùng an toàn (notch), nền vẫn phủ cả màn
+        var root = (RectTransform)new GameObject("SafeArea", typeof(RectTransform)).transform;
+        root.gameObject.layer = canvas.gameObject.layer;
+        root.SetParent(canvas, false);
+        UiKit.Stretch(root);
+        root.gameObject.AddComponent<SafeAreaPanel>();
 
         home = Page(root, "Home");
-        var title = UiKit.Text((RectTransform)home.transform, gameTitle, 150f, UiKit.Gold, font);
-        UiKit.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1800f, 200f));
-        var coins = UiKit.Text((RectTransform)home.transform, $"Coins: {SaveGame.GetNumOfItem(ItemType.Coin)}", 44f, UiKit.Gold, font);
-        UiKit.Place(coins.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 170f), new Vector2(800f, 70f));
-        UiKit.Button((RectTransform)home.transform, "BtnPlay", "PLAY", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(560f, 140f),
+        var homeRt = (RectTransform)home.transform;
+        if (skin != null && skin.logo != null)
+            UiKit.Icon(homeRt, "Logo", skin.logo, new Vector2(0.5f, 0.5f), new Vector2(0f, 305f), new Vector2(700f, 350f));
+        else
+        {
+            var title = UiKit.Text(homeRt, gameTitle, 150f, UiKit.Gold, font);
+            UiKit.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1800f, 200f));
+        }
+        if (skin != null && skin.coin != null)
+        {
+            // xu góc phải trên (logo chiếm chỗ dòng chữ cũ)
+            UiKit.Icon(homeRt, "CoinIcon", skin.coin, new Vector2(1f, 1f), new Vector2(-250f, -70f), new Vector2(80f, 80f));
+            var coins = UiKit.Text(homeRt, SaveGame.GetNumOfItem(ItemType.Coin).ToString(), 56f, UiKit.Gold, font,
+                TextAlignmentOptions.MidlineLeft);
+            UiKit.Place(coins.rectTransform, new Vector2(1f, 1f), new Vector2(-195f, -70f), new Vector2(180f, 80f), pivotX: 0f);
+        }
+        else
+        {
+            var coins = UiKit.Text(homeRt, $"Coins: {SaveGame.GetNumOfItem(ItemType.Coin)}", 44f, UiKit.Gold, font);
+            UiKit.Place(coins.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 170f), new Vector2(800f, 70f));
+        }
+        UiKit.Button(homeRt, "BtnPlay", "PLAY", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(560f, 140f),
             () => Load(LevelProgress.ContinueScene), font, 72f);
-        UiKit.Button((RectTransform)home.transform, "BtnLevels", "LEVELS", new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(560f, 120f),
+        UiKit.Button(homeRt, "BtnLevels", "LEVELS", new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(560f, 120f),
             () => Show(levels), font);
-        UiKit.Button((RectTransform)home.transform, "BtnSettings", "SETTINGS", new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(560f, 120f),
+        UiKit.Button(homeRt, "BtnSettings", "SETTINGS", new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(560f, 120f),
             () => Show(settings), font);
 
         levels = Page(root, "Levels");
@@ -46,11 +80,16 @@ public class MainMenuUI : MonoBehaviour
         {
             string scene = LevelProgress.Levels[i];
             bool open = LevelProgress.IsUnlocked(i);
-            float x = (i - (LevelProgress.Levels.Length - 1) * 0.5f) * 420f;
-            var b = UiKit.Button((RectTransform)levels.transform, "Btn" + scene, open ? $"LEVEL {i + 1}" : "LOCKED",
-                new Vector2(0.5f, 0.5f), new Vector2(x, 60f), new Vector2(360f, 260f), () => Load(scene), font, 60f,
-                open ? UiKit.ButtonColor : UiKit.DisabledColor);
-            b.interactable = open;
+            Sprite card = skin != null ? skin.LevelCard(i) : null;
+            if (card != null) LevelCard((RectTransform)levels.transform, i, scene, open, card, skin);
+            else
+            {
+                float x = (i - (LevelProgress.Levels.Length - 1) * 0.5f) * 420f;
+                var b = UiKit.Button((RectTransform)levels.transform, "Btn" + scene, open ? $"LEVEL {i + 1}" : "LOCKED",
+                    new Vector2(0.5f, 0.5f), new Vector2(x, 60f), new Vector2(360f, 260f), () => Load(scene), font, 60f,
+                    open ? UiKit.ButtonColor : UiKit.DisabledColor);
+                b.interactable = open;
+            }
         }
         BackButton(levels);
 
@@ -61,6 +100,44 @@ public class MainMenuUI : MonoBehaviour
         BackButton(settings);
 
         Show(home);
+    }
+
+    // Thẻ màn: ảnh màn trong khung + thanh tên bên dưới; khoá => ảnh tối + thanh ổ khoá, không bấm được.
+    private void LevelCard(RectTransform parent, int index, string scene, bool open, Sprite card, UiSkinSO skin)
+    {
+        const float spacing = 500f;
+        float x = (index - (LevelProgress.Levels.Length - 1) * 0.5f) * spacing;
+        var size = new Vector2(440f, 440f * card.rect.height / card.rect.width);
+        var frame = UiKit.Image(parent, "Frame" + scene, Color.white);
+        UiKit.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 90f), size + new Vector2(40f, 40f));
+        frame.raycastTarget = false;
+        if (skin.panel != null) UiKit.Frame(frame, skin.panel, PauseMenu.PanelThin);
+        else frame.color = UiKit.PanelColor;
+
+        var img = UiKit.Image(parent, "Btn" + scene, open ? Color.white : new Color(0.6f, 0.6f, 0.62f, 1f));
+        img.sprite = card;
+        img.type = Image.Type.Simple;
+        UiKit.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 90f), size);
+        var b = img.gameObject.AddComponent<Button>();
+        b.targetGraphic = img;
+        b.onClick.AddListener(() => Load(scene));
+        b.interactable = open;
+
+        var barPos = new Vector2(x, 90f - size.y * 0.5f - 80f);
+        if (open || skin.buttonLocked == null)
+        {
+            var bar = UiKit.Image(parent, "Label" + scene, Color.white);
+            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), barPos, new Vector2(400f, 100f));
+            bar.raycastTarget = false;
+            if (skin.button != null) UiKit.Frame(bar, skin.button);
+            else bar.color = UiKit.ButtonColor;
+            UiKit.Text(bar.rectTransform, open ? $"LEVEL {index + 1}" : "LOCKED", 56f, UiKit.Gold, font);
+        }
+        else
+        {
+            var bar = UiKit.Icon(parent, "Label" + scene, skin.buttonLocked, new Vector2(0.5f, 0.5f), barPos, new Vector2(400f, 100f));
+            bar.name = "Locked" + scene;
+        }
     }
 
     private static GameObject Page(RectTransform root, string name)

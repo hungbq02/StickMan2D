@@ -17,6 +17,7 @@ public class UpgradeShop : MonoBehaviour
         public TextMeshProUGUI level;
         public TextMeshProUGUI price;
         public Image buyBackground;
+        public Image priceCoin;
         public Button buy;
     }
 
@@ -24,6 +25,7 @@ public class UpgradeShop : MonoBehaviour
     private GameObject openButton;
     private GameObject panel;
     private TextMeshProUGUI coinsText;
+    private bool coinsIcon; // có icon xu => chỉ hiện số
     private Row[] rows;
     private TMP_FontAsset font;
     private float savedTimeScale = 1f;
@@ -45,8 +47,12 @@ public class UpgradeShop : MonoBehaviour
         shop.font = font;
 
         // nút mở: giữa trên màn (dưới thanh máu boss — đền không nằm trong đấu trường)
-        var btnBg = UiKit.Image(rt, "BtnUpgrade", new Color(0.35f, 0.22f, 0.05f, 0.92f), buttonSprite);
+        var skin = UiKit.Skin;
+        if (buttonSprite == null && skin != null) buttonSprite = skin.button;
+        var btnBg = UiKit.Image(rt, "BtnUpgrade", buttonSprite != null && skin != null && buttonSprite == skin.button
+            ? Color.white : new Color(0.35f, 0.22f, 0.05f, 0.92f), buttonSprite);
         UiKit.Place(btnBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(340f, 96f));
+        if (buttonSprite != null) UiKit.Frame(btnBg, buttonSprite);
         btnBg.gameObject.AddComponent<Button>().onClick.AddListener(shop.Open);
         UiKit.Text(btnBg.rectTransform, "UPGRADE", 46f, new Color(1f, 0.86f, 0.35f), font);
         shop.openButton = btnBg.gameObject;
@@ -64,20 +70,37 @@ public class UpgradeShop : MonoBehaviour
         UiKit.Stretch(dim.rectTransform);
         panel = dim.gameObject;
 
+        var skin = UiKit.Skin;
         var box = UiKit.Image(dim.rectTransform, "Box", new Color(0.12f, 0.1f, 0.09f, 0.97f));
         UiKit.Place(box.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 760f));
+        if (skin != null && skin.panel != null) { UiKit.Frame(box, skin.panel, PauseMenu.PanelThin); box.color = Color.white; }
 
         var title = UiKit.Text(box.rectTransform, "SHRINE UPGRADES", 60f, new Color(1f, 0.86f, 0.35f), font);
         UiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(1000f, 90f));
 
         coinsText = UiKit.Text(box.rectTransform, "", 48f, new Color(1f, 0.86f, 0.35f), font);
         UiKit.Place(coinsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(800f, 70f));
+        if (skin != null && skin.coin != null)
+        {
+            // icon xu + số (căn trái sau icon)
+            UiKit.Icon(box.rectTransform, "CoinIcon", skin.coin, new Vector2(0.5f, 1f), new Vector2(-40f, -150f), new Vector2(70f, 70f));
+            UiKit.Place(coinsText.rectTransform, new Vector2(0.5f, 1f), new Vector2(10f, -150f), new Vector2(400f, 70f), pivotX: 0f);
+            coinsText.alignment = TextAlignmentOptions.MidlineLeft;
+            coinsIcon = true;
+        }
 
         rows = new Row[Types.Length];
         for (int i = 0; i < Types.Length; i++) rows[i] = BuildRow(box.rectTransform, Types[i], -260f - i * 125f);
 
         var close = UiKit.Image(box.rectTransform, "BtnClose", new Color(0.45f, 0.12f, 0.1f, 1f));
-        UiKit.Place(close.rectTransform, new Vector2(1f, 1f), new Vector2(-60f, -60f), new Vector2(90f, 90f));
+        UiKit.Place(close.rectTransform, new Vector2(1f, 1f), new Vector2(-75f, -75f), new Vector2(90f, 90f));
+        if (skin != null && skin.buttonRound != null)
+        {
+            close.sprite = skin.buttonRound;
+            close.type = Image.Type.Simple;
+            close.preserveAspect = true;
+            close.color = Color.white;
+        }
         close.gameObject.AddComponent<Button>().onClick.AddListener(Close);
         UiKit.Text(close.rectTransform, "X", 54f, Color.white, font);
     }
@@ -85,13 +108,22 @@ public class UpgradeShop : MonoBehaviour
     private Row BuildRow(RectTransform box, UpgradeType type, float y)
     {
         var row = new Row { type = type };
+        var skin = UiKit.Skin;
         var bg = UiKit.Image(box, "Row" + type, new Color(1f, 1f, 1f, 0.06f));
         UiKit.Place(bg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(1180f, 110f));
 
+        // icon nâng cấp đầu dòng (có icon => chữ lùi sang phải)
+        Sprite icon = skin != null ? skin.UpgradeIcon(type) : null;
+        float textX = 40f;
+        if (icon != null)
+        {
+            UiKit.Icon(bg.rectTransform, "Icon", icon, new Vector2(0f, 0.5f), new Vector2(60f, 0f), new Vector2(92f, 92f));
+            textX = 125f;
+        }
         var name = UiKit.Text(bg.rectTransform, Title(type), 44f, Color.white, font, TextAlignmentOptions.MidlineLeft);
-        UiKit.Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 14f), new Vector2(520f, 60f), pivotX: 0f);
+        UiKit.Place(name.rectTransform, new Vector2(0f, 0.5f), new Vector2(textX, 14f), new Vector2(520f, 60f), pivotX: 0f);
         var effect = UiKit.Text(bg.rectTransform, Effect(type), 30f, new Color(0.75f, 0.75f, 0.75f), font, TextAlignmentOptions.MidlineLeft);
-        UiKit.Place(effect.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, -28f), new Vector2(520f, 44f), pivotX: 0f);
+        UiKit.Place(effect.rectTransform, new Vector2(0f, 0.5f), new Vector2(textX, -28f), new Vector2(520f, 44f), pivotX: 0f);
 
         row.level = UiKit.Text(bg.rectTransform, "", 40f, Color.white, font);
         UiKit.Place(row.level.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(140f, 0f), new Vector2(220f, 70f));
@@ -101,6 +133,19 @@ public class UpgradeShop : MonoBehaviour
         row.buy = row.buyBackground.gameObject.AddComponent<Button>();
         row.buy.onClick.AddListener(() => Buy(type));
         row.price = UiKit.Text(row.buyBackground.rectTransform, "", 40f, Color.white, font);
+        if (skin != null && skin.button != null)
+        {
+            row.buy.targetGraphic = row.buyBackground;
+            UiKit.Frame(row.buyBackground, skin.button);
+            UiPressedSprite.Attach(row.buyBackground, skin.buttonPressed);
+            if (skin.coin != null)
+            {
+                // giá = icon xu + số; MAX => ẩn icon
+                row.priceCoin = UiKit.Icon(row.buyBackground.rectTransform, "Coin", skin.coin, new Vector2(0f, 0.5f), new Vector2(58f, 0f),
+                    new Vector2(54f, 54f));
+                row.price.rectTransform.offsetMin = new Vector2(80f, 0f);
+            }
+        }
         return row;
     }
 
@@ -171,7 +216,8 @@ public class UpgradeShop : MonoBehaviour
     {
         if (player == null || player.Upgrades == null) return;
         int coins = player.Coins.Count;
-        coinsText.SetText("Coins: {0}", coins);
+        if (coinsIcon) coinsText.SetText("{0}", coins);
+        else coinsText.SetText("Coins: {0}", coins);
         foreach (var row in rows)
         {
             int level = player.Upgrades.Level(row.type);
@@ -181,8 +227,20 @@ public class UpgradeShop : MonoBehaviour
             bool affordable = !max && coins >= cost;
             row.price.text = max ? "MAX" : cost.ToString();
             row.buy.interactable = affordable;
-            row.buyBackground.color = max ? new Color(0.3f, 0.3f, 0.3f, 1f)
-                : affordable ? new Color(0.2f, 0.5f, 0.15f, 1f) : new Color(0.35f, 0.2f, 0.15f, 1f);
+            if (row.buyBackground.sprite != null)
+            {
+                // khung AS-11: đủ xu = sáng, thiếu xu = giá đỏ, MAX = khung mờ không icon xu
+                row.buyBackground.color = max ? new Color(0.55f, 0.55f, 0.55f, 1f) : Color.white;
+                row.price.color = max ? new Color(0.8f, 0.8f, 0.8f) : affordable ? UiKit.Gold : new Color(1f, 0.45f, 0.35f);
+                if (row.priceCoin != null)
+                {
+                    row.priceCoin.gameObject.SetActive(!max);
+                    row.price.rectTransform.offsetMin = new Vector2(max ? 0f : 80f, 0f);
+                }
+            }
+            else
+                row.buyBackground.color = max ? new Color(0.3f, 0.3f, 0.3f, 1f)
+                    : affordable ? new Color(0.2f, 0.5f, 0.15f, 1f) : new Color(0.35f, 0.2f, 0.15f, 1f);
         }
     }
 

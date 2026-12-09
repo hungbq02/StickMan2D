@@ -88,7 +88,8 @@ public class PlayerHUD : MonoBehaviour
             return;
         }
         var registry = Service.Get<PrefabRegistrySO>();
-        Sprite coin = SpriteOf(registry != null ? registry.coinPickup : null);
+        Sprite coin = UiKit.Skin != null && UiKit.Skin.coin != null ? UiKit.Skin.coin // icon xu AS-11
+            : SpriteOf(registry != null ? registry.coinPickup : null);
         Sprite charm = SpriteOf(registry != null ? registry.powerCharmPickup : null);
         LootHUD.Create(parent, player, lootPosition, lootHeight, coin, charm, potionButtonSprite, healthText != null ? healthText.font : null);
     }

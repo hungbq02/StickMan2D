@@ -28,9 +28,21 @@ public class ComboHUD : MonoBehaviour
         hud.group.alpha = 0f;
         hud.group.blocksRaycasts = false;
 
+        var skin = UiKit.Skin;
+        float countX = 0f;
+        if (skin != null && skin.comboBadge != null)
+        {
+            countX = -55f; // số lùi vào trong khung (mép phải huy hiệu xiên)
+            // nền huy hiệu sau số combo (vạch tốc độ bên trái, số nằm trong phần khung bên phải)
+            var badge = UiKit.Image(rt, "Badge", Color.white, skin.comboBadge);
+            badge.type = UnityEngine.UI.Image.Type.Simple;
+            badge.preserveAspect = true;
+            badge.raycastTarget = false;
+            UiKit.Place(badge.rectTransform, new Vector2(1f, 1f), new Vector2(40f, -55f), new Vector2(540f, 137f), pivotX: 1f);
+        }
         hud.countText = UiKit.Text(rt, "", 110f, UiKit.Gold, font, TextAlignmentOptions.Right);
         hud.countRect = hud.countText.rectTransform;
-        UiKit.Place(hud.countRect, new Vector2(1f, 1f), new Vector2(0f, -55f), new Vector2(420f, 120f), pivotX: 1f);
+        UiKit.Place(hud.countRect, new Vector2(1f, 1f), new Vector2(countX, -55f), new Vector2(420f, 120f), pivotX: 1f);
         var hits = UiKit.Text(rt, "HITS", 40f, Color.white, font, TextAlignmentOptions.Right);
         UiKit.Place(hits.rectTransform, new Vector2(1f, 1f), new Vector2(0f, -135f), new Vector2(420f, 50f), pivotX: 1f);
         hud.rewardText = UiKit.Text(rt, "", 46f, UiKit.Gold, font, TextAlignmentOptions.Right);

@@ -40,6 +40,11 @@ public class TutorialHints : MonoBehaviour
         var bg = UiKit.Image(parent, "TutorialHint", new Color(0f, 0f, 0f, 0.6f));
         bg.raycastTarget = false;
         UiKit.Place(bg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -280f), new Vector2(1500f, 100f));
+        if (UiKit.Skin != null && UiKit.Skin.tooltip != null)
+        {
+            UiKit.Frame(bg, UiKit.Skin.tooltip);
+            bg.color = Color.white;
+        }
         var hints = bg.gameObject.AddComponent<TutorialHints>();
         hints.player = player;
         hints.group = bg.gameObject.AddComponent<CanvasGroup>();

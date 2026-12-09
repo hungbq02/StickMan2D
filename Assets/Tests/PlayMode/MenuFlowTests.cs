@@ -82,4 +82,40 @@ public class MenuFlowTests
         Assert.IsTrue(level1.interactable, "màn 1 luôn mở");
         Assert.IsFalse(level2.interactable, "màn 2 khoá khi chưa qua màn 1");
     }
+
+    private static string SpriteOf(Component root, string name)
+    {
+        foreach (var img in root.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            if (img.name == name) return img.sprite != null ? img.sprite.name : "(null)";
+        return "(missing " + name + ")";
+    }
+
+    [UnityTest]
+    public IEnumerator Menus_UseUiSkinArt_NotPlainSquares()
+    {
+        UpgradeStoreIsolation.Unlocked = 1;
+        LogAssert.ignoreFailingMessages = true;
+        yield return SceneManager.LoadSceneAsync(LevelProgress.MenuScene, LoadSceneMode.Single);
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        var menu = Object.FindObjectOfType<MainMenuUI>();
+        Assert.AreEqual("menu_bg", SpriteOf(menu, "Background"));
+        Assert.AreEqual("logo", SpriteOf(menu, "Logo"));
+        Assert.AreEqual("ui_button", SpriteOf(menu, "BtnPlay"));
+        Assert.AreEqual("card_level1", SpriteOf(menu, "BtnLevel1"));
+        Assert.AreEqual("card_level2", SpriteOf(menu, "BtnLevel2"));
+        Assert.AreEqual("ui_btn_locked", SpriteOf(menu, "LockedLevel2"), "màn khoá => thanh ổ khoá");
+
+        yield return LoadSample();
+        var hud = Object.FindObjectOfType<PlayerHUD>();
+        var pause = Object.FindObjectOfType<PauseMenu>(true);
+        Assert.AreEqual("icon_pause", SpriteOf(pause, "BtnPause"));
+        Assert.AreEqual("ui_panel", SpriteOf(pause, "Box"));
+        Assert.AreEqual("icon_play", SpriteOf(pause.transform.Find("PausePanel/Box/BtnResume"), "Icon"));
+        Assert.AreEqual("ui_panel", SpriteOf(Object.FindObjectOfType<UpgradeShop>(true), "Box"));
+        Assert.AreEqual("icon_up_maxhp", SpriteOf(Object.FindObjectOfType<UpgradeShop>(true).transform.Find("UpgradePanel/Box/RowMaxHealth"), "Icon"));
+        Assert.AreEqual("ui_tooltip", SpriteOf(hud, "TutorialHint"));
+        Assert.AreEqual("ui_combo_badge", SpriteOf(hud, "Badge"));
+        Assert.AreEqual("icon_coin", SpriteOf(Object.FindObjectOfType<LootHUD>(true), "CoinIcon"));
+    }
 }

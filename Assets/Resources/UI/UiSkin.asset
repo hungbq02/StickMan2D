@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 101192d5596c459ab0dd9562f286a4d6, type: 3}
+  m_Name: UiSkin
+  m_EditorClassIdentifier: 
+  menuBackground: {fileID: 21300000, guid: bda61702951965246a32ba85fa7fd064, type: 3}
+  logo: {fileID: 21300000, guid: a9e68df51c69f9b4cac214ef1daaf7bb, type: 3}
+  levelCards:
+  - {fileID: 21300000, guid: ebfebc335db11e74d9935a9704b4f26f, type: 3}
+  - {fileID: 21300000, guid: 8adf598bbcf13fd49bb822675ca7b021, type: 3}
+  button: {fileID: 21300000, guid: f5272089b1fd5e648ab0e4b06f60e841, type: 3}
+  buttonPressed: {fileID: 21300000, guid: 67d4982b2742ff04597f7070b144b03c, type: 3}
+  buttonLocked: {fileID: 21300000, guid: 5f6c80533c7e4744eb66af17fed15bdf, type: 3}
+  buttonRound: {fileID: 21300000, guid: 3631291a67860e240b9cba0348ea1e7b, type: 3}
+  panel: {fileID: 21300000, guid: 5a709206be64fc64e8d26809d635cb5e, type: 3}
+  tooltip: {fileID: 21300000, guid: 80ccddcd45351be449210c6b326a1dab, type: 3}
+  comboBadge: {fileID: 21300000, guid: 6ebd3344d1730574da8444cff942993a, type: 3}
+  coin: {fileID: 21300000, guid: d2a9699446ef26a43bc3db86f397d4c5, type: 3}
+  pause: {fileID: 21300000, guid: bfd879d370eaa3e47ae44226b7bbdeba, type: 3}
+  play: {fileID: 21300000, guid: 54246ac9f8c6bdb4f81cd68751a51c1d, type: 3}
+  restart: {fileID: 21300000, guid: e61144352eae8f347ad5797a411c16f5, type: 3}
+  home: {fileID: 21300000, guid: 08ac3d26416a7954583f4f79311044c8, type: 3}
+  musicOn: {fileID: 21300000, guid: 4ffdf036c3e1b1e46a7db5d2cf7c6fc8, type: 3}
+  musicOff: {fileID: 21300000, guid: 0cc49f9eb12b1044bac7319bc3e28b8b, type: 3}
+  soundOn: {fileID: 21300000, guid: c6bbe2ce1b0b3a64d8da8fc796f5eaf0, type: 3}
+  soundOff: {fileID: 21300000, guid: aa8cb8e00a5e7504b97d6b3bb2100d3a, type: 3}
+  vibration: {fileID: 21300000, guid: d645678f0ba7eb14781f581652893c7d, type: 3}
+  upgradeMaxHealth: {fileID: 21300000, guid: 7c9b96b483789f2408b37f43b51bb36a, type: 3}
+  upgradePotionCapacity: {fileID: 21300000, guid: 0f10e93b837cabb4a89308018515fdbb, type: 3}
+  upgradeDamage: {fileID: 21300000, guid: 1b0b8af911147c140a72651cbb16b9cc, type: 3}
+  upgradeCooldown: {fileID: 21300000, guid: b0e4abd551bb5984f875df5b5863a6f9, type: 3}
