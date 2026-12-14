@@ -3,13 +3,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Menu chính (scene MainMenu, GS-01): tên game, PLAY (màn mở sau cùng), chọn màn (khoá tới khi qua màn trước),
-// cài đặt âm thanh, số xu. Dựng toàn bộ bằng code, không cần Bootstrap / Service.
+// cài đặt âm thanh, số xu, trang bị (EQ-06: mặc / cởi bộ đã có). Dựng toàn bộ bằng code, không cần Bootstrap / Service.
 public class MainMenuUI : MonoBehaviour
 {
     [SerializeField] private string gameTitle = "STICK FIGURE";
     [SerializeField] private TMP_FontAsset font;
 
-    private GameObject home, levels, settings;
+    private GameObject home, levels, settings, gear;
 
     public bool IsBuilt => home != null;
 
@@ -72,6 +72,9 @@ public class MainMenuUI : MonoBehaviour
             () => Show(levels), font);
         UiKit.Button(homeRt, "BtnSettings", "SETTINGS", new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(560f, 120f),
             () => Show(settings), font);
+        // màn hình trang bị (EQ-06): mặc / cởi bộ đã có, mua chỉ ở đền — góc trái trên
+        UiKit.Button(homeRt, "BtnGear", "GEAR", new Vector2(0f, 1f), new Vector2(200f, -70f), new Vector2(300f, 110f),
+            () => Show(gear), font);
 
         levels = Page(root, "Levels");
         var lt = UiKit.Text((RectTransform)levels.transform, "SELECT LEVEL", 90f, UiKit.Gold, font);
@@ -98,6 +101,14 @@ public class MainMenuUI : MonoBehaviour
         UiKit.Place(st.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 330f), new Vector2(1400f, 130f));
         UiKit.AudioToggles((RectTransform)settings.transform, 60f, font);
         BackButton(settings);
+
+        gear = Page(root, "Gear");
+        var gt = UiKit.Text((RectTransform)gear.transform, "EQUIPMENT", 90f, UiKit.Gold, font);
+        UiKit.Place(gt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 400f), new Vector2(1400f, 130f));
+        GearPanel.Create((RectTransform)gear.transform, font, null, -510f);
+        BackButton(gear);
+        // nút BACK của trang trang bị nằm dưới thẻ
+        UiKit.Place((RectTransform)gear.transform.Find("BtnBack"), new Vector2(0.5f, 0.5f), new Vector2(0f, -430f), new Vector2(420f, 110f));
 
         Show(home);
     }
@@ -161,6 +172,7 @@ public class MainMenuUI : MonoBehaviour
         home.SetActive(page == home);
         levels.SetActive(page == levels);
         settings.SetActive(page == settings);
+        gear.SetActive(page == gear);
     }
 
     private static void Load(string scene) => LevelBootstrap.LoadScene(scene);

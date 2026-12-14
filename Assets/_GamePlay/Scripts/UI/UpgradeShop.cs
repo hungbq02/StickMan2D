@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // Cửa hàng nâng cấp ở đền checkpoint (UP-01, PlayerHUD dựng lúc chạy): đứng ở đền đã thắp => hiện nút "UPGRADE";
 // bấm (PC: phím U) => bảng phủ tối, dừng game (timeScale 0), 4 dòng nâng cấp (tên, hiệu ứng, cấp, giá / MAX).
 // Mua = PlayerUpgrades.TryBuy (trừ xu trong Wallet, lưu SaveGame). Rời đền / chết => tự đóng.
-// Tab GEAR (EQ-05): 3 dòng bộ trang bị — mua (GearInventory.TryBuy, tự mặc) / EQUIP / REMOVE / khoá kèm cách mở.
+// Tab GEAR: màn hình trang bị GearPanel (EQ-06) — 3 thẻ bộ, mua (GearInventory.TryBuy, tự mặc) / EQUIP / REMOVE / khoá kèm cách mở.
 public class UpgradeShop : MonoBehaviour
 {
     private static readonly UpgradeType[] Types =
@@ -15,7 +15,6 @@ public class UpgradeShop : MonoBehaviour
     private class Row
     {
         public UpgradeType type;
-        public string gearId; // dòng bộ trang bị (tab GEAR, EQ-05); null = dòng nâng cấp
         public TextMeshProUGUI level;
         public TextMeshProUGUI price;
         public Image buyBackground;
@@ -29,7 +28,7 @@ public class UpgradeShop : MonoBehaviour
     private TextMeshProUGUI coinsText;
     private bool coinsIcon; // có icon xu => chỉ hiện số
     private Row[] rows;
-    private Row[] gearRows;
+    private GearPanel gearPanel;
     private GameObject upgradeTab, gearTab;
     private Image upgradeTabButton, gearTabButton;
     private TMP_FontAsset font;
@@ -105,9 +104,7 @@ public class UpgradeShop : MonoBehaviour
 
         rows = new Row[Types.Length];
         for (int i = 0; i < Types.Length; i++) rows[i] = BuildRow((RectTransform)upgradeTab.transform, Types[i], -260f - i * 125f);
-        gearRows = new Row[GearInventory.Offers.Length];
-        for (int i = 0; i < gearRows.Length; i++)
-            gearRows[i] = BuildGearRow((RectTransform)gearTab.transform, GearInventory.Offers[i].id, -260f - i * 125f);
+        gearPanel = GearPanel.Create((RectTransform)gearTab.transform, font, () => player != null ? player.Coins : null, -460f);
         ShowTab(false);
 
         var close = UiKit.Image(box.rectTransform, "BtnClose", new Color(0.45f, 0.12f, 0.1f, 1f));
@@ -139,17 +136,6 @@ public class UpgradeShop : MonoBehaviour
         var row = BuildRowCore(box, "Row" + type, skin != null ? skin.UpgradeIcon(type) : null, Title(type), Effect(type), y,
             () => Buy(type));
         row.type = type;
-        return row;
-    }
-
-    // Dòng bộ trang bị: tên bộ + chỉ số cấp 1; nút = giá / EQUIP / REMOVE / cách mở khoá
-    private Row BuildGearRow(RectTransform box, string id, float y)
-    {
-        GearLibrary library = GearLibrary.Load();
-        GearSet set = library != null ? library.Find(id) : null;
-        string title = (set != null ? set.displayName : id.ToUpperInvariant()) + " SET";
-        var row = BuildRowCore(box, "Gear_" + id, null, title, GearSelection.StatsText(id, 1), y, () => GearAction(id));
-        row.gearId = id;
         return row;
     }
 
@@ -259,27 +245,8 @@ public class UpgradeShop : MonoBehaviour
         if (IsOpen) Refresh();
     }
 
-    /// <summary>Bấm nút dòng bộ: đang bán => mua (tự mặc); đã có => mặc; đang mặc => cởi. true = có thay đổi.</summary>
-    public bool GearAction(string id)
-    {
-        if (player == null) return false;
-        bool ok;
-        switch (GearInventory.State(id))
-        {
-            case GearOfferState.ForSale:
-                ok = GearInventory.TryBuy(id, player.Coins);
-                if (ok) Sfx.Play(SfxId.PickupCoin, player.transform.position);
-                break;
-            case GearOfferState.Owned:
-                ok = GearInventory.Equip(GearSelection.CurrentId == id ? "" : id);
-                break;
-            default:
-                ok = false;
-                break;
-        }
-        Refresh();
-        return ok;
-    }
+    /// <summary>Bấm nút thẻ bộ ở tab GEAR (màn hình trang bị EQ-06): mua / mặc / cởi. true = có thay đổi.</summary>
+    public bool GearAction(string id) => gearPanel != null && gearPanel.Act(id);
 
     public bool Buy(UpgradeType type)
     {
@@ -322,33 +289,7 @@ public class UpgradeShop : MonoBehaviour
                 row.buyBackground.color = max ? new Color(0.3f, 0.3f, 0.3f, 1f)
                     : affordable ? new Color(0.2f, 0.5f, 0.15f, 1f) : new Color(0.35f, 0.2f, 0.15f, 1f);
         }
-        foreach (var row in gearRows) RefreshGear(row, coins);
-    }
-
-    private void RefreshGear(Row row, int coins)
-    {
-        GearOfferState state = GearInventory.State(row.gearId);
-        bool worn = state == GearOfferState.Owned && GearSelection.CurrentId == row.gearId;
-        int price = GearInventory.Price(row.gearId);
-        bool sale = state == GearOfferState.ForSale;
-        bool affordable = sale && coins >= price;
-        row.level.fontSize = 32f;
-        row.level.text = worn ? "EQUIPPED" : state == GearOfferState.Owned ? "OWNED" : "";
-        row.price.fontSize = sale ? 40f : 32f;
-        row.price.text = sale ? price.ToString() : state == GearOfferState.Owned ? (worn ? "REMOVE" : "EQUIP")
-            : GearInventory.UnlockHint(row.gearId);
-        row.buy.interactable = state == GearOfferState.Owned || affordable;
-        bool locked = state == GearOfferState.Locked;
-        if (row.priceCoin != null) row.priceCoin.gameObject.SetActive(sale);
-        if (row.priceCoin != null) row.price.rectTransform.offsetMin = new Vector2(sale ? 80f : 0f, 0f);
-        if (row.buyBackground.sprite != null)
-        {
-            row.buyBackground.color = locked ? new Color(0.55f, 0.55f, 0.55f, 1f) : Color.white;
-            row.price.color = locked ? new Color(0.8f, 0.8f, 0.8f) : !sale || affordable ? UiKit.Gold : new Color(1f, 0.45f, 0.35f);
-        }
-        else
-            row.buyBackground.color = locked ? new Color(0.3f, 0.3f, 0.3f, 1f)
-                : !sale || affordable ? new Color(0.2f, 0.5f, 0.15f, 1f) : new Color(0.35f, 0.2f, 0.15f, 1f);
+        gearPanel.Refresh();
     }
 
     private void OnDisable() => Close();

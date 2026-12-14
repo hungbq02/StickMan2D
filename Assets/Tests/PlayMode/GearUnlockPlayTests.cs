@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-// EQ-05: tab GEAR ở cửa hàng đền mua / mặc / cởi bộ; boss màn cuối chết lần đầu => trao Void (màn khác không).
+// EQ-05 / EQ-06: tab GEAR ở cửa hàng đền (màn hình trang bị) mua / mặc / cởi bộ, trang GEAR menu chính chỉ mặc / cởi; boss màn cuối chết lần đầu => trao Void (màn khác không).
 // Kho bộ trong bộ nhớ (UpgradeStoreIsolation) — không đụng save thật.
 public class GearUnlockPlayTests
 {
@@ -110,5 +110,46 @@ public class GearUnlockPlayTests
         boss.TakeDamage(boss.Current);
         Assert.IsFalse(GearInventory.Owns("void"));
         yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator MainMenu_GearPage_EquipsOwned_CannotBuy()
+    {
+        GearInventory.Grant("void");
+        LogAssert.ignoreFailingMessages = true;
+        yield return SceneManager.LoadSceneAsync(LevelProgress.MenuScene, LoadSceneMode.Single);
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        var menu = Object.FindObjectOfType<MainMenuUI>();
+        var panel = menu.GetComponentInChildren<GearPanel>(true);
+        Assert.IsNotNull(panel, "menu chính có trang GEAR");
+        Assert.IsFalse(panel.CanBuy, "menu chính không mua");
+        foreach (var offer in GearInventory.Offers)
+        {
+            var card = panel.transform.Find("Card_" + offer.id);
+            Assert.IsNotNull(card, offer.id);
+            var portrait = card.Find("Portrait");
+            Assert.IsNotNull(portrait, "chân dung " + offer.id);
+            Assert.IsNotNull(portrait.GetComponent<UnityEngine.UI.Image>().sprite);
+        }
+        Assert.IsFalse(panel.Act("iron"), "Iron đang bán nhưng chỉ mua ở đền");
+        Assert.IsFalse(GearInventory.Owns("iron"));
+        Assert.IsTrue(panel.Act("void"));
+        Assert.AreEqual("void", GearSelection.CurrentId);
+        Assert.AreEqual(3, GearInventory.Store.Equipped, "lưu bộ đang mặc");
+        Assert.IsTrue(panel.Act("void"), "bấm lại = cởi");
+        Assert.AreEqual("", GearSelection.CurrentId);
+    }
+
+    [UnityTest]
+    public IEnumerator PauseMenu_NoTestGearButton()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return SceneManager.LoadSceneAsync("SampleScene", LoadSceneMode.Single);
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        var pause = Object.FindObjectOfType<PauseMenu>(true);
+        foreach (var b in pause.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+            Assert.IsFalse(b.name.StartsWith("BtnGear"), "nút GEAR bản test đã bỏ (EQ-06)");
     }
 }

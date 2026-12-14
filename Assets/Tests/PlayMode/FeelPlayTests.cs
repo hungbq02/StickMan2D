@@ -77,7 +77,12 @@ public class FeelPlayTests
     {
         EnemyController enemy = null;
         foreach (var e in Object.FindObjectsOfType<EnemyController>(true)) if (e.name.StartsWith("MeleeEnemy")) enemy = e;
+        // quái trong LevelContent có eliteChance: tinh anh => viền màu nhấp nháy theo thời gian làm lệch phép so màu (test chập chờn)
+        enemy.gameObject.SetActive(false);
+        typeof(EnemyController).GetField("eliteChance", Priv).SetValue(enemy, 0f);
+        typeof(EnemyController).GetField("forceElite", Priv).SetValue(enemy, false);
         enemy.gameObject.SetActive(true); enemy.enabled = false;
+        Assert.IsFalse(enemy.IsElite);
         var sr = enemy.GetComponentInChildren<SpriteRenderer>();
         Color before = sr.color;
         enemy.Damageable.TakeDamage(new AttackData(1, 0f, 0f, 1f, 0f, 0f, AttackEffect.None, player.transform.position) { sourceTeam = Team.Player });
