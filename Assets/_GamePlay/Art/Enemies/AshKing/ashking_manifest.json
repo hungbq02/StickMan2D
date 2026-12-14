@@ -1,0 +1,165 @@
+{
+ "id": "ashking",
+ "cellWidth": 616,
+ "cellHeight": 576,
+ "pivotX": 0.5,
+ "pivotY": 0.012152777777777778,
+ "pixelsPerUnit": 98,
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 6,
+   "loop": true,
+   "frames": [
+    "ashking_idle_00.png",
+    "ashking_idle_01.png",
+    "ashking_idle_02.png",
+    "ashking_idle_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "walk",
+   "fps": 8,
+   "loop": true,
+   "frames": [
+    "ashking_walk_00.png",
+    "ashking_walk_01.png",
+    "ashking_walk_02.png",
+    "ashking_walk_03.png",
+    "ashking_walk_04.png",
+    "ashking_walk_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "ashking_hit_00.png",
+    "ashking_hit_01.png",
+    "ashking_hit_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "death",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashking_death_00.png",
+    "ashking_death_01.png",
+    "ashking_death_02.png",
+    "ashking_death_03.png",
+    "ashking_death_04.png",
+    "ashking_death_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "tellSlam",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashking_tellSlam_00.png",
+    "ashking_tellSlam_01.png",
+    "ashking_tellSlam_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "slam",
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "ashking_slam_00.png",
+    "ashking_slam_01.png",
+    "ashking_slam_02.png",
+    "ashking_slam_03.png",
+    "ashking_slam_04.png",
+    "ashking_slam_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "tellCharge",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashking_tellCharge_00.png",
+    "ashking_tellCharge_01.png",
+    "ashking_tellCharge_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "charge",
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "ashking_charge_00.png",
+    "ashking_charge_01.png",
+    "ashking_charge_02.png",
+    "ashking_charge_03.png",
+    "ashking_charge_04.png",
+    "ashking_charge_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "cast",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashking_cast_00.png",
+    "ashking_cast_01.png",
+    "ashking_cast_02.png",
+    "ashking_cast_03.png",
+    "ashking_cast_04.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "summon",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashking_summon_00.png",
+    "ashking_summon_01.png",
+    "ashking_summon_02.png",
+    "ashking_summon_03.png",
+    "ashking_summon_04.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "swing",
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "ashking_swing_00.png",
+    "ashking_swing_01.png",
+    "ashking_swing_02.png",
+    "ashking_swing_03.png",
+    "ashking_swing_04.png",
+    "ashking_swing_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "roar",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashking_roar_00.png",
+    "ashking_roar_01.png",
+    "ashking_roar_02.png",
+    "ashking_roar_03.png",
+    "ashking_roar_04.png"
+   ],
+   "endShift": 0.0
+  }
+ ],
+ "fx": []
+}

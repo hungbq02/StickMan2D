@@ -91,7 +91,7 @@ public class LevelLayoutTests
     [Test]
     public void Levels_ChainInOrder_LastIsFinal_AndLoops()
     {
-        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker", "Demon", "Unmaker", "Unmaker", "Demon" };
+        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker", "Demon", "Unmaker", "Unmaker", "AshKing" };
         var levels = LevelProgress.Levels;
         Assert.AreEqual(8, levels.Length);
         for (int i = 0; i < levels.Length; i++)

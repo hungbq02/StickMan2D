@@ -961,10 +961,10 @@ def level7():
 # LEVEL 8 — "Throne of Ash" (~340u, màn cuối Act II): 3 đoạn ôn tập Act II — mỏ tro (miệng mỏ bậc thang, hầm tự nổ
 # + TNT, giếng thang + bật tường), cầu dẫn (vực bục sụp giữa 2 tháp tên chéo + câu đố 1, vòm nhện dưới bệ, hành lang
 # 3 rìu), tháp (thang lên 9, bật tường lên 15, bục sụp xuống) -> mini-boss Knight ép tinh anh trong vòng gai ->
-# câu đố 2 (bia trên "ngai" treo, leo 3 bệ) -> đấu trường Demon bậc 4
+# câu đố 2 (bia trên "ngai" treo, leo 3 bệ) -> đấu trường Vua Tro (AshKing, EN-14) bậc 4
 # ======================================================================
 def level8():
-    L = Level('Level8', 'LEVEL 8', 'Throne of Ash', 'Level1', True, 'Demon', (92.0, 112.0),
+    L = Level('Level8', 'LEVEL 8', 'Throne of Ash', 'Level1', True, 'AshKing', (92.0, 112.0),
               min_x=-220.0, max_x=120.0, max_h=18.0, theme='L4', boss_tier=4, coin_mult=7.0)
     L.start(-218)
     # --- nền chính ---
@@ -1092,7 +1092,7 @@ def level8():
     L.beat(82, 'CP6')
     L.put('Pot', 84.5)
     L.put('Crate', 85.7)
-    L.beat(102, 'BOSS Demon bậc 4 (cột đá)')
+    L.beat(102, 'BOSS AshKing bậc 4 (cột đá)')
     L.exit(116)
     L.beat(116, 'EXIT')
     return L

@@ -73,6 +73,9 @@ MonoBehaviour:
   - key: Exploder
     prefab: {fileID: 390279800019522145, guid: 72f9321e1e861c1449f04423480f7590, type: 3}
     yOffset: 0
+  - key: AshKingArena
+    prefab: {fileID: 4324312558431067703, guid: 47a46edcf5909fb469e7bcaf0a94212b, type: 3}
+    yOffset: 0
   ground: {fileID: 21300000, guid: aa8b10c1ae8d5e5429c387f78a19a77f, type: 3}
   wall: {fileID: 21300000, guid: bebe70087cb5ec649b6ccd2d62b00a63, type: 3}
   ladder: {fileID: 21300000, guid: e615eeb1188eada46ae9bf608c6fffad, type: 3}

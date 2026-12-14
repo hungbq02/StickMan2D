@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24deae85e8a264e499bab666d20a00bb, type: 3}
+  m_Name: AshKingData
+  m_EditorClassIdentifier: 
+  maxHealth: 600
+  patrolSpeed: 0.8
+  chaseSpeed: 2
+  patrolDistance: 1.5
+  patrolPause: 1
+  keepAwayDistance: 0
+  detectRange: 10
+  loseRange: 16
+  maxHeightDifference: 2.2
+  drops:
+  - kind: 1
+    chance: 1
+    minCount: 12
+    maxCount: 16
+  - kind: 0
+    chance: 1
+    minCount: 1
+    maxCount: 1
+  attacks:
+  - {fileID: 11400000, guid: a7d80b51173cf284e95614dd0d138782, type: 2}
+  - {fileID: 11400000, guid: 7676f980bb0cdfd4e915739f0154062a, type: 2}
+  - {fileID: 11400000, guid: d70c6fea37fce2d429ed3de35ac632f3, type: 2}
+  - {fileID: 11400000, guid: 6b10d2584ad0f59458c636543a0f851e, type: 2}
+  - {fileID: 11400000, guid: 9a5362881ee05b84185f9b3a41da336b, type: 2}
+  attackInterval: 0.6
+  attackIntervalJitter: 0.5
+  maxChainLength: 2
+  counterAttack: {fileID: 11400000, guid: 7676f980bb0cdfd4e915739f0154062a, type: 2}
+  counterHits: 3
+  counterWindow: 1.6
+  counterCooldown: 7
+  counterInvulnerable: 0
+  flinch: 1
+  hurtDuration: 0.2
+  corpseLinger: 1.2
+  deathSlide: 0.45
+  deathBursts: 5
+  phases:
+  - healthFraction: 0.6
+    transitionAnim: roar
+    transitionTime: 0
+    invulnerableDuringTransition: 1
+    idleAnim: 
+    moveSpeedMultiplier: 1.15
+    tempoMultiplier: 0.85
+    recoveryMultiplier: 0.85
+    chainChanceBonus: 0.1
+    tint: {r: 1, g: 0.9, b: 0.78, a: 1}
+  - healthFraction: 0.3
+    transitionAnim: roar
+    transitionTime: 0
+    invulnerableDuringTransition: 1
+    idleAnim: 
+    moveSpeedMultiplier: 1.3
+    tempoMultiplier: 0.7
+    recoveryMultiplier: 0.7
+    chainChanceBonus: 0.25
+    tint: {r: 1, g: 0.74, b: 0.56, a: 1}
+  animIdle: idle
+  animWalk: walk
+  animRun: walk
+  animHit: hit
+  animDeath: death
+  animTaunt: roar

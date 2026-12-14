@@ -81,7 +81,12 @@ public class FeelPlayTests
         enemy.gameObject.SetActive(false);
         typeof(EnemyController).GetField("eliteChance", Priv).SetValue(enemy, 0f);
         typeof(EnemyController).GetField("forceElite", Priv).SetValue(enemy, false);
+        // đưa quái ra khoảng trống test (x 0–14): đứng trong LevelContent thì rìu / gai (chạy theo Time.time) có thể trúng nó
+        // giữa lúc chờ => nháy đỏ lại, test chập chờn theo độ dài cả bộ test
+        Vector2 open = (Vector2)player.transform.position + new Vector2(2.5f, 0.5f);
+        enemy.transform.position = open;
         enemy.gameObject.SetActive(true); enemy.enabled = false;
+        enemy.Rigidbody.position = open;
         Assert.IsFalse(enemy.IsElite);
         var sr = enemy.GetComponentInChildren<SpriteRenderer>();
         Color before = sr.color;

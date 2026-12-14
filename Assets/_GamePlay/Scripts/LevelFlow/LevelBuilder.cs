@@ -82,8 +82,25 @@ public class LevelBuilder : MonoBehaviour
 
     // ---------- nội dung cũ của scene ----------
 
+    // Boss không có sẵn trong scene (boss mới chỉ dùng ở 1 màn, vd AshKing ở Level8) => dựng prefab "<boss>Arena" của
+    // LevelRegistry (BossEncounter + boss con) để không phải sửa SampleScene rồi copy lại mọi Level*.unity.
+    public const string BossArenaSuffix = "Arena";
+
+    private void SpawnBossArenaIfMissing()
+    {
+        if (string.IsNullOrEmpty(layout.boss)) return;
+        foreach (var encounter in FindObjectsOfType<BossEncounter>())
+            if (encounter.Boss != null && encounter.Boss.name.Contains(layout.boss)) return;
+        var entry = registry.Find(layout.boss + BossArenaSuffix);
+        if (entry == null || entry.prefab == null) return;
+        var go = Instantiate(entry.prefab);
+        go.name = entry.prefab.name;
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, gameObject.scene);
+    }
+
     private void DisableSceneContent()
     {
+        SpawnBossArenaIfMissing();
         foreach (var root in gameObject.scene.GetRootGameObjects())
             if (System.Array.IndexOf(SceneRootsToDisable, root.name) >= 0)
                 root.SetActive(false);
