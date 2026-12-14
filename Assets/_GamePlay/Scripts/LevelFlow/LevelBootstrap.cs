@@ -20,6 +20,7 @@ public static class LevelBootstrap
     private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (mode != LoadSceneMode.Single) return;
+        LootTable.CoinMultiplier = 1f; // scene không có json (menu, SampleScene) = xu gốc
         var json = Resources.Load<TextAsset>(LevelResourceFolder + scene.name);
         if (json == null) return;
         var layout = LevelLayout.Parse(json.text);
@@ -28,6 +29,7 @@ public static class LevelBootstrap
             Debug.LogError($"[LevelBootstrap] không đọc được {LevelResourceFolder}{scene.name}.json");
             return;
         }
+        LootTable.CoinMultiplier = layout.CoinMultiplier;
         var registry = LevelRegistrySO.Load();
         if (registry == null)
         {

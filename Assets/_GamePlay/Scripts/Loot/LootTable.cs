@@ -43,6 +43,28 @@ public static class LootTable
         }
     }
 
+    // ---------- Kinh tế xu theo màn (EC-01) ----------
+    /// <summary>Hệ số xu của màn đang chơi (LevelBootstrap đặt từ LevelLayout.coinMultiplier; scene không có json = 1).</summary>
+    public static float CoinMultiplier { get; set; } = 1f;
+
+    public const int MaxCoinPickups = 6; // xu rơi nhiều hơn => gộp giá trị, không tung quá 6 đồng
+
+    /// <summary>Số xu sau hệ số màn (làm tròn, tối thiểu = số gốc nếu hệ số ≥ 1).</summary>
+    public static int ScaleCoins(int count, float multiplier)
+    {
+        if (count <= 0) return 0;
+        return Math.Max(1, (int)Math.Round(count * Math.Max(0f, multiplier), MidpointRounding.AwayFromZero));
+    }
+
+    /// <summary>Giá trị đồng thứ i khi chia `total` xu thành `pieces` đồng (chênh nhau tối đa 1, tổng đúng `total`).</summary>
+    public static int CoinValue(int total, int pieces, int i)
+    {
+        if (pieces <= 0) return 0;
+        return total / pieces + (i < total % pieces ? 1 : 0);
+    }
+
+    public static int CoinPieces(int total) => Math.Min(total, MaxCoinPickups);
+
     /// <summary>Vận tốc bật ra của món thứ i / n: toả quạt đều 2 bên, cao dần ở giữa.</summary>
     public static Vector2 PopVelocity(int i, int n, float spreadX, float upY)
     {

@@ -53,6 +53,8 @@ public class LevelLayout
     public string boss;           // tên boss giữ lại (khớp tên GameObject boss trong scene: Demon / Unmaker)
     public int bossTier;          // bậc boss (≤ 1 = gốc): máu × BossHealthMultiplier, damage × BossDamageMultiplier (LV-07)
     public string rewardGear;     // bộ trang bị trao khi hạ boss màn này lần đầu ("" = không; EQ-05 Void ở Level4)
+    public float coinMultiplier;  // xu quái rơi × hệ số này (EC-01; ≤ 0 = 1) — màn sau nhiều xu hơn cho nâng cấp bộ
+    public float CoinMultiplier => coinMultiplier > 0f ? coinMultiplier : 1f;
     public float arenaMinX, arenaMaxX;
     public float startX, startY;  // y = mặt đứng chỗ xuất phát
     public float exitX, exitY;

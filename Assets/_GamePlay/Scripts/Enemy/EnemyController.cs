@@ -269,20 +269,35 @@ public class EnemyController : MonoBehaviour
         var registry = Service.Get<PrefabRegistrySO>();
         if (registry == null) return;
         LootTable.Roll(data.drops, () => Random.value, (lo, hi) => Random.Range(lo, hi + 1), lootRolls);
-        int total = 0;
-        foreach (LootRoll r in lootRolls) total += r.count;
+        // xu nhân hệ số màn (EC-01), gộp vào tối đa MaxCoinPickups đồng
+        int coins = 0;
+        foreach (LootRoll r in lootRolls)
+            if (r.kind == LootKind.Coin) coins += r.count;
+        coins = LootTable.ScaleCoins(coins, LootTable.CoinMultiplier);
+        int coinPieces = LootTable.CoinPieces(coins);
+        int total = coinPieces;
+        foreach (LootRoll r in lootRolls)
+            if (r.kind != LootKind.Coin) total += r.count;
         int i = 0;
         Vector3 at = transform.position + Vector3.up * 0.6f;
+        if (registry.coinPickup != null)
+            for (int k = 0; k < coinPieces; k++, i++)
+            {
+                CoinPickup coin = ObjectPool.Spawn(registry.coinPickup, at, Quaternion.identity);
+                coin.Value = LootTable.CoinValue(coins, coinPieces, k);
+                coin.Pop(LootTable.PopVelocity(i, total, 2.2f, 6f));
+            }
         foreach (LootRoll r in lootRolls)
+        {
+            if (r.kind == LootKind.Coin) continue;
             for (int k = 0; k < r.count; k++, i++)
             {
-                Pickup prefab = r.kind == LootKind.Potion ? registry.healthPickup
-                    : r.kind == LootKind.Coin ? registry.coinPickup
-                    : (Pickup)registry.powerCharmPickup;
+                Pickup prefab = r.kind == LootKind.Potion ? registry.healthPickup : (Pickup)registry.powerCharmPickup;
                 if (prefab == null) continue;
                 Pickup p = ObjectPool.Spawn(prefab, at, Quaternion.identity);
                 p.Pop(LootTable.PopVelocity(i, total, 2.2f, 6f));
             }
+        }
     }
 
     private void HandleDeath()

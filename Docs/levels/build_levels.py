@@ -69,9 +69,11 @@ def r(v):
 
 class Level:
     # boss_tier: bậc boss (1 = gốc, 2 = máu ×1.5 / damage ×1.25 ... — LevelLayout.BossHealthMultiplier); reward_gear: bộ trao khi hạ boss lần đầu
-    def __init__(self, lid, title, subtitle, next_scene, final, boss, arena, min_x, max_x, max_h, theme='', boss_tier=1, reward_gear=''):
+    # coin_mult: xu quái rơi × hệ số (EC-01, LootTable.CoinMultiplier) — tăng dần để màn sau đủ xu nâng cấp bộ (100n xu)
+    def __init__(self, lid, title, subtitle, next_scene, final, boss, arena, min_x, max_x, max_h, theme='', boss_tier=1, reward_gear='',
+                 coin_mult=1.0):
         self.d = dict(id=lid, title=title, subtitle=subtitle, nextScene=next_scene, finalLevel=final, boss=boss,
-                      bossTier=boss_tier, rewardGear=reward_gear,
+                      bossTier=boss_tier, rewardGear=reward_gear, coinMultiplier=coin_mult,
                       arenaMinX=arena[0], arenaMaxX=arena[1], startX=0, startY=G, exitX=0, exitY=G,
                       deathY=r(G - 3.73), minX=min_x, maxX=max_x, minY=r(G - 3.93), maxY=r(G + max_h),
                       theme=theme, terrain=[], placements=[])
@@ -115,7 +117,7 @@ class Level:
 # ======================================================================
 def level1():
     L = Level('Level1', 'LEVEL 1', 'Ruined Outpost', 'Level2', False, 'Demon', (39.0, 59.0),
-              min_x=-60.0, max_x=65.0, max_h=10.0)
+              min_x=-60.0, max_x=65.0, max_h=10.0, coin_mult=1.5)
     L.teach = True
     L.start(-58)
     # --- nền chính ---
@@ -204,7 +206,7 @@ def level1():
 # ======================================================================
 def level2():
     L = Level('Level2', 'LEVEL 2', 'Fortress Ascent', 'Level3', False, 'Unmaker', (42.5, 62.5),
-              min_x=-96.0, max_x=68.5, max_h=18.3, theme='L2')
+              min_x=-96.0, max_x=68.5, max_h=18.3, theme='L2', coin_mult=2.0)
     L.start(-94)
     # --- nền chính ---
     L.ground(-96, -76)
@@ -301,7 +303,7 @@ def level2():
 # ======================================================================
 def level3():
     L = Level('Level3', 'LEVEL 3', 'Twilight Ramparts', 'Level4', False, 'Demon', (72.0, 92.0),
-              min_x=-150.0, max_x=98.0, max_h=14.0, theme='L3', boss_tier=2)
+              min_x=-150.0, max_x=98.0, max_h=14.0, theme='L3', boss_tier=2, coin_mult=3.0)
     L.start(-148)
     # --- nền chính ---
     L.ground(-150, -130)
@@ -421,7 +423,7 @@ def level3():
 # ======================================================================
 def level4():
     L = Level('Level4', 'LEVEL 4', 'Crimson Keep', 'Level5', False, 'Unmaker', (90.0, 110.0),
-              min_x=-180.0, max_x=118.0, max_h=16.0, theme='L4', reward_gear='void')
+              min_x=-180.0, max_x=118.0, max_h=16.0, theme='L4', reward_gear='void', coin_mult=4.0)
     L.start(-178)
     # --- nền chính ---
     L.ground(-180, -130)                          # khởi động + tường thành (khối đặc leo bằng bệ)
@@ -551,7 +553,7 @@ def level4():
 # ======================================================================
 def level5():
     L = Level('Level5', 'LEVEL 5', 'Ashen Mines', 'Level6', False, 'Demon', (92.0, 112.0),
-              min_x=-190.0, max_x=120.0, max_h=16.0, theme='L2', boss_tier=3)
+              min_x=-190.0, max_x=120.0, max_h=16.0, theme='L2', boss_tier=3, coin_mult=5.0)
     L.start(-188)
     # --- nền chính ---
     L.ground(-190, -168)
@@ -692,7 +694,7 @@ def level5():
 # ======================================================================
 def level6():
     L = Level('Level6', 'LEVEL 6', 'Drowned Aqueduct', 'Level1', True, 'Unmaker', (92.0, 112.0),
-              min_x=-210.0, max_x=120.0, max_h=16.0, theme='L3', boss_tier=2)
+              min_x=-210.0, max_x=120.0, max_h=16.0, theme='L3', boss_tier=2, coin_mult=6.0)
     L.start(-208)
     # --- nền chính ---
     L.ground(-210, -153)                          # khởi động, vòm cầu dẫn, đền 1

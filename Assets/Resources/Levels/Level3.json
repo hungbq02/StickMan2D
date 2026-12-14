@@ -7,6 +7,7 @@
  "boss": "Demon",
  "bossTier": 2,
  "rewardGear": "",
+ "coinMultiplier": 3.0,
  "arenaMinX": 72.0,
  "arenaMaxX": 92.0,
  "startX": -148,
