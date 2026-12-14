@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ public class BurnEffect : StatusEffect
 
     public override AttackEffect EffectType => AttackEffect.Burn;
 
+    /// <summary>Tick cháy hạ gục chủ (EQ-08 Lan lửa nghe).</summary>
+    public static event Action<BurnEffect> BurnedToDeath;
+
     protected override void Awake()
     {
         base.Awake();
@@ -22,7 +26,13 @@ public class BurnEffect : StatusEffect
         float timer = 0f;
         while (timer < duration)
         {
+            bool wasAlive = health.IsAlive;
             health.TakeDamage(damagePerTick);
+            if (wasAlive && !health.IsAlive)
+            {
+                BurnedToDeath?.Invoke(this);
+                yield break;
+            }
             yield return new WaitForSeconds(tickInterval);
             timer += tickInterval;
         }

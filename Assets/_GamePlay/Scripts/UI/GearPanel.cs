@@ -76,6 +76,9 @@ public class GearPanel : MonoBehaviour
         card.stats = UiKit.Text(rt, "", 22f, Color.white, font);
         UiKit.Place(card.stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(360f, 120f));
         card.stats.richText = true;
+        card.stats.enableAutoSizing = true; // thêm dòng kỹ năng cấp 5 (EQ-08) vẫn vừa khung
+        card.stats.fontSizeMin = 14f;
+        card.stats.fontSizeMax = 22f;
 
         card.buttonBg = UiKit.Image(rt, "BtnGear", Color.white);
         UiKit.Place(card.buttonBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -380f), new Vector2(300f, 70f));
@@ -149,7 +152,7 @@ public class GearPanel : MonoBehaviour
             int level = isWorn ? GearSelection.Level : GearInventory.LevelOf(c.id);
             c.name.text = $"{(set != null ? set.displayName : c.id.ToUpperInvariant())} Lv{level}";
             GearBonus bonus = table != null ? table.For(c.id, level) : GearBonus.None;
-            c.stats.text = CompareText(bonus, isWorn ? bonus : wornBonus);
+            c.stats.text = CompareText(bonus, isWorn ? bonus : wornBonus) + "\n" + SkillText(c.id, level);
 
             int price = GearInventory.Price(c.id);
             bool sale = state == GearOfferState.ForSale;
@@ -176,6 +179,14 @@ public class GearPanel : MonoBehaviour
             // thẻ đang mặc: nền vàng nhạt
             c.frame.color = isWorn ? new Color(1f, 0.86f, 0.35f, 0.25f) : new Color(1f, 1f, 1f, 0.08f);
         }
+    }
+
+    /// <summary>Dòng kỹ năng cấp 5 (EQ-08): đạt cấp => vàng, chưa => xám "LV5: ...".</summary>
+    public static string SkillText(string id, int level)
+    {
+        string name = GearSkills.NameOf(GearSkills.SkillOf(id));
+        if (name.Length == 0) return "";
+        return level >= GearSkills.SkillLevel ? $"<color=#FFD24D>SKILL: {name}</color>" : $"<color=#8C8C8C>LV5: {name}</color>";
     }
 
     /// <summary>Chỉ số thẻ so với bộ đang mặc: dòng xanh = bộ này hơn, đỏ "-..." = bỏ bộ đang mặc thì mất, trắng = như nhau.</summary>

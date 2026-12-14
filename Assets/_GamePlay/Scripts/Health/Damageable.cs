@@ -50,6 +50,12 @@ public class Damageable : MonoBehaviour, IDamageable
         if (!blockers.Contains(blocker)) blockers.Add(blocker);
     }
 
+    // Chèn đầu danh sách => xét SAU mọi blocker khác (TakeDamage duyệt ngược), vd khiên sắt của bộ Iron sau đỡ đòn
+    public void AddFallbackBlocker(IDamageBlocker blocker)
+    {
+        if (!blockers.Contains(blocker)) blockers.Insert(0, blocker);
+    }
+
     public void RemoveBlocker(IDamageBlocker blocker)
     {
         blockers.Remove(blocker);

@@ -50,6 +50,7 @@ public class PlayerController : MonoBehaviour
     public Wallet Coins { get; private set; } = new Wallet();
     public PlayerUpgrades Upgrades { get; private set; }
     public PlayerParry Parry { get; private set; }
+    public GearSkills Skills { get; private set; }
     /// <summary>Đang ở AttackState (ra đòn trên đất) — gợi ý hướng dẫn đọc.</summary>
     public bool IsAttacking => stateMachine != null && stateMachine.CurrentState is AttackState;
     /// <summary>Nơi lưu xu + nâng cấp; test PlayMode thay bằng MemoryUpgradeStore để không đụng save thật.</summary>
@@ -160,6 +161,8 @@ public class PlayerController : MonoBehaviour
         GearCombat gearCombat = GetComponent<GearCombat>();
         if (gearCombat == null) gearCombat = gameObject.AddComponent<GearCombat>(); // chỉ số bộ trang bị (EQ-04)
         if (Damageable != null) Damageable.SetModifier(gearCombat);
+        Skills = GetComponent<GearSkills>();
+        if (Skills == null) Skills = gameObject.AddComponent<GearSkills>(); // kỹ năng bộ cấp 5 (EQ-08), sau PlayerParry
 
         originalSizeCollider = Collider.size;
         originalOffsetCollider = Collider.offset;
@@ -302,6 +305,7 @@ public class PlayerController : MonoBehaviour
             effect.Stop();
         InputHandler.ClearBuffer();
         Cooldowns.ResetAll();
+        if (Skills != null) Skills.ResetWard();
         Health.Revive();
         Damageable.SetInvulnerable(stats.invincibilityDuration);
     }
