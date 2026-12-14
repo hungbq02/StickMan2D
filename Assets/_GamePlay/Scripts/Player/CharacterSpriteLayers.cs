@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 // đổi state (bị đánh, đổi vũ khí, chết...). Nhấp nháy bất tử chỉ đặt Visible; lớp không có sprite không bao giờ hiện.
 // Trang bị (EQ-02, `Gear`): áo choàng sau thân, giáp + mũ trước thân, đặt theo điểm neo của sprite thân CUỐI CÙNG
 // (sau Animator và SubmitBody) tra trong GearLibrary; sprite thân không có neo => ẩn trang bị frame đó.
+// Skin (EQ-03): bộ có frame AI vẽ lại => thay sprite thân bằng frame skin, không vẽ lớp trang bị; tra theo frame dùng SourceSprite.
 [DefaultExecutionOrder(1000)]
 [RequireComponent(typeof(SpriteRenderer))]
 public class CharacterSpriteLayers : MonoBehaviour
@@ -24,6 +25,10 @@ public class CharacterSpriteLayers : MonoBehaviour
     private GearSet gear;
     private GearLibrary gearLibrary;
     private SpriteRenderer gearCape, gearVest, gearHelm;
+    private Sprite shownSkin, shownSource; // skin đang hiện thay cho frame gốc nào
+
+    // Frame thân gốc (Animator / SubmitBody) — dùng thay Body.sprite khi tra bảng theo frame (thân có thể đang hiện skin)
+    public Sprite SourceSprite => shownSkin != null && Body.sprite == shownSkin ? shownSource : Body.sprite;
 
     // Nhấp nháy bất tử (InvulnerabilityBlink) ẩn / hiện cả nhân vật
     public bool Visible { get; set; } = true;
@@ -113,7 +118,7 @@ public class CharacterSpriteLayers : MonoBehaviour
     {
         if (gearHelm == null) return;
         GearAnchor anchor = default;
-        bool show = Visible && Body.enabled && gear != null && gearLibrary != null
+        bool show = Visible && Body.enabled && gear != null && gearLibrary != null && shownSkin == null
                     && gearLibrary.TryGetAnchor(Body.sprite, out anchor);
         if (!show)
         {
@@ -129,6 +134,16 @@ public class CharacterSpriteLayers : MonoBehaviour
         Place(gearVest, anchor.back ? null : gear.vest, anchor.torso, anchor.tilt, new Vector2(s, s));
     }
 
+    // Skin (EQ-03): thay frame thân gốc bằng frame AI vẽ lại mặc sẵn bộ đồ (cùng cỡ / pivot) => không cần lớp trang bị
+    private void ApplySkin()
+    {
+        Sprite source = Body.sprite;
+        Sprite skin = gear != null ? gear.SkinOf(source) : null;
+        shownSkin = skin;
+        shownSource = skin != null ? source : null;
+        if (skin != null) Body.sprite = skin;
+    }
+
     private static void Place(SpriteRenderer r, Sprite sprite, Vector2 position, float rotation, Vector2 scale)
     {
         r.sprite = sprite;
@@ -142,13 +157,16 @@ public class CharacterSpriteLayers : MonoBehaviour
     private void Apply()
     {
         if (bodyOverride != null) Body.sprite = bodyOverride;
+        else if (shownSkin != null && Body.sprite == shownSkin) Body.sprite = shownSource; // Animator chưa ghi lại frame này
+        ApplySkin();
         Body.enabled = Visible;
         for (int i = 0; i < overlays.Length; i++)
         {
             SpriteRenderer o = overlays[i];
             if (o == null) continue;
             Sprite s = overlaySprites != null ? overlaySprites[i] : null;
-            o.sprite = s;
+            Sprite skin = s != null && gear != null ? gear.SkinOf(s) : null; // lớp tay + vũ khí của bộ (EQ-03)
+            o.sprite = skin != null ? skin : s;
             o.enabled = Visible && s != null;
             if (s != null)
             {

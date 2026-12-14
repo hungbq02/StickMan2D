@@ -20,18 +20,24 @@ MonoBehaviour:
     helmBack: {fileID: 21300000, guid: 85dbb54ba7e35b808b147beaf30550c9, type: 3}
     vest: {fileID: 21300000, guid: 20e01e184f845e8ab1c822ffa9f841e1, type: 3}
     cape: {fileID: 21300000, guid: f58b94f5910c5a5080fb2839ee11b69c, type: 3}
+    tier: 1
+    fx: 0
   - id: ember
     displayName: EMBER
     helm: {fileID: 21300000, guid: 29d9921d212d5668ae72f50aa9e3e1c6, type: 3}
     helmBack: {fileID: 21300000, guid: 5534658885b45912b2baff1f6fc9ef49, type: 3}
     vest: {fileID: 21300000, guid: cd33451056db54a5a22d0509031c25c1, type: 3}
     cape: {fileID: 21300000, guid: 09de7c3318775eeea1b272c283374f13, type: 3}
+    tier: 2
+    fx: 1
   - id: void
     displayName: VOID
     helm: {fileID: 21300000, guid: 2ec4e8c14f975e168dc92dd918f2a746, type: 3}
     helmBack: {fileID: 21300000, guid: c532bc981fc45af2bf60aef5b243a4d9, type: 3}
     vest: {fileID: 21300000, guid: c2a7b71ad3d156dd9a4bee213588eac8, type: 3}
     cape: {fileID: 21300000, guid: 02d1a38fcbce5e43addc3d05636f8db3, type: 3}
+    tier: 3
+    fx: 2
   anchors:
   - sprite: {fileID: 21300000, guid: 69619ac9200acb64d93a217a1c4f6298, type: 3}
     head: {x: -0.034, y: -0.1375}

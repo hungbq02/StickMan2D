@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Trang bị mặc lên player (EQ-02): sprite vẽ bằng code + bảng điểm neo theo từng sprite thân.
+// Trang bị mặc lên player (EQ-02): sprite vẽ bằng code + bảng điểm neo theo từng sprite thân; skin AI vẽ lại (EQ-03).
 // Sinh bởi Tools/ArtPipeline/gear.py (không sửa tay) => Resources/Gear/GearLibrary.asset.
 [Serializable]
 public class GearSet
@@ -13,6 +13,49 @@ public class GearSet
     public Sprite helmBack;  // frame quay lưng (leo thang): không vành
     public Sprite vest;      // tâm = trọng tâm thân
     public Sprite cape;      // tâm = cổ, bay về sau (trái)
+
+    // Skin (EQ-03): nhân vật AI vẽ lại mặc sẵn bộ đồ, từng frame thân, cùng cỡ / pivot với frame gốc.
+    // Bảng skin nằm ở asset riêng GearSkin (Resources/Gear/Skins/<id>), nạp lần đầu dùng — GearLibrary không tham chiếu
+    // sprite skin nên chỉ bộ đang mặc nằm trong RAM. Frame không có skin => vẽ trang bị bằng code như EQ-02.
+    public int tier = 1;               // 1 thường · 2 hiếm · 3 huyền thoại (bậc cao có FX riêng)
+    public SkinFxKind fx;
+
+    [NonSerialized] private GearSkin skin;
+    [NonSerialized] private bool skinLoaded; // đã thử nạp (thiếu asset => không Resources.Load lại mỗi frame)
+
+    // Asset skin của bộ (nạp nếu chưa); null nếu bộ không có skin
+    public GearSkin Skin
+    {
+        get
+        {
+            if (!skinLoaded)
+            {
+                skinLoaded = true;
+                skin = string.IsNullOrEmpty(id) ? null : Resources.Load<GearSkin>(GearSkin.ResourceFolder + id);
+            }
+            return skin;
+        }
+    }
+
+    public bool HasSkin => Skin != null && Skin.to.Length > 0;
+
+    // Sprite skin của frame thân gốc; null nếu bộ này không có skin cho frame đó
+    public Sprite SkinOf(Sprite source) => source != null && Skin != null ? Skin.Of(source) : null;
+
+    // Bỏ tham chiếu tới asset skin (đổi bộ) — Resources.UnloadUnusedAssets sau đó mới thật sự giải phóng; dùng lại => nạp lại
+    public void ReleaseSkin()
+    {
+        skin = null;
+        skinLoaded = false;
+    }
+}
+
+// Hiệu ứng riêng của skin bậc cao (SkinFx). Asset lưu theo số — thêm giá trị mới ở cuối.
+public enum SkinFxKind
+{
+    None = 0,
+    Ember = 1,   // tàn lửa bay lên, tia lửa khi đánh trúng, bóng mờ cam
+    Void = 2,    // hào quang tím, khói hư không, bóng mờ tím cả khi chạy, nổ tím khi đánh trúng
 }
 
 [Serializable]

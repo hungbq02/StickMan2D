@@ -171,11 +171,16 @@ public class PlayerController : MonoBehaviour
         ApplyGear();
     }
 
-    // Trang bị mặc lên hình (EQ-02) theo bộ đã chọn
+    // Trang bị mặc lên hình (EQ-02) / skin (EQ-03) theo bộ đã chọn; skin bậc cao kèm FX riêng (SkinFx)
     private CharacterSpriteLayers spriteLayers;
+    private SkinFx skinFx;
     private void ApplyGear()
     {
-        if (spriteLayers != null) spriteLayers.Gear = GearSelection.Current;
+        GearSet set = GearSelection.Current;
+        if (spriteLayers != null) spriteLayers.Gear = set;
+        SkinFxKind fx = set != null ? set.fx : SkinFxKind.None;
+        if (skinFx == null && fx != SkinFxKind.None) skinFx = gameObject.AddComponent<SkinFx>();
+        if (skinFx != null) skinFx.Configure(fx);
     }
 
     private void OnDestroy()

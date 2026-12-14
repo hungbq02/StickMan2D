@@ -39,7 +39,7 @@ public class MeleeWalkRenderer : MonoBehaviour
     {
         IsWalking = false;
         if (set == null || set.body == null || !set.body.IsValid) return;
-        Sprite current = layers.Body.sprite;
+        Sprite current = layers.SourceSprite;
         if (current != null && overlayOf.ContainsKey(current)) lastAttackFrame = current;
         else if (!IsWalkBody(current)) lastAttackFrame = null; // không phải frame combo (đã rời đòn)
         Sprite overlay = null;

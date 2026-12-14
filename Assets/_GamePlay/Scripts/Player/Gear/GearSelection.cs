@@ -23,8 +23,16 @@ public static class GearSelection
 
     public static void Set(string id)
     {
-        PlayerPrefs.SetString(Key, id ?? "");
-        Changed?.Invoke();
+        id ??= "";
+        GearSet previous = Current;
+        PlayerPrefs.SetString(Key, id);
+        Changed?.Invoke(); // người nghe đổi sprite đang hiện sang bộ mới ngay (không còn giữ sprite skin bộ cũ)
+        // Đổi bộ => thả skin bộ cũ rồi dọn 1 lần (chỉ lúc đổi, không mỗi frame): texture / atlas bộ cũ ra khỏi RAM
+        if (previous != null && previous.id != id)
+        {
+            previous.ReleaseSkin();
+            Resources.UnloadUnusedAssets();
+        }
     }
 
     // Không mặc -> bộ 1 -> bộ 2 -> ... -> không mặc

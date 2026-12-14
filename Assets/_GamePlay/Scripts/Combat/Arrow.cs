@@ -60,6 +60,33 @@ public class Arrow : MonoBehaviour
 
     public bool IsStuck => stuck;
 
+    private Sprite baseSprite;
+    private Gradient baseTrail;
+
+    // Skin bộ đồ đang mặc (EQ-03): sprite mũi tên của bộ + màu vệt bay theo FX; null = mũi tên gốc
+    public void ApplySkin(GearSet gear)
+    {
+        if (spriteRenderer != null)
+        {
+            if (baseSprite == null) baseSprite = spriteRenderer.sprite;
+            Sprite skin = gear != null ? gear.SkinOf(baseSprite) : null;
+            spriteRenderer.sprite = skin != null ? skin : baseSprite;
+        }
+        if (trail != null)
+        {
+            if (baseTrail == null) baseTrail = trail.colorGradient;
+            Color tint = SkinFx.TrailTint(gear != null ? gear.fx : SkinFxKind.None);
+            if (tint.a <= 0f) trail.colorGradient = baseTrail;
+            else
+            {
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(tint, 0f), new GradientColorKey(tint, 1f) },
+                          new[] { new GradientAlphaKey(tint.a, 0f), new GradientAlphaKey(0f, 1f) });
+                trail.colorGradient = g;
+            }
+        }
+    }
+
     private void OnEnable()
     {
         timer = 0f;
@@ -67,10 +94,16 @@ public class Arrow : MonoBehaviour
         alreadyHit.Clear();
         if (platformCollider != null) platformCollider.enabled = false;
         if (spriteRenderer != null) spriteRenderer.color = Color.white;
+        GearSelection.Changed += Reskin;
     }
+
+    // Đổi bộ khi mũi tên còn bay / cắm => đổi skin theo, không giữ sprite skin bộ cũ (để bộ cũ được giải phóng)
+    private void Reskin() => ApplySkin(GearSelection.Current);
 
     private void OnDisable()
     {
+        GearSelection.Changed -= Reskin;
+        if (spriteRenderer != null && baseSprite != null) spriteRenderer.sprite = baseSprite; // trong pool không giữ sprite skin
         hasAttackData = false; // pool tái dùng không mang data lần bắn trước
         stuckArrows.Remove(this);
         if (trail != null) trail.Clear();

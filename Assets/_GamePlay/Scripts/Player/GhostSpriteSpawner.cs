@@ -15,6 +15,9 @@ public class GhostSpriteSpawner : MonoBehaviour
     private float stopAt = -1f; // SpawnFor: tự dừng lúc này (<0 = chạy tới khi StopSpawn)
     private PlayerController player;
 
+    // Màu bóng mờ (skin bậc cao tô màu riêng — SkinFx)
+    public Color Tint { get; set; } = Color.white;
+
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -75,7 +78,7 @@ public class GhostSpriteSpawner : MonoBehaviour
             ghostRenderer.flipX = true;
         else
             ghostRenderer.flipX = false;
-        ghostRenderer.color = new Color(1f, 1f, 1f, 1f);
+        ghostRenderer.color = Tint;
         StartCoroutine(FadeAndReturnGhost(ghost));
     }
 
@@ -95,6 +98,7 @@ public class GhostSpriteSpawner : MonoBehaviour
 
         // done fading, return ghost to pool
         ghostRenderer.color = new Color(originalColor.r, originalColor.g, originalColor.b, 1f); // Reset alpha về 1
+        ghostRenderer.sprite = null; // trong pool không giữ sprite (skin bộ đã tháo phải giải phóng được)
 
 
         ObjectPool.Recycle(ghost);

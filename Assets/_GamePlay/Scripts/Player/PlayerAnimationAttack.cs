@@ -82,6 +82,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         BowTuning t = weapon.bow;
         Vector2 velocity = direction.normalized * BowMath.Speed(charge, t);
         Arrow arrow = ObjectPool.Spawn(weapon.projectile, origin, Quaternion.identity);
+        arrow.ApplySkin(GearSelection.Current);
         arrow.Launch(velocity, BowMath.Gravity(charge, t), attack, BowMath.Pierce(charge, t), full, t);
         if (fx != null) fx.PlayBowRelease(origin, full, direction);
     }
