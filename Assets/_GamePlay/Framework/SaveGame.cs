@@ -171,6 +171,11 @@ public enum SaveNumber
     // StickFigure EQ-05: bộ trang bị đã có (bitmask theo GearInventory.Offers) + bộ đang mặc (0 = không, i + 1)
     GearOwned,
     GearEquipped,
+    // StickFigure EQ-07: số mảnh trang bị + cấp từng bộ (0 = cấp 1; thứ tự GearInventory.Offers)
+    GearShards,
+    GearLevelIron,
+    GearLevelEmber,
+    GearLevelVoid,
 }
 
 public enum CacheFlag

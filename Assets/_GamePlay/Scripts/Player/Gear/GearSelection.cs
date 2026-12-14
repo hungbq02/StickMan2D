@@ -6,10 +6,22 @@ using UnityEngine;
 public static class GearSelection
 {
     private static string current;
+    private static int level = 1;
 
     public static event Action Changed;
 
-    public static string CurrentId => current ??= GearInventory.LoadEquippedId();
+    public static string CurrentId
+    {
+        get
+        {
+            if (current == null)
+            {
+                current = GearInventory.LoadEquippedId();
+                level = GearInventory.LevelOf(current);
+            }
+            return current;
+        }
+    }
 
     /// <summary>Đọc lại bộ đang mặc từ save (đổi store / nạp save khác).</summary>
     public static void Reload() => Set(GearInventory.LoadEquippedId());
@@ -30,6 +42,7 @@ public static class GearSelection
         id ??= "";
         GearSet previous = Current;
         current = id;
+        level = GearInventory.LevelOf(id); // cấp đã nâng của bộ (EQ-07); bộ chưa có (cheat) = cấp đã lưu hoặc 1
         Changed?.Invoke(); // người nghe đổi sprite đang hiện sang bộ mới ngay (không còn giữ sprite skin bộ cũ)
         // Đổi bộ => thả skin bộ cũ rồi dọn 1 lần (chỉ lúc đổi, không mỗi frame): texture / atlas bộ cũ ra khỏi RAM
         if (previous != null && previous.id != id)
@@ -51,14 +64,17 @@ public static class GearSelection
         return CurrentId;
     }
 
-    // Cấp bộ đang mặc (EQ-04: chỉ đổi bằng cheat, mặc định 1; nâng cấp bằng mảnh + lưu ở EQ-07)
-    public static int Level { get; private set; } = 1;
-
-    public static void SetLevel(int level)
+    // Cấp bộ đang mặc = cấp đã nâng (GearInventory, EQ-07); SetLevel = cheat F5 / test (không ghi save)
+    public static int Level
     {
-        level = Mathf.Clamp(level, 1, GearBonus.MaxLevel);
-        if (level == Level) return;
-        Level = level;
+        get { _ = CurrentId; return level; }
+    }
+
+    public static void SetLevel(int value)
+    {
+        value = Mathf.Clamp(value, 1, GearBonus.MaxLevel);
+        if (value == Level) return;
+        level = value;
         Changed?.Invoke();
     }
 

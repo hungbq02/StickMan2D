@@ -21,16 +21,20 @@ public class GearPanel : MonoBehaviour
         public Button button;
         public TextMeshProUGUI label;
         public Image coin;
+        public Button upgrade;      // EQ-07: nâng cấp bằng xu + mảnh (chỉ ở đền)
+        public TextMeshProUGUI upgradeLabel;
     }
 
     private readonly List<Card> cards = new List<Card>();
     private System.Func<Wallet> wallet; // null = menu chính (không mua)
     private TMP_FontAsset font;
+    private TextMeshProUGUI shardsText;
 
     public bool CanBuy => wallet != null;
 
     // centerY = tâm thẻ, tính từ mép trên của parent
-    public static GearPanel Create(RectTransform parent, TMP_FontAsset font, System.Func<Wallet> wallet, float centerY)
+    // shardsAt = chỗ hiện số mảnh (neo góc phải trên của parent)
+    public static GearPanel Create(RectTransform parent, TMP_FontAsset font, System.Func<Wallet> wallet, float centerY, Vector2 shardsAt)
     {
         var go = new GameObject("GearPanel", typeof(RectTransform));
         go.layer = parent.gameObject.layer;
@@ -40,6 +44,8 @@ public class GearPanel : MonoBehaviour
         var panel = go.AddComponent<GearPanel>();
         panel.font = font;
         panel.wallet = wallet;
+        panel.shardsText = UiKit.Text(rt, "", 40f, new Color(0.55f, 0.85f, 1f), font, TextAlignmentOptions.MidlineRight);
+        UiKit.Place(panel.shardsText.rectTransform, new Vector2(1f, 1f), shardsAt, new Vector2(260f, 70f), pivotX: 1f);
         for (int i = 0; i < GearInventory.Offers.Length; i++)
             panel.cards.Add(panel.BuildCard(rt, GearInventory.Offers[i].id, (i - (GearInventory.Offers.Length - 1) * 0.5f) * 410f, centerY));
         panel.Refresh();
@@ -63,29 +69,43 @@ public class GearPanel : MonoBehaviour
         var rt = card.frame.rectTransform;
 
         Sprite portrait = Resources.Load<Sprite>("Gear/Portraits/" + id);
-        if (portrait != null) UiKit.Icon(rt, "Portrait", portrait, new Vector2(0.5f, 1f), new Vector2(0f, -115f), new Vector2(210f, 210f));
+        if (portrait != null) UiKit.Icon(rt, "Portrait", portrait, new Vector2(0.5f, 1f), new Vector2(0f, -85f), new Vector2(150f, 150f));
 
-        card.name = UiKit.Text(rt, "", 40f, Color.white, font);
-        UiKit.Place(card.name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(360f, 56f));
-        card.stats = UiKit.Text(rt, "", 24f, Color.white, font);
-        UiKit.Place(card.stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -340f), new Vector2(360f, 130f));
+        card.name = UiKit.Text(rt, "", 36f, Color.white, font);
+        UiKit.Place(card.name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -185f), new Vector2(360f, 44f));
+        card.stats = UiKit.Text(rt, "", 22f, Color.white, font);
+        UiKit.Place(card.stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(360f, 120f));
         card.stats.richText = true;
 
         card.buttonBg = UiKit.Image(rt, "BtnGear", Color.white);
-        UiKit.Place(card.buttonBg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(300f, 84f));
+        UiKit.Place(card.buttonBg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -380f), new Vector2(300f, 70f));
         card.button = card.buttonBg.gameObject.AddComponent<Button>();
         card.button.targetGraphic = card.buttonBg;
         card.button.onClick.AddListener(() => Act(id));
-        card.label = UiKit.Text(card.buttonBg.rectTransform, "", 36f, UiKit.Gold, font);
+        card.label = UiKit.Text(card.buttonBg.rectTransform, "", 32f, UiKit.Gold, font);
         if (skin != null && skin.button != null)
         {
             UiKit.Frame(card.buttonBg, skin.button);
             UiPressedSprite.Attach(card.buttonBg, skin.buttonPressed);
             if (skin.coin != null)
                 card.coin = UiKit.Icon(card.buttonBg.rectTransform, "Coin", skin.coin, new Vector2(0f, 0.5f), new Vector2(70f, 0f),
-                    new Vector2(54f, 54f));
+                    new Vector2(48f, 48f));
         }
+        var up = UiKit.Button(rt, "BtnUpgrade", "", new Vector2(0.5f, 1f), new Vector2(0f, -460f), new Vector2(300f, 70f),
+            () => Upgrade(id), font, 22f);
+        card.upgrade = up;
+        card.upgradeLabel = UiKit.LabelOf(up);
         return card;
+    }
+
+    /// <summary>Nâng bộ lên cấp kế (chỉ ở đền): trừ xu player + mảnh. true = đã nâng.</summary>
+    public bool Upgrade(string id)
+    {
+        Wallet w = wallet?.Invoke();
+        bool ok = w != null && GearInventory.TryUpgrade(id, w);
+        if (ok && PlayerController.Active != null) Sfx.Play(SfxId.PickupCoin, PlayerController.Active.transform.position);
+        Refresh();
+        return ok;
     }
 
     /// <summary>Bấm nút thẻ: đang bán (chỉ ở đền) => mua + tự mặc; đã có => mặc; đang mặc => cởi. true = có thay đổi.</summary>
@@ -118,14 +138,17 @@ public class GearPanel : MonoBehaviour
         string worn = GearSelection.CurrentId;
         GearStats table = GearStats.Load();
         GearBonus wornBonus = table != null ? table.For(worn, GearSelection.Level) : GearBonus.None;
+        int shards = GearInventory.Shards;
+        if (shardsText != null) shardsText.text = $"SHARDS {shards}";
         GearLibrary library = GearLibrary.Load();
         foreach (var c in cards)
         {
             GearSet set = library != null ? library.Find(c.id) : null;
             GearOfferState state = GearInventory.State(c.id);
             bool isWorn = state == GearOfferState.Owned && worn == c.id;
-            c.name.text = $"{(set != null ? set.displayName : c.id.ToUpperInvariant())} Lv{GearSelection.Level}";
-            GearBonus bonus = table != null ? table.For(c.id, GearSelection.Level) : GearBonus.None;
+            int level = isWorn ? GearSelection.Level : GearInventory.LevelOf(c.id);
+            c.name.text = $"{(set != null ? set.displayName : c.id.ToUpperInvariant())} Lv{level}";
+            GearBonus bonus = table != null ? table.For(c.id, level) : GearBonus.None;
             c.stats.text = CompareText(bonus, isWorn ? bonus : wornBonus);
 
             int price = GearInventory.Price(c.id);
@@ -141,6 +164,15 @@ public class GearPanel : MonoBehaviour
             c.label.rectTransform.offsetMin = new Vector2(buyHere && c.coin != null ? 90f : 0f, 0f);
             if (c.buttonBg.sprite != null) c.buttonBg.color = state == GearOfferState.Locked ? new Color(0.55f, 0.55f, 0.55f, 1f) : Color.white;
             else c.buttonBg.color = state == GearOfferState.Locked ? UiKit.DisabledColor : UiKit.ButtonColor;
+            // nâng cấp (EQ-07): chỉ bộ đã có; giá xu + mảnh, MAX ở cấp 5; menu chính => "UPGRADE AT SHRINE"
+            var (upCoins, upShards) = GearInventory.UpgradeCost(c.id);
+            bool owned = state == GearOfferState.Owned;
+            c.upgrade.gameObject.SetActive(owned);
+            bool canUp = owned && CanBuy && upCoins >= 0 && coins >= upCoins && shards >= upShards;
+            c.upgrade.interactable = canUp;
+            c.upgradeLabel.text = upCoins < 0 ? "MAX LEVEL" : !CanBuy ? "UPGRADE AT SHRINE"
+                : $"UPGRADE {upCoins} COINS + {upShards} SHARDS";
+            c.upgradeLabel.color = canUp ? UiKit.Gold : new Color(0.8f, 0.8f, 0.8f);
             // thẻ đang mặc: nền vàng nhạt
             c.frame.color = isWorn ? new Color(1f, 0.86f, 0.35f, 0.25f) : new Color(1f, 1f, 1f, 0.08f);
         }

@@ -7,12 +7,19 @@ public interface IGearStore
 {
     int Owned { get; set; }    // bitmask theo GearInventory.Offers
     int Equipped { get; set; } // 0 = không mặc, i + 1 = Offers[i]
+    int Shards { get; set; }   // mảnh trang bị (EQ-07)
+    int GetLevel(int index);   // cấp đã lưu của Offers[index] (0 / 1 = cấp 1)
+    void SetLevel(int index, int level);
 }
 
 public class MemoryGearStore : IGearStore
 {
+    private readonly int[] levels = new int[8];
     public int Owned { get; set; }
     public int Equipped { get; set; }
+    public int Shards { get; set; }
+    public int GetLevel(int index) => levels[index];
+    public void SetLevel(int index, int level) => levels[index] = level;
 }
 
 public class SaveGameGearStore : IGearStore
@@ -28,6 +35,16 @@ public class SaveGameGearStore : IGearStore
         get => SaveGame.GetNumber(SaveNumber.GearEquipped, 0);
         set => SaveGame.SetNumber(SaveNumber.GearEquipped, value);
     }
+
+    public int Shards
+    {
+        get => SaveGame.GetNumber(SaveNumber.GearShards, 0);
+        set => SaveGame.SetNumber(SaveNumber.GearShards, value);
+    }
+
+    private static readonly SaveNumber[] LevelKeys = { SaveNumber.GearLevelIron, SaveNumber.GearLevelEmber, SaveNumber.GearLevelVoid };
+    public int GetLevel(int index) => index >= 0 && index < LevelKeys.Length ? SaveGame.GetNumber(LevelKeys[index], 0) : 0;
+    public void SetLevel(int index, int level) { if (index >= 0 && index < LevelKeys.Length) SaveGame.SetNumber(LevelKeys[index], level); }
 }
 
 public enum GearOfferState { Locked, ForSale, Owned }
@@ -113,6 +130,56 @@ public static class GearInventory
         Store.Equipped = id.Length == 0 ? 0 : IndexOf(id) + 1;
         GearSelection.Set(id);
         return true;
+    }
+
+    // ---------- EQ-07: mảnh + nâng cấp bộ ----------
+    public const int CoinsPerLevel = 100;  // giá cấp n -> n + 1: 100 × n xu
+    public const int ShardsPerLevel = 3;   //                    3 × n mảnh
+
+    public static int Shards => Store.Shards;
+
+    public static void AddShards(int count)
+    {
+        if (count > 0) Store.Shards += count;
+    }
+
+    /// <summary>Cấp của bộ (1..MaxLevel); bộ lạ / không đồ = 1.</summary>
+    public static int LevelOf(string id)
+    {
+        int i = IndexOf(id);
+        return i < 0 ? 1 : UnityEngine.Mathf.Clamp(Store.GetLevel(i), 1, GearBonus.MaxLevel);
+    }
+
+    /// <summary>Giá nâng bộ lên cấp kế: (xu, mảnh); đã tối đa => (-1, -1).</summary>
+    public static (int coins, int shards) UpgradeCost(string id)
+    {
+        int n = LevelOf(id);
+        return n >= GearBonus.MaxLevel ? (-1, -1) : (CoinsPerLevel * n, ShardsPerLevel * n);
+    }
+
+    /// <summary>Nâng bộ đã có: đủ xu + mảnh => trừ cả hai, +1 cấp (bộ đang mặc đổi chỉ số ngay). Thiếu / chưa có / tối đa => false.</summary>
+    public static bool TryUpgrade(string id, Wallet wallet)
+    {
+        if (wallet == null || !Owns(id)) return false;
+        var (coins, shards) = UpgradeCost(id);
+        if (coins < 0 || Store.Shards < shards || wallet.Count < coins) return false;
+        if (!wallet.Spend(coins)) return false;
+        Store.Shards -= shards;
+        int level = LevelOf(id) + 1;
+        Store.SetLevel(IndexOf(id), level);
+        if (GearSelection.CurrentId == id) GearSelection.SetLevel(level);
+        return true;
+    }
+
+    // Số mảnh rơi khi quái chết: boss 5..8, tinh anh 50% 1 mảnh, quái thường 8% 1 mảnh
+    public const float NormalShardChance = 0.08f;
+    public const float EliteShardChance = 0.5f;
+    public const int BossShardMin = 5, BossShardMax = 8;
+
+    public static int ShardDrop(bool elite, bool boss, System.Func<float> rand01, System.Func<int, int, int> randInclusive)
+    {
+        if (boss) return randInclusive(BossShardMin, BossShardMax);
+        return rand01() < (elite ? EliteShardChance : NormalShardChance) ? 1 : 0;
     }
 
     /// <summary>Bộ đang mặc trong save (không sở hữu / số lạ => ""). Save cũ (PlayerPrefs) chuyển sang, rồi xoá key cũ.</summary>

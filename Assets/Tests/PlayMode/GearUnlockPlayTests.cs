@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using Kore.Utils.Core;
 
 // EQ-05 / EQ-06: tab GEAR ở cửa hàng đền (màn hình trang bị) mua / mặc / cởi bộ, trang GEAR menu chính chỉ mặc / cởi; boss màn cuối chết lần đầu => trao Void (màn khác không).
 // Kho bộ trong bộ nhớ (UpgradeStoreIsolation) — không đụng save thật.
@@ -164,5 +165,42 @@ public class GearUnlockPlayTests
         Assert.AreEqual(1.25f, boss.TierDamage, 1e-4f);
         boss.enabled = false; boss.enabled = true; // bật lại lúc vào trận (OnEnable) vẫn giữ bậc
         Assert.AreEqual(Mathf.RoundToInt(baseHp * 1.5f), boss.Health.Max);
+    }
+
+    [UnityTest]
+    public IEnumerator ShardPickup_Collected_AddsShard_ThenShopUpgradesIron()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return SceneManager.LoadSceneAsync("SampleScene", LoadSceneMode.Single);
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        foreach (var e in Object.FindObjectsOfType<EnemyController>()) e.gameObject.SetActive(false);
+        player = Object.FindObjectOfType<PlayerController>();
+        var registry = Service.Get<PrefabRegistrySO>();
+        Assert.IsNotNull(registry.gearShardPickup, "PrefabRegistry có mảnh trang bị");
+        for (int i = 0; i < 3; i++)
+            ObjectPool.Spawn(registry.gearShardPickup, player.transform.position + Vector3.up * 0.5f, Quaternion.identity);
+        float until = Time.time + 3f;
+        while (GearInventory.Shards < 3 && Time.time < until) yield return null;
+        Assert.AreEqual(3, GearInventory.Shards, "nhặt mảnh => +1 mỗi mảnh");
+
+        var shop = Object.FindObjectOfType<UpgradeShop>(true);
+        var shrine = Object.FindObjectsOfType<CheckpointShrine>(true).First();
+        Teleport((Vector2)shrine.transform.position + Vector2.up * 0.8f);
+        yield return new WaitForSeconds(0.3f);
+        GearInventory.Grant("iron");
+        GearInventory.Equip("iron");
+        player.Coins.Add(100);
+        int max1 = player.Health.Max;
+        shop.Open();
+        shop.ShowTab(true);
+        var panel = shop.GetComponentInChildren<GearPanel>(true);
+        Assert.IsTrue(panel.Upgrade("iron"));
+        Assert.AreEqual(2, GearInventory.LevelOf("iron"));
+        Assert.AreEqual(0, GearInventory.Shards);
+        Assert.AreEqual(0, player.Coins.Count);
+        Assert.AreEqual(max1 + 10, player.Health.Max, "Iron cấp 2: +10 máu");
+        Assert.IsFalse(panel.Upgrade("iron"), "hết xu / mảnh");
+        shop.Close();
     }
 }

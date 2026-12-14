@@ -15,6 +15,8 @@ public class PrefabRegistrySO : ScriptableObject
     public CoinPickup coinPickup;
     [Tooltip("Bùa sức mạnh rơi từ enemy (EnemyDataSO.drops)")]
     public PowerCharmPickup powerCharmPickup;
+    [Tooltip("Mảnh trang bị rơi từ quái / boss (EQ-07, GearShards)")]
+    public GearShardPickup gearShardPickup;
     [Tooltip("Thông số enemy tinh anh")]
     public EliteSettingsSO elite;
     [Header("Hiệu ứng trúng đòn (HitFeedback)")]

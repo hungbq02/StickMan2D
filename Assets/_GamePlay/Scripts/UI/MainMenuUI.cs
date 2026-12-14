@@ -107,7 +107,7 @@ public class MainMenuUI : MonoBehaviour
         gear = Page(root, "Gear");
         var gt = UiKit.Text((RectTransform)gear.transform, "EQUIPMENT", 90f, UiKit.Gold, font);
         UiKit.Place(gt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 400f), new Vector2(1400f, 130f));
-        GearPanel.Create((RectTransform)gear.transform, font, null, -510f);
+        GearPanel.Create((RectTransform)gear.transform, font, null, -510f, new Vector2(-80f, -70f));
         BackButton(gear);
         // nút BACK của trang trang bị nằm dưới thẻ
         UiKit.Place((RectTransform)gear.transform.Find("BtnBack"), new Vector2(0.5f, 0.5f), new Vector2(0f, -430f), new Vector2(420f, 110f));

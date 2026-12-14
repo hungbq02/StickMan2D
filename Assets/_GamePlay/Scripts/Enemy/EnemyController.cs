@@ -45,6 +45,7 @@ public class EnemyController : MonoBehaviour
     public bool Suspended { get; set; }
     // Minion do triệu hồi (EnemySummoner gán sau Spawn): chết không rơi đồ (chống cày đồ). Tự xoá khi về pool.
     public bool NoLoot { get; set; }
+    public bool IsBoss { get; set; } // BossEncounter đặt: rơi mảnh trang bị kiểu boss (EQ-07)
     private static readonly List<LootRoll> lootRolls = new List<LootRoll>();
     private EliteSettingsSO elite;
     private Vector3 baseScale;
@@ -231,6 +232,21 @@ public class EnemyController : MonoBehaviour
         transform.localScale = IsElite ? baseScale * elite.scaleMultiplier : baseScale;
     }
 
+    // Mảnh trang bị (EQ-07): boss 5..8, tinh anh 50%, quái thường 8% — minion triệu hồi (NoLoot) không rơi
+    private void DropShards()
+    {
+        if (NoLoot) return;
+        var registry = Service.Get<PrefabRegistrySO>();
+        if (registry == null || registry.gearShardPickup == null) return;
+        int count = GearInventory.ShardDrop(IsElite, IsBoss, () => Random.value, (lo, hi) => Random.Range(lo, hi + 1));
+        Vector3 at = transform.position + Vector3.up * 0.8f;
+        for (int i = 0; i < count; i++)
+        {
+            Pickup p = ObjectPool.Spawn(registry.gearShardPickup, at, Quaternion.identity);
+            p.Pop(LootTable.PopVelocity(i, count, 2.2f, 6.5f));
+        }
+    }
+
     private void DropEliteLoot()
     {
         if (!IsElite) return;
@@ -273,6 +289,7 @@ public class EnemyController : MonoBehaviour
     {
         DropEliteLoot();
         DropLoot();
+        DropShards();
         // Death không có delay có thể đã tắt object trước khi tới đây
         if (isActiveAndEnabled)
             machine.ChangeState(Dead);

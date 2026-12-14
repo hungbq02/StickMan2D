@@ -44,6 +44,7 @@ public class BossEncounter : MonoBehaviour
         GetComponent<Collider2D>().isTrigger = true;
         if (boss != null)
         {
+            boss.IsBoss = true; // rơi mảnh trang bị kiểu boss (EQ-07)
             bossHome = boss.transform.position;
             summoner = boss.GetComponent<EnemySummoner>();
         }

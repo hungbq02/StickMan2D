@@ -104,7 +104,8 @@ public class UpgradeShop : MonoBehaviour
 
         rows = new Row[Types.Length];
         for (int i = 0; i < Types.Length; i++) rows[i] = BuildRow((RectTransform)upgradeTab.transform, Types[i], -260f - i * 125f);
-        gearPanel = GearPanel.Create((RectTransform)gearTab.transform, font, () => player != null ? player.Coins : null, -460f);
+        gearPanel = GearPanel.Create((RectTransform)gearTab.transform, font, () => player != null ? player.Coins : null, -460f,
+            new Vector2(-70f, -150f));
         ShowTab(false);
 
         var close = UiKit.Image(box.rectTransform, "BtnClose", new Color(0.45f, 0.12f, 0.1f, 1f));
