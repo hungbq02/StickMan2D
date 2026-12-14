@@ -168,6 +168,9 @@ public enum SaveNumber
     UpgradePotionCapacity,
     UpgradeDamage,
     UpgradeCooldown,
+    // StickFigure EQ-05: bộ trang bị đã có (bitmask theo GearInventory.Offers) + bộ đang mặc (0 = không, i + 1)
+    GearOwned,
+    GearEquipped,
 }
 
 public enum CacheFlag

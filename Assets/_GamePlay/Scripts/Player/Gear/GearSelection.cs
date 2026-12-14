@@ -1,14 +1,18 @@
 using System;
 using UnityEngine;
 
-// Bộ trang bị đang mặc (EQ-02) + cấp và chỉ số (EQ-04, GearStats). Lưu PlayerPrefs, trống = không mặc.
+// Bộ trang bị đang mặc (EQ-02) + cấp và chỉ số (EQ-04, GearStats). Trống = không mặc.
+// Giữ trong bộ nhớ, nạp lười từ save (GearInventory) lần đầu; Set không ghi save (cheat / test) — mặc thật qua GearInventory.Equip.
 public static class GearSelection
 {
-    private const string Key = "gear.set";
+    private static string current;
 
     public static event Action Changed;
 
-    public static string CurrentId => PlayerPrefs.GetString(Key, "");
+    public static string CurrentId => current ??= GearInventory.LoadEquippedId();
+
+    /// <summary>Đọc lại bộ đang mặc từ save (đổi store / nạp save khác).</summary>
+    public static void Reload() => Set(GearInventory.LoadEquippedId());
 
     public static GearSet Current
     {
@@ -25,7 +29,7 @@ public static class GearSelection
     {
         id ??= "";
         GearSet previous = Current;
-        PlayerPrefs.SetString(Key, id);
+        current = id;
         Changed?.Invoke(); // người nghe đổi sprite đang hiện sang bộ mới ngay (không còn giữ sprite skin bộ cũ)
         // Đổi bộ => thả skin bộ cũ rồi dọn 1 lần (chỉ lúc đổi, không mỗi frame): texture / atlas bộ cũ ra khỏi RAM
         if (previous != null && previous.id != id)
@@ -35,7 +39,7 @@ public static class GearSelection
         }
     }
 
-    // Không mặc -> bộ 1 -> bộ 2 -> ... -> không mặc
+    // Cheat (bản test): không mặc -> bộ 1 -> bộ 2 -> ... -> không mặc, bỏ qua sở hữu, không ghi save
     public static string Cycle()
     {
         GearLibrary library = GearLibrary.Load();
@@ -69,11 +73,17 @@ public static class GearSelection
 
     public static string Describe(string id, int level)
     {
-        GearStats stats = GearStats.Load();
-        GearBonus b = stats != null ? stats.For(id, level) : GearBonus.None;
         GearLibrary library = GearLibrary.Load();
         GearSet set = string.IsNullOrEmpty(id) || library == null ? null : library.Find(id);
         if (set == null) return "NONE";
+        return $"{set.displayName} Lv{Mathf.Clamp(level, 1, GearBonus.MaxLevel)} · {StatsText(id, level)}";
+    }
+
+    // Chỉ phần chỉ số: "+30 HP -15% TAKEN" (cửa hàng đền dùng)
+    public static string StatsText(string id, int level)
+    {
+        GearStats stats = GearStats.Load();
+        GearBonus b = stats != null ? stats.For(id, level) : GearBonus.None;
         var parts = new System.Collections.Generic.List<string>();
         if (b.MaxHealth > 0) parts.Add($"+{b.MaxHealth} HP");
         if (b.DamageTakenMultiplier < 1f) parts.Add($"-{Mathf.RoundToInt((1f - b.DamageTakenMultiplier) * 100f)}% TAKEN");
@@ -81,7 +91,7 @@ public static class GearSelection
         if (b.BurnChance > 0f) parts.Add($"{Mathf.RoundToInt(b.BurnChance * 100f)}% BURN");
         if (b.CritChanceAdd > 0f) parts.Add($"+{Mathf.RoundToInt(b.CritChanceAdd * 100f)}% CRIT");
         if (b.Lifesteal > 0f) parts.Add($"{Mathf.RoundToInt(b.Lifesteal * 100f)}% LIFESTEAL");
-        return $"{set.displayName} Lv{Mathf.Clamp(level, 1, GearBonus.MaxLevel)} · {string.Join(" ", parts)}";
+        return string.Join(" ", parts);
     }
 
     public static string DisplayName

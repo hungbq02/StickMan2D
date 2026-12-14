@@ -116,7 +116,7 @@ public class MenuFlowTests
         Assert.AreEqual("ui_panel", SpriteOf(pause, "Box"));
         Assert.AreEqual("icon_play", SpriteOf(pause.transform.Find("PausePanel/Box/BtnResume"), "Icon"));
         Assert.AreEqual("ui_panel", SpriteOf(Object.FindObjectOfType<UpgradeShop>(true), "Box"));
-        Assert.AreEqual("icon_up_maxhp", SpriteOf(Object.FindObjectOfType<UpgradeShop>(true).transform.Find("UpgradePanel/Box/RowMaxHealth"), "Icon"));
+        Assert.AreEqual("icon_up_maxhp", SpriteOf(Object.FindObjectOfType<UpgradeShop>(true).transform.Find("UpgradePanel/Box/TabUpgrades/RowMaxHealth"), "Icon"));
         Assert.AreEqual("ui_tooltip", SpriteOf(hud, "TutorialHint"));
         Assert.AreEqual("ui_combo_badge", SpriteOf(hud, "Badge"));
         Assert.AreEqual("icon_coin", SpriteOf(Object.FindObjectOfType<LootHUD>(true), "CoinIcon"));

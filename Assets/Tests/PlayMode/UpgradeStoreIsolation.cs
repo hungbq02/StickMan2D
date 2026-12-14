@@ -12,6 +12,7 @@ public class UpgradeStoreIsolation
     private System.Action<string> markSeen;
     private string gear;
     private int gearLevel;
+    private IGearStore gearStore;
 
     public static int Unlocked = 1;
     public static readonly System.Collections.Generic.HashSet<string> SeenHints = new System.Collections.Generic.HashSet<string>();
@@ -32,6 +33,9 @@ public class UpgradeStoreIsolation
         // bộ trang bị đang mặc trên máy (PlayerPrefs) không được làm lệch damage / máu của test khác
         gear = GearSelection.CurrentId;
         gearLevel = GearSelection.Level;
+        // kho bộ trang bị trong bộ nhớ: mua / mặc / Void rơi trong test không ghi vào save thật
+        gearStore = GearInventory.Store;
+        GearInventory.Store = new MemoryGearStore();
         GearSelection.Set("");
         GearSelection.SetLevel(1);
     }
@@ -44,6 +48,7 @@ public class UpgradeStoreIsolation
         LevelProgress.SaveUnlocked = saveUnlocked;
         TutorialHints.IsSeen = isSeen;
         TutorialHints.MarkSeen = markSeen;
+        GearInventory.Store = gearStore;
         GearSelection.Set(gear);
         GearSelection.SetLevel(gearLevel);
     }

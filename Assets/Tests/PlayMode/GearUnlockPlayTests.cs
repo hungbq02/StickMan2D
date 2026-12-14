@@ -1,0 +1,114 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+// EQ-05: tab GEAR ở cửa hàng đền mua / mặc / cởi bộ; boss màn cuối chết lần đầu => trao Void (màn khác không).
+// Kho bộ trong bộ nhớ (UpgradeStoreIsolation) — không đụng save thật.
+public class GearUnlockPlayTests
+{
+    private PlayerController player;
+
+    [SetUp]
+    public void ResetStore()
+    {
+        GearInventory.Store = new MemoryGearStore();
+        GearSelection.Set("");
+        GearSelection.SetLevel(1);
+    }
+
+    [UnityTearDown]
+    public IEnumerator TearDown()
+    {
+        GearSelection.Set("");
+        // boss chết / đòn trúng bật hit-stop (timeScale thấp) — chờ hết để không lọt sang test sau
+        float until = Time.realtimeSinceStartup + 1f;
+        while (HitStop.IsActive && Time.realtimeSinceStartup < until) yield return null;
+        Time.timeScale = 1f;
+    }
+
+    private void Teleport(Vector2 p)
+    {
+        player.Rigidbody.position = p; player.transform.position = p; player.Rigidbody.velocity = Vector2.zero;
+    }
+
+    [UnityTest]
+    public IEnumerator Shop_GearTab_BuyIron_EquipsAndAddsHealth_ThenRemove()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        yield return SceneManager.LoadSceneAsync("SampleScene", LoadSceneMode.Single);
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        foreach (var e in Object.FindObjectsOfType<EnemyController>()) e.gameObject.SetActive(false);
+        player = Object.FindObjectOfType<PlayerController>();
+        var shop = Object.FindObjectOfType<UpgradeShop>(true);
+        var shrine = Object.FindObjectsOfType<CheckpointShrine>(true).First();
+
+        Teleport((Vector2)shrine.transform.position + Vector2.up * 0.8f);
+        yield return new WaitForSeconds(0.3f);
+        Assert.IsTrue(shop.CanOpen);
+        player.Coins.Add(40);
+        int max0 = player.Health.Max;
+        shop.Open();
+        shop.ShowTab(true);
+        Assert.IsTrue(shop.GearTabShown);
+
+        Assert.IsFalse(shop.GearAction("ember"), "Ember còn khoá (chưa qua Level2)");
+        Assert.IsFalse(shop.GearAction("void"), "Void không bán");
+        Assert.AreEqual(40, player.Coins.Count);
+
+        Assert.IsTrue(shop.GearAction("iron"));
+        Assert.AreEqual(10, player.Coins.Count, "Iron 30 xu");
+        Assert.IsTrue(GearInventory.Owns("iron"));
+        Assert.AreEqual("iron", GearSelection.CurrentId, "mua xong tự mặc");
+        Assert.AreEqual(max0 + 30, player.Health.Max, "chỉ số Iron áp ngay");
+
+        Assert.IsTrue(shop.GearAction("iron"), "bấm lần nữa = cởi");
+        Assert.AreEqual("", GearSelection.CurrentId);
+        Assert.AreEqual(max0, player.Health.Max);
+        Assert.AreEqual(10, player.Coins.Count, "cởi / mặc lại không tốn xu");
+        Assert.IsTrue(shop.GearAction("iron"));
+        Assert.AreEqual("iron", GearSelection.CurrentId);
+        shop.Close();
+    }
+
+    private IEnumerator LoadLevel(string scene)
+    {
+        LogAssert.ignoreFailingMessages = true;
+        LevelBootstrap.LoadScene(scene);
+        yield return null;
+        yield return null;
+        LogAssert.ignoreFailingMessages = false;
+        player = Object.FindObjectOfType<PlayerController>();
+    }
+
+    [UnityTest]
+    public IEnumerator FinalBoss_Death_GrantsVoid_Once()
+    {
+        yield return LoadLevel("Level4");
+        var builder = Object.FindObjectOfType<LevelBuilder>();
+        Assert.IsTrue(builder.Layout.finalLevel);
+        Health boss = builder.Encounter.Boss.GetComponent<Health>();
+        Assert.IsFalse(GearInventory.Owns("void"));
+        boss.TakeDamage(boss.Current);
+        Assert.IsFalse(boss.IsAlive);
+        Assert.IsTrue(GearInventory.Owns("void"), "hạ boss cuối => có Void ngay");
+        Assert.AreEqual("", GearSelection.CurrentId, "không tự mặc");
+        Assert.IsFalse(GearInventory.Grant("void"), "lần sau không trao lại");
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator NonFinalBoss_DoesNotGrantVoid()
+    {
+        yield return LoadLevel("Level2");
+        var builder = Object.FindObjectOfType<LevelBuilder>();
+        Assert.IsFalse(builder.Layout.finalLevel);
+        Health boss = builder.Encounter.Boss.GetComponent<Health>();
+        boss.TakeDamage(boss.Current);
+        Assert.IsFalse(GearInventory.Owns("void"));
+        yield return null;
+    }
+}
