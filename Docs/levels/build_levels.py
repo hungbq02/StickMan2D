@@ -1,4 +1,4 @@
-"""Sinh Assets/Resources/Levels/Level1..6.json và ảnh preview Docs/levels/Level*_preview.png.
+"""Sinh Assets/Resources/Levels/Level1..8.json và ảnh preview Docs/levels/Level*_preview.png.
 
 Chạy:  python -I -B Docs/levels/build_levels.py            (từ thư mục gốc project)
 Toạ độ world của Unity. G = mặt sàn chuẩn (-2.27, trùng sàn đấu trường boss trong SampleScene).
@@ -687,13 +687,13 @@ def level5():
 
 
 # ======================================================================
-# LEVEL 6 — "Drowned Aqueduct" (~330u, màn cuối Act II): 6 đoạn, 6 đền — vòm cầu dẫn (lối dưới có 2 nhện treo,
+# LEVEL 6 — "Drowned Aqueduct" (~330u): 6 đoạn, 6 đền — vòm cầu dẫn (lối dưới có 2 nhện treo,
 # lối trên bệ có Stalker), cầu bục sụp giữa 2 tháp tên bắn chéo, kênh nước lên bằng bậc trung gian (assist 'stairs')
 # + câu đố 1, hành lang 3 rìu lệch 1/3 chu kỳ, bãi ngập gai đi trên bệ một chiều, cầu dẫn cao (thang) gãy nhịp có
 # bục sụp, Knight ép tinh anh giữa 2 tháp tên, câu đố 2 bắn bia qua dưới xà rìu -> đấu trường Unmaker bậc 2
 # ======================================================================
 def level6():
-    L = Level('Level6', 'LEVEL 6', 'Drowned Aqueduct', 'Level1', True, 'Unmaker', (92.0, 112.0),
+    L = Level('Level6', 'LEVEL 6', 'Drowned Aqueduct', 'Level7', False, 'Unmaker', (92.0, 112.0),
               min_x=-210.0, max_x=120.0, max_h=16.0, theme='L3', boss_tier=2, coin_mult=6.0)
     L.start(-208)
     # --- nền chính ---
@@ -817,6 +817,282 @@ def level6():
     L.put('Pot', 84.5)
     L.put('Crate', 85.7)
     L.beat(102, 'BOSS Unmaker bậc 2 (cột đá)')
+    L.exit(116)
+    L.beat(116, 'EXIT')
+    return L
+
+
+# ======================================================================
+# LEVEL 7 — "Void Spire" (~300u): leo dọc 3 tầng (0 / 7–9 / 13), sàn chính đổi cao độ liên tục — 2 lần leo tháp
+# (thang 0 -> 7, bật tường 7 -> 13), cầu gãy bục sụp ở độ cao 9 và 13 có tháp tên bắn vào, câu đố 1 bắn từ bậc trên
+# xuống bia trên khối treo, câu đố 2 leo 3 bệ một chiều để bắn qua mái, Knight ép tinh anh, lần leo thứ 3 (thang lên 7,
+# rìu trên gờ 5) -> đấu trường Unmaker bậc 3
+# ======================================================================
+def level7():
+    L = Level('Level7', 'LEVEL 7', 'Void Spire', 'Level8', False, 'Unmaker', (92.0, 112.0),
+              min_x=-180.0, max_x=120.0, max_h=18.0, theme='L3', boss_tier=3, coin_mult=6.5)
+    L.start(-178)
+    # --- nền chính ---
+    L.ground(-180, -152)                          # chân tháp: hũ, Stalker, gai sóng, khiên
+    L.ground(-152, -140, 7.0, assist='ladder')    # tháp 1 tầng 2 (thang)
+    L.ground(-140, -126, 13.0, assist='walljump') # tháp 1 đỉnh (bật tường): đền 1
+    L.ground(-126, -120, 11.0)                    # bậc xuống
+    L.ground(-120, -100, 9.0)                     # hành lang tầng 2: nhện, khiên, tự nổ
+    #                                               cầu gãy -100..-90 (10) ở độ cao 9 + 3 bục sụp
+    L.ground(-90, -80, 9.0)                       # tháp tên + đền 2
+    L.ground(-80, -72, 6.0)                       # bậc xuống (bom): chỗ bắn bia 1
+    L.ground(-72, -68, 3.0)
+    L.ground(-68, -44)                            # khối treo + bia 1, cổng 1, đền 3
+    L.ground(-44, -34, 7.0, assist='ladder')      # tháp 2 tầng 2 (thang)
+    L.ground(-34, -22, 13.0, assist='walljump')   # tháp 2 đỉnh (bật tường)
+    #                                               cầu gãy -22..-14 (8) ở độ cao 13 + 2 bục sụp
+    L.ground(-14, -8, 11.0)                       # tháp tên
+    L.ground(-8, -2, 8.0)                         # đền 4
+    L.ground(-2, 4, 5.0)                          # bậc xuống
+    L.ground(4, 10, 3.0)
+    L.ground(10, 54)                              # Knight tinh anh, nhện, câu đố 2 (3 bệ + mái), đền 5
+    L.ground(54, 62, 7.0, assist='ladder')        # tháp 3 (thang)
+    L.ground(62, 70, 5.0)                         # gờ rìu
+    L.ground(70, 76, 3.0)
+    L.ground(76, 120)                             # đền 6, đấu trường Unmaker, cổng ra
+
+    # ---- ĐOẠN 1: hũ, Stalker -> gai sóng 3 -> khiên -> tháp 1: thang lên 7 (bom) -> bật tường lên 13 ----
+    L.beat(-172, 'A hũ + Stalker')
+    L.put('Pot', -175)
+    L.put('Crate', -173.8)
+    L.put('Stalker', -170, elite=0.4)
+    L.beat(-164, 'B gai sóng 3')
+    for i, x in enumerate((-165, -164, -163)):
+        L.put('SpikeTrap', x, phase=0.5 * i)
+    L.put('Shieldbearer', -158, elite=0.4)
+    L.beat(-149, 'C tháp 1: thang + bật tường')
+    L.ladder(-152.6, 0, 7.8)
+    L.put('Bomber', -149, on=7.0, elite=0.4)
+    L.block(-145, -143, 13.0, 9.2)                # trụ treo bật tường, cách vách 3
+    L.put('CheckpointShrine', -137, on=13.0)
+    L.beat(-137, 'CP1')
+    # ---- ĐOẠN 2: Stalker trên đỉnh -> bậc xuống 11 / 9 -> hành lang tầng 2 (nhện dưới xà, khiên, tự nổ) -> cầu gãy ----
+    L.put('Stalker', -130, on=13.0, elite=0.4)
+    L.put('Pot', -128, on=13.0)
+    L.beat(-114, 'D hành lang tầng 2')
+    L.block(-118, -113, 12.6, 12.3)               # xà treo nhện
+    L.put('Spider', -115.5, on=9.0, h=3.0, elite=0.4)
+    L.put('Shieldbearer', -109, on=9.0, elite=0.45)
+    L.put('ExplosiveBarrel', -107.8, on=9.0)
+    L.put('Exploder', -104, on=9.0, elite=0.45)
+    L.beat(-98, 'E cầu gãy cao 9 + tháp tên')
+    for x in (-97.0, -94.0, -91.0):
+        L.put('CrumblePlatform', x, on=9.4)
+    L.put('ArrowTurret', -89.4, on=9.0, facing=-1)   # bắn vào bục sụp
+    L.put('CheckpointShrine', -85, on=9.0)
+    L.beat(-85, 'CP2')
+    # ---- ĐOẠN 3: bậc xuống 6 (bom) -> câu đố 1: bia trên khối treo, chỉ bắn thấy từ bậc 6 -> Axeman gác cổng ----
+    L.put('Bomber', -76, on=6.0, elite=0.45)
+    L.beat(-69, 'F bia trên khối treo / cổng 1')
+    L.block(-66, -63, 6.0, 2.2)                   # khối treo (đi dưới được): dưới đất / bậc 3 bị che
+    L.put('BowTarget', -64.5, on=6.0, h=0.6, links=['gate1'])
+    L.put('SpikeTrap', -65.5)
+    L.put('SpikeTrap', -63.5, phase=1.4)
+    L.put('Axeman', -60.5, elite=0.45)
+    L.put('Gate', -58, pid='gate1')
+    L.block(-58.5, -57.5, 16.0, 3.0)
+    L.put('CheckpointShrine', -54)
+    L.beat(-54, 'CP3')
+    # ---- ĐOẠN 4: khiên + TNT + tự nổ -> tháp 2: thang lên 7 (Stalker) -> bật tường lên 13 (bom) -> cầu gãy cao 13 ----
+    L.beat(-49, 'G khiên + TNT + tự nổ')
+    L.put('Shieldbearer', -51, elite=0.45)
+    L.put('ExplosiveBarrel', -49.8)
+    L.put('Exploder', -47, elite=0.45)
+    L.beat(-38, 'H tháp 2: thang + bật tường')
+    L.ladder(-44.6, 0, 7.8)
+    L.put('Stalker', -41, on=7.0, elite=0.45)
+    L.block(-39, -37, 13.0, 9.2)
+    L.put('Bomber', -29, on=13.0, elite=0.45)
+    L.put('HealthPickup', -25, on=13.0, h=0.5)
+    L.beat(-18, 'I cầu gãy cao 13')
+    for x in (-19.5, -16.5):
+        L.put('CrumblePlatform', x, on=12.4)
+    L.put('ArrowTurret', -13.4, on=11.0, facing=-1)
+    L.put('CheckpointShrine', -5, on=8.0)
+    L.beat(-5, 'CP4')
+    # ---- ĐOẠN 5: tự nổ trên bậc -> Knight ép tinh anh + TNT -> Axeman -> nhện -> câu đố 2: leo 3 bệ, bắn qua mái ----
+    L.put('Exploder', 1, on=5.0, elite=0.5)
+    L.beat(16, 'J Knight tinh anh + TNT')
+    L.put('Knight', 16, force_elite=True)
+    L.put('ExplosiveBarrel', 17.2)
+    L.put('Axeman', 21, elite=0.5)
+    L.block(24, 29, 4.4, 3.3)
+    L.put('Spider', 26.5, h=3.0, elite=0.5)
+    L.beat(31, 'K 3 bệ, bắn qua mái / cổng 2')
+    L.platform(30, 33, 1.8)
+    L.platform(32, 36, 3.6)
+    L.platform(35, 38, 5.4)
+    L.put('Stalker', 34, on=3.6, elite=0.5)
+    L.put('SpikeTrap', 36.5)
+    L.put('SpikeTrap', 37.5, phase=1.4)
+    L.block(38, 43.5, 4.2, 3.3)                   # mái thấp: dưới đất không bắn thấy bia
+    L.put('Spider', 40.5, h=3.0, elite=0.5)
+    L.put('BowTarget', 44, h=7.0, links=['gate2'])   # treo cao trên vách cổng
+    L.put('Gate', 45, pid='gate2')
+    L.block(44.5, 45.5, 16.0, 3.0)
+    L.put('CheckpointShrine', 48)
+    L.beat(48, 'CP5')
+    # ---- ĐOẠN 6: khiên -> tháp 3: thang lên 7 (bom) -> gờ rìu 5 -> Axeman trên bậc 3 -> Knight ----
+    L.put('Shieldbearer', 51, elite=0.5)
+    L.beat(58, 'L tháp 3 + bom')
+    L.ladder(53.4, 0, 7.8)
+    L.put('Bomber', 58, on=7.0, elite=0.5)
+    L.beat(66, 'M rìu trên gờ')
+    L.put('Pendulum', 66, on=5.0, h=3.4)
+    L.block(64.8, 67.2, 5.0 + 3.8, 5.0 + 3.4)
+    L.put('Axeman', 73, on=3.0, elite=0.5)
+    L.put('Knight', 79, elite=0.5)
+    L.put('CheckpointShrine', 82)
+    L.beat(82, 'CP6')
+    L.put('Pot', 84.5)
+    L.put('Crate', 85.7)
+    L.beat(102, 'BOSS Unmaker bậc 3 (cột đá)')
+    L.exit(116)
+    L.beat(116, 'EXIT')
+    return L
+
+
+# ======================================================================
+# LEVEL 8 — "Throne of Ash" (~340u, màn cuối Act II): 3 đoạn ôn tập Act II — mỏ tro (miệng mỏ bậc thang, hầm tự nổ
+# + TNT, giếng thang + bật tường), cầu dẫn (vực bục sụp giữa 2 tháp tên chéo + câu đố 1, vòm nhện dưới bệ, hành lang
+# 3 rìu), tháp (thang lên 9, bật tường lên 15, bục sụp xuống) -> mini-boss Knight ép tinh anh trong vòng gai ->
+# câu đố 2 (bia trên "ngai" treo, leo 3 bệ) -> đấu trường Demon bậc 4
+# ======================================================================
+def level8():
+    L = Level('Level8', 'LEVEL 8', 'Throne of Ash', 'Level1', True, 'Demon', (92.0, 112.0),
+              min_x=-220.0, max_x=120.0, max_h=18.0, theme='L4', boss_tier=4, coin_mult=7.0)
+    L.start(-218)
+    # --- nền chính ---
+    L.ground(-220, -196)                          # khởi động, gai sóng
+    L.ground(-196, -191, 2.0)                     # miệng mỏ: bậc lên
+    L.ground(-191, -186, 4.0)
+    L.ground(-186, -178, 6.0)                     # đỉnh miệng mỏ: bom + tháp tên
+    L.ground(-178, -173, 4.0)
+    L.ground(-173, -168, 2.0)
+    L.ground(-168, -140)                          # đền 1, hầm tự nổ
+    L.ground(-140, -130, 7.0, assist='ladder')    # giếng mỏ tầng 1 (thang)
+    L.ground(-130, -118, 13.0, assist='walljump') # giếng mỏ tầng 2 (bật tường)
+    L.ground(-118, -112, 10.0)                    # bậc xuống
+    L.ground(-112, -106, 7.0)                     # đền 2
+    L.ground(-106, -95, 3.0)                      # Stalker trước vực
+    #                                               vực -95..-88 (7) + 2 bục sụp, 2 tháp tên chéo
+    L.ground(-88, -30, 3.0)                       # câu đố 1, vòm nhện, đền 3, hành lang 3 rìu
+    L.ground(-30, -20, 9.0, assist='ladder')      # tháp tầng 2 (thang)
+    L.ground(-20, -8, 15.0, assist='walljump')    # tháp đỉnh (bật tường): đền 4
+    L.ground(-8, -2, 12.0)                        # bậc xuống
+    L.ground(-2, 4, 9.0)
+    #                                               vực 4..11 ở độ cao 9 + 2 bục sụp xuống dần
+    L.ground(11, 17, 6.0)                         # tháp tên
+    L.ground(17, 23, 3.0)
+    L.ground(23, 120)                             # đền 5, vòng gai mini-boss, câu đố 2, đền 6, đấu trường Demon, cổng ra
+
+    # ---- ĐOẠN 1 (ôn mỏ tro): lính, gai sóng, Axeman -> miệng mỏ bậc thang (bom + tháp tên) ----
+    L.beat(-212, 'A hũ + lính')
+    L.put('Pot', -215)
+    L.put('Crate', -213.8)
+    L.put('MeleeEnemy', -211, elite=0.45)
+    L.beat(-204, 'B gai sóng 3')
+    for i, x in enumerate((-205, -204, -203)):
+        L.put('SpikeTrap', x, phase=0.5 * i)
+    L.put('Axeman', -199, elite=0.45)
+    L.beat(-182, 'C miệng mỏ: bom + tháp tên')
+    L.put('Bomber', -182, on=6.0, elite=0.45)
+    L.put('ArrowTurret', -179.5, on=6.0, facing=-1)
+    L.put('CheckpointShrine', -164)
+    L.beat(-164, 'CP1')
+    # ---- hầm sập: nhện + cặp tự nổ + TNT -> giếng mỏ: thang lên 7 -> bật tường lên 13 (bom) -> bậc xuống (tự nổ) ----
+    L.beat(-151, 'D hầm: nhện + cặp tự nổ + TNT')
+    L.ladder(-160.6, 0, 5.0)                      # thang lên mái hầm (thưởng)
+    L.block(-160, -142, 4.4, 3.3)                 # mái hầm (trần thấp)
+    L.put('HealthPickup', -151, on=4.4, h=0.5)
+    L.put('Spider', -157, h=3.0, elite=0.45)
+    L.put('Exploder', -152, elite=0.45)
+    L.put('Exploder', -149.5, elite=0.45)
+    L.put('Spider', -146, h=3.0, elite=0.45)
+    L.put('ExplosiveBarrel', -144)
+    L.beat(-135, 'E giếng mỏ: thang + bật tường')
+    L.ladder(-140.6, 0, 7.8)
+    L.block(-135, -133, 13.0, 9.2)                # trụ treo bật tường, cách vách 3
+    L.put('Bomber', -124, on=13.0, elite=0.45)
+    L.put('Exploder', -115, on=10.0, elite=0.45)
+    L.put('CheckpointShrine', -110, on=7.0)
+    L.beat(-110, 'CP2')
+    # ---- ĐOẠN 2 (ôn cầu dẫn): Stalker -> vực bục sụp giữa 2 tháp tên chéo + câu đố 1 (bia bên kia vực) ----
+    L.put('Stalker', -101, on=3.0, elite=0.5)
+    L.beat(-92, 'F bục sụp + tháp tên chéo / bia bên kia vực')
+    L.put('ArrowTurret', -97.5, on=3.0, facing=1)     # bờ trái bắn theo lưng
+    for x in (-93.0, -90.0):
+        L.put('CrumblePlatform', x, on=3.4)
+    L.put('ArrowTurret', -87.4, on=3.0, facing=-1)    # bờ phải bắn trước mặt
+    L.put('BowTarget', -85.8, on=3.0, h=1.5, links=['gate1'])   # bắn từ mép vực trước khi nhảy
+    L.put('Gate', -83, on=3.0, pid='gate1')
+    L.block(-83.5, -82.5, 16.0, 6.0)              # tường trên cổng
+    # ---- vòm cầu dẫn: khiên -> 2 nhện dưới bệ một chiều, Stalker trên bệ -> đền 3 -> hành lang 3 rìu -> khiên + Axeman ----
+    L.put('Shieldbearer', -80, on=3.0, elite=0.5)
+    L.put('ExplosiveBarrel', -78.8, on=3.0)
+    L.beat(-75, 'G vòm nhện + Stalker')
+    L.platform(-78, -75.5, 4.8)
+    L.platform(-76, -66, 6.6)
+    L.put('Spider', -73, on=3.0, h=3.0, elite=0.5)
+    L.put('Spider', -68.5, on=3.0, h=3.0, elite=0.5)
+    L.put('Stalker', -71, on=6.6, elite=0.5)
+    L.put('CheckpointShrine', -64, on=3.0)
+    L.beat(-64, 'CP3')
+    L.beat(-56.5, 'H hành lang 3 rìu')
+    L.block(-61.7, -51.3, 3.0 + 3.8, 3.0 + 3.4)   # dầm treo 3 rìu
+    for x, ph in ((-60.5, 0.0), (-56.5, 1.06), (-52.5, 2.11)):
+        L.put('Pendulum', x, on=3.0, h=3.4, phase=ph)
+    L.put('Shieldbearer', -46, on=3.0, elite=0.5)
+    L.put('Axeman', -42, on=3.0, elite=0.5)
+    # ---- ĐOẠN 3 (ôn tháp): lính -> thang lên 9 (Stalker) -> bật tường lên 15 (bom) -> bậc xuống -> bục sụp xuống dần ----
+    L.put('MeleeEnemy', -35, on=3.0, elite=0.5)
+    L.beat(-25, 'I tháp: thang + bật tường lên 15')
+    L.ladder(-30.6, 3.0, 9.8)
+    L.put('Stalker', -27.5, on=9.0, elite=0.5)
+    L.block(-25, -23, 15.0, 11.2)                 # trụ treo bật tường
+    L.put('Bomber', -16, on=15.0, elite=0.5)
+    L.put('CheckpointShrine', -11, on=15.0)
+    L.beat(-11, 'CP4')
+    L.beat(7.5, 'J bục sụp xuống dần + tháp tên')
+    L.put('CrumblePlatform', 6, on=8.4)
+    L.put('CrumblePlatform', 9, on=7.6)
+    L.put('Exploder', 13.5, on=6.0, elite=0.5)
+    L.put('ArrowTurret', 16.4, on=6.0, facing=-1)
+    L.put('CheckpointShrine', 28)
+    L.beat(28, 'CP5')
+    # ---- ĐOẠN 4: mini-boss — Knight ép tinh anh trên sàn bọc gai hai đầu ----
+    L.beat(39, 'K MINI-BOSS Knight tinh anh (vòng gai)')
+    L.put('SpikeTrap', 31)
+    L.put('SpikeTrap', 32, phase=1.4)
+    L.put('Knight', 39, force_elite=True)
+    L.put('SpikeTrap', 46)
+    L.put('SpikeTrap', 47, phase=1.4)
+    # ---- ĐOẠN 5: câu đố 2 — leo 3 bệ (bom) bắn bia trên "ngai" treo -> Axeman, khiên, Knight ----
+    L.beat(58, 'L 3 bệ -> bia trên ngai / cổng 2')
+    L.platform(51, 54, 1.8)
+    L.platform(53, 58, 3.6)
+    L.platform(57, 59.5, 5.4)
+    L.put('Bomber', 55.5, on=3.6, elite=0.55)
+    L.block(60, 64, 7.0, 2.2)                     # "ngai" treo (đi dưới được): dưới đất bị chính khối che
+    L.put('BowTarget', 62, on=7.0, h=0.6, links=['gate2'])
+    L.put('SpikeTrap', 61)
+    L.put('SpikeTrap', 63, phase=1.4)
+    L.put('Gate', 68, pid='gate2')
+    L.block(67.5, 68.5, 16.0, 3.0)
+    L.beat(72, 'M Axeman, khiên, Knight')
+    L.put('Axeman', 72, elite=0.55)
+    L.put('Shieldbearer', 75, elite=0.55)
+    L.put('Knight', 78, elite=0.55)
+    L.put('CheckpointShrine', 82)
+    L.beat(82, 'CP6')
+    L.put('Pot', 84.5)
+    L.put('Crate', 85.7)
+    L.beat(102, 'BOSS Demon bậc 4 (cột đá)')
     L.exit(116)
     L.beat(116, 'EXIT')
     return L
@@ -1254,7 +1530,7 @@ def main():
     print('Tầm nhảy: v=%.0f g=%.2f => đỉnh %.3f (bậc tối đa %.1f); xa cùng độ cao %.2f (hố tối đa %.1f); '
           'xa khi lên %.1f: %.2f (tin %.0f%%)' % (JUMP_SPEED, GRAVITY, JUMP_APEX, MAX_STEP, jump_reach(0), MAX_JUMP_GAP,
                                                MAX_STEP, jump_reach(MAX_STEP), REACH_MARGIN * 100))
-    for L in (level1(), level2(), level3(), level4(), level5(), level6()):
+    for L in (level1(), level2(), level3(), level4(), level5(), level6(), level7(), level8()):
         errs = validate(L.d, KEYS)
         if L.teach:
             errs += check_intro(L)

@@ -4,12 +4,12 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// Màn Level1..Level6 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
+// Màn Level1..Level8 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
 // mọi placement đứng trên nền / trong biên, checkpoint trước boss, cổng có bia, hố nhảy qua được,
 // bệ / đồ đều nhảy tới được, quái đứng chỗ trống, bia bắn được, đấu trường boss dựng bằng code ~20u.
 public class LevelLayoutTests
 {
-    private static readonly string[] LevelIds = { "Level1", "Level2", "Level3", "Level4", "Level5", "Level6" };
+    private static readonly string[] LevelIds = { "Level1", "Level2", "Level3", "Level4", "Level5", "Level6", "Level7", "Level8" };
 
     private static LevelLayout Load(string id)
     {
@@ -91,9 +91,9 @@ public class LevelLayoutTests
     [Test]
     public void Levels_ChainInOrder_LastIsFinal_AndLoops()
     {
-        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker", "Demon", "Unmaker" };
+        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker", "Demon", "Unmaker", "Unmaker", "Demon" };
         var levels = LevelProgress.Levels;
-        Assert.AreEqual(6, levels.Length);
+        Assert.AreEqual(8, levels.Length);
         for (int i = 0; i < levels.Length; i++)
         {
             var layout = Load(levels[i]);
@@ -356,6 +356,27 @@ public class LevelLayoutTests
         Assert.AreEqual(2, l6.bossTier);
         Assert.AreEqual("Level5", l4.nextScene, "Void ở Level4 rồi sang Act II");
         Assert.IsFalse(l4.finalLevel);
+    }
+
+    // LV-09: Level7 / Level8 nối tiếp Act II — nhiều quái + tinh anh hơn, boss bậc cao nhất ở màn cuối
+    [Test]
+    public void ActTwo_Level7And8_ClimbFurther()
+    {
+        var l6 = Load("Level6"); var l7 = Load("Level7"); var l8 = Load("Level8");
+        int Enemies(LevelLayout l) => l.placements.Count(p => EnemyKeysForTest.Contains(p.key));
+        float Elite(LevelLayout l) => (float)l.placements.Where(p => EnemyKeysForTest.Contains(p.key))
+            .Average(p => p.forceElite ? 1f : Mathf.Max(0f, p.eliteChance));
+        Assert.Greater(Enemies(l7), Enemies(l6));
+        Assert.Greater(Enemies(l8), Enemies(l7));
+        Assert.Greater(Elite(l7), Elite(l6) - 0.02f);
+        Assert.Greater(Elite(l8), Elite(l7) - 0.02f);
+        Assert.AreEqual(3, l7.bossTier);
+        Assert.AreEqual(4, l8.bossTier);
+        Assert.AreEqual("Level7", l6.nextScene);
+        Assert.IsFalse(l6.finalLevel);
+        Assert.AreEqual("Level8", l7.nextScene);
+        Assert.IsTrue(l8.finalLevel, "Level8 = màn cuối");
+        Assert.Greater(l8.maxX - l8.minX, l7.maxX - l7.minX - 40f);
     }
 
     private static readonly string[] EnemyKeysForTest =

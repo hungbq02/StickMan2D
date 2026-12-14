@@ -77,6 +77,7 @@ public class CoinEconomyTests
         for (int i = 1; i < perLevel.Length; i++)
             Assert.Greater(perLevel[i], perLevel[i - 1], $"{LevelProgress.Levels[i]} nhiều xu hơn màn trước");
         Assert.GreaterOrEqual(run, shrine + buySets + oneSetToLv3 - 300, "1 lượt ≈ đủ phần lớn nâng cấp đền + mua bộ + 1 bộ cấp 3");
-        Assert.LessOrEqual(run, 1600f, "không thừa xu tới mức nâng hết mọi thứ trong 1 lượt");
+        int allSetLevels = GearInventory.Offers.Length * GearInventory.CoinsPerLevel * (1 + 2 + 3 + 4);
+        Assert.LessOrEqual(run, 0.6f * (shrine + buySets + allSetLevels), "không thừa xu tới mức nâng hết mọi thứ trong 1 lượt");
     }
 }
