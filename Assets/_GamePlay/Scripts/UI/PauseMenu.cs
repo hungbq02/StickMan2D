@@ -51,11 +51,13 @@ public class PauseMenu : MonoBehaviour
             UiKit.AddIcon(toMenu, skin.home);
         }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // bản test: xem thử trang bị (EQ-02) trên điện thoại — chưa có cửa hàng / kho đồ
+        // bản test: đổi bộ trang bị + cấp (EQ-02 / EQ-04) trên điện thoại — chưa có cửa hàng / kho đồ (EQ-05 / EQ-06)
         UnityEngine.UI.Button gearButton = null;
-        gearButton = UiKit.Button(dim.rectTransform, "BtnGear", "GEAR: " + GearSelection.DisplayName, new Vector2(0f, 1f),
-            new Vector2(200f, -80f), new Vector2(340f, 100f),
-            () => { GearSelection.Cycle(); UiKit.LabelOf(gearButton).text = "GEAR: " + GearSelection.DisplayName; }, font, 44f);
+        gearButton = UiKit.Button(dim.rectTransform, "BtnGear", "GEAR: " + GearSelection.Describe(), new Vector2(0f, 1f),
+            new Vector2(340f, -80f), new Vector2(620f, 100f),
+            () => { GearSelection.Cycle(); UiKit.LabelOf(gearButton).text = "GEAR: " + GearSelection.Describe(); }, font, 30f);
+        UiKit.Button(dim.rectTransform, "BtnGearLevel", "LV+", new Vector2(0f, 1f), new Vector2(740f, -80f), new Vector2(150f, 100f),
+            () => { GearSelection.SetLevel(GearSelection.Level % GearBonus.MaxLevel + 1); UiKit.LabelOf(gearButton).text = "GEAR: " + GearSelection.Describe(); }, font, 36f);
 #endif
         menu.panel.SetActive(false);
         return menu;

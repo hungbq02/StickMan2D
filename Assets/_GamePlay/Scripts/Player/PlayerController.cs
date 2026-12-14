@@ -56,22 +56,28 @@ public class PlayerController : MonoBehaviour
     public static System.Func<IUpgradeStore> UpgradeStoreFactory = () => new SaveGameUpgradeStore();
     private int baseMaxHealth;
 
+    // Máu tối đa = gốc + nâng cấp (UP-01) + bộ trang bị (EQ-04)
+    private int TargetMaxHealth => baseMaxHealth + Upgrades.BonusMaxHealth + GearSelection.Bonus.MaxHealth;
+
     // Mua thêm máu tối đa: nâng trần + hồi đúng phần vừa thêm
-    private void ApplyHealthUpgrade()
+    private void ApplyHealthUpgrade() => ApplyMaxHealth(true);
+
+    // Đổi bộ / cấp bộ: chỉ đổi trần, giữ máu hiện tại (kẹp ≤ trần mới) — không hồi, chặn lách hồi máu
+    private void ApplyMaxHealth(bool healAdded)
     {
-        if (Health == null) return;
-        int newMax = baseMaxHealth + Upgrades.BonusMaxHealth;
+        if (Health == null || Upgrades == null) return;
+        int newMax = TargetMaxHealth;
         int added = newMax - Health.Max;
         if (added == 0) return;
         Health.SetMaxHealth(newMax, false);
-        if (added > 0) Health.Heal(added);
+        if (added > 0 && healAdded) Health.Heal(added);
     }
 
     /// <summary>Damage đòn của player sau nâng cấp (UP-01) và bùa sức mạnh.</summary>
     public int ModifyDamage(int damage)
     {
         if (damage <= 0) return damage;
-        float upgraded = Upgrades != null ? damage * Upgrades.DamageMultiplier : damage;
+        float upgraded = (Upgrades != null ? damage * Upgrades.DamageMultiplier : damage) * GearSelection.Bonus.DamageMultiplier;
         return Power.Apply(Mathf.Max(damage, Mathf.RoundToInt(upgraded)), Time.time);
     }
     public DamageBuff Power { get; } = new DamageBuff();
@@ -146,11 +152,14 @@ public class PlayerController : MonoBehaviour
         if (Health != null)
         {
             baseMaxHealth = Health.Max;
-            Health.SetMaxHealth(baseMaxHealth + Upgrades.BonusMaxHealth);
+            Health.SetMaxHealth(TargetMaxHealth); // đầu màn đầy máu, gồm cả máu của bộ đang mặc
         }
         Upgrades.Changed += ApplyHealthUpgrade;
         Parry = GetComponent<PlayerParry>();
         if (Parry == null) Parry = gameObject.AddComponent<PlayerParry>(); // đỡ đòn (CB-20), không cần sửa scene
+        GearCombat gearCombat = GetComponent<GearCombat>();
+        if (gearCombat == null) gearCombat = gameObject.AddComponent<GearCombat>(); // chỉ số bộ trang bị (EQ-04)
+        if (Damageable != null) Damageable.SetModifier(gearCombat);
 
         originalSizeCollider = Collider.size;
         originalOffsetCollider = Collider.offset;
@@ -181,6 +190,7 @@ public class PlayerController : MonoBehaviour
         SkinFxKind fx = set != null ? set.fx : SkinFxKind.None;
         if (skinFx == null && fx != SkinFxKind.None) skinFx = gameObject.AddComponent<SkinFx>();
         if (skinFx != null) skinFx.Configure(fx);
+        ApplyMaxHealth(false);
     }
 
     private void OnDestroy()
@@ -296,11 +306,16 @@ public class PlayerController : MonoBehaviour
         Damageable.SetInvulnerable(stats.invincibilityDuration);
     }
 
+    public const float IronNoFlinchRatio = 0.05f;
+
     private void HandleDamaged(int damage, AttackData data)
     {
         if (!isActiveAndEnabled || stateMachine.CurrentState == null || IsDead) return;
         Damageable.SetInvulnerable(stats.invincibilityDuration);
         Haptics.Pulse(40);
+        // Iron: đòn nhỏ (≤ 5% máu tối đa, không choáng) không làm khựng — lối chơi đứng đánh
+        if (GearSelection.Bonus.DamageTakenMultiplier < 1f && data.effectType != AttackEffect.Stun
+            && damage <= Health.Max * IronNoFlinchRatio) return;
         stateMachine.ChangeState(States.Hurt);
     }
 

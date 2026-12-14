@@ -10,6 +10,8 @@ public class UpgradeStoreIsolation
     private System.Action<int> saveUnlocked;
     private System.Func<string, bool> isSeen;
     private System.Action<string> markSeen;
+    private string gear;
+    private int gearLevel;
 
     public static int Unlocked = 1;
     public static readonly System.Collections.Generic.HashSet<string> SeenHints = new System.Collections.Generic.HashSet<string>();
@@ -27,6 +29,11 @@ public class UpgradeStoreIsolation
         markSeen = TutorialHints.MarkSeen;
         TutorialHints.IsSeen = SeenHints.Contains;
         TutorialHints.MarkSeen = id => SeenHints.Add(id);
+        // bộ trang bị đang mặc trên máy (PlayerPrefs) không được làm lệch damage / máu của test khác
+        gear = GearSelection.CurrentId;
+        gearLevel = GearSelection.Level;
+        GearSelection.Set("");
+        GearSelection.SetLevel(1);
     }
 
     [OneTimeTearDown]
@@ -37,5 +44,7 @@ public class UpgradeStoreIsolation
         LevelProgress.SaveUnlocked = saveUnlocked;
         TutorialHints.IsSeen = isSeen;
         TutorialHints.MarkSeen = markSeen;
+        GearSelection.Set(gear);
+        GearSelection.SetLevel(gearLevel);
     }
 }

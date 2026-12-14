@@ -78,6 +78,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         }
         attack.sourceTeam = player.Damageable != null ? player.Damageable.Team : Team.Player;
         attack.damage = player.ModifyDamage(attack.damage); // nâng cấp + bùa sức mạnh
+        GearCombat.ApplyTo(ref attack); // chí mạng / Burn của bộ trang bị (EQ-04)
 
         BowTuning t = weapon.bow;
         Vector2 velocity = direction.normalized * BowMath.Speed(charge, t);
@@ -180,6 +181,7 @@ public class PlayerAnimationAttack : MonoBehaviour
         attackInfo = new AttackData(attackDataSO, player.transform.position);
         attackInfo.sourceTeam = player.Damageable != null ? player.Damageable.Team : Team.Player;
         attackInfo.damage = player.ModifyDamage(attackInfo.damage); // nâng cấp + bùa sức mạnh
+        GearCombat.ApplyTo(ref attackInfo); // chí mạng / Burn của bộ trang bị (EQ-04)
         return true;
     }
 }

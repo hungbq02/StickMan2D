@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9cbf30dce824b5d96a72106e3136ecd, type: 3}
+  m_Name: GearStats
+  m_EditorClassIdentifier: 
+  rows:
+  - setId: iron
+    maxHealth: 30
+    maxHealthPerLevel: 10
+    damageTaken: 0.15
+    damageTakenPerLevel: 0.03
+    damage: 0
+    damagePerLevel: 0
+    burnChance: 0
+    burnChancePerLevel: 0
+    burnDuration: 0
+    critChance: 0
+    critChancePerLevel: 0
+    critMultiplier: 0
+    critMultiplierPerLevel: 0
+    lifesteal: 0
+    lifestealPerLevel: 0
+  - setId: ember
+    maxHealth: 0
+    maxHealthPerLevel: 0
+    damageTaken: 0
+    damageTakenPerLevel: 0
+    damage: 0.15
+    damagePerLevel: 0.04
+    burnChance: 0.2
+    burnChancePerLevel: 0.05
+    burnDuration: 3
+    critChance: 0
+    critChancePerLevel: 0
+    critMultiplier: 0
+    critMultiplierPerLevel: 0
+    lifesteal: 0
+    lifestealPerLevel: 0
+  - setId: void
+    maxHealth: 0
+    maxHealthPerLevel: 0
+    damageTaken: 0
+    damageTakenPerLevel: 0
+    damage: 0
+    damagePerLevel: 0
+    burnChance: 0
+    burnChancePerLevel: 0
+    burnDuration: 0
+    critChance: 0.1
+    critChancePerLevel: 0.02
+    critMultiplier: 0.2
+    critMultiplierPerLevel: 0.1
+    lifesteal: 0.05
+    lifestealPerLevel: 0.01

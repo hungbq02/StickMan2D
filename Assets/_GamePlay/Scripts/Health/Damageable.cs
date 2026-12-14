@@ -42,6 +42,9 @@ public class Damageable : MonoBehaviour, IDamageable
         invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + duration);
     }
 
+    private IDamageModifier modifier;
+    public void SetModifier(IDamageModifier damageModifier) => modifier = damageModifier;
+
     public void AddBlocker(IDamageBlocker blocker)
     {
         if (!blockers.Contains(blocker)) blockers.Add(blocker);
@@ -75,11 +78,13 @@ public class Damageable : MonoBehaviour, IDamageable
         }
 
         int finalDamage = attackData.FinalDamage;
+        if (modifier != null) finalDamage = modifier.ModifyIncoming(finalDamage, attackData);
+        int before = health.Current;
         health.TakeDamage(finalDamage);
 
         // Popup, knockback, effect... nghe OnDamaged (vd: DamagePopupSpawner)
         OnDamaged?.Invoke(finalDamage, attackData);
-        AnyDamaged?.Invoke(this, attackData, finalDamage);
+        AnyDamaged?.Invoke(this, attackData, before - health.Current); // máu THẬT bị trừ (không tính phần thừa khi chết)
         Sfx.Play(attackData.isCritical ? SfxId.HitCrit : SfxId.HitFlesh, transform.position);
     }
 }
