@@ -84,7 +84,7 @@ Mục tiêu: mỗi yếu tố gặp **một lần riêng lẻ** ở chỗ an to�
 
 ## 4. Level 2 — "Fortress Ascent" (x −96 → 68.5, ~165 u)
 
-Mục tiêu: khó hơn Level 1 — **ghép** các yếu tố Level 1 đã dạy (không còn đoạn giới thiệu riêng lẻ), thêm quái nặng (Axeman, Knight ép tinh anh, Stalker), leo cao (thang, bật tường, bệ một chiều 2 tầng), 1 câu đố bia/cổng, tinh anh 15–30%, kết thúc Unmaker. Bầu trời bộ L2, nền tô ấm.
+Mục tiêu: khó hơn Level 1 — **ghép** các yếu tố Level 1 đã dạy (không còn đoạn giới thiệu riêng lẻ), thêm quái nặng (Axeman, Knight thường làm mini-boss, Stalker), leo cao (thang, bật tường, bệ một chiều 2 tầng), 1 câu đố bia/cổng, tinh anh 15–30%, kết thúc Unmaker. Bầu trời bộ L2, nền tô ấm.
 
 | Beat | x | Nội dung |
 |---|---|---|
@@ -100,7 +100,7 @@ Mục tiêu: khó hơn Level 1 — **ghép** các yếu tố Level 1 đã dạy 
 | **CP2** | −18.5 | |
 | H | −17.5…−7 | Thang lên **mái hầm (5.0)**: bình máu + hũ (thưởng); dưới mái **hầm nhện** (trần 3.3) + Lính tự nổ |
 | I | −7…1 | Hố 8 + 3 bục sụp, **tháp tên** (x 3.5) bắn ngang qua bục |
-| J | 10 | **Knight ép tinh anh** (mini-boss) trên đất trống |
+| J | 10 | **Knight thường** (mini-boss 220 máu, không tinh anh — LV-06) trên đất trống |
 | K | 13…21.5 | **Bệ một chiều 2 tầng** (1.8 có hũ → 3.6 có Lính ném bom 30%) |
 | L | 23.5…28.5 | Thùng nổ cạnh Stalker (25%), Axeman (25%) |
 | **CP3** | 32.5 | hũ / thùng ở 35.5–36.7 |
@@ -111,13 +111,13 @@ Mục tiêu: khó hơn Level 1 — **ghép** các yếu tố Level 1 đã dạy 
 
 ## 5. Level 3 — "Twilight Ramparts" (x −150 → 98, 248 u ≈ 1.5× Level 2)
 
-Mục tiêu: dài + nhiều tầng hơn Level 2, **2 câu đố bia / cổng**, 4 đền (cách nhau ≤ 55), tinh anh 15–30%, Stalker ép tinh anh, kết thúc Demon. Theme `L3` (bầu trời tím chạng vạng, nền tô tím).
+Mục tiêu: dài + nhiều tầng hơn Level 2, **2 câu đố bia / cổng**, 4 đền (cách nhau ≤ 55), 15 quái, tinh anh 20–30%, Stalker ép tinh anh, kết thúc Demon. Theme `L3` (bầu trời tím chạng vạng, nền tô tím).
 
 | Đoạn | x | Nội dung |
 |---|---|---|
-| 1 | −148…−105.5 | Hũ / thùng, MeleeEnemy, cặp gai lệch nhịp → **tháp thang cao 5** (Lính ném bom trên đỉnh) → bậc 2 → hố 2.5 |
+| 1 | −148…−105.5 | Hũ / thùng, MeleeEnemy, cặp gai lệch nhịp → **tháp thang cao 5** (Lính ném bom trên đỉnh) → bậc 2 có **Axeman** (LV-06) → hố 2.5 |
 | **CP1** | −100 | |
-| 2 | −97…−58 | 4 gai sóng dưới **bệ một chiều 2.0** (đi trên bệ né được) → Khiên thủ + thùng nổ → **câu đố 1**: bệ 1.8 → 3.6 (Lính ném bom) là chỗ duy nhất bắn thấy bia trên mái (5.4; dưới đất mái chặn), 2 gai dưới mái, tháp tên gác cổng |
+| 2 | −97…−58 | 4 gai sóng dưới **bệ một chiều 2.0** (đi trên bệ né được) → Khiên thủ + thùng nổ → **câu đố 1**: bệ 1.8 → 3.6 (Lính ném bom) là chỗ duy nhất bắn thấy bia trên mái (5.4; dưới đất mái chặn), 2 gai dưới mái, tháp tên gác cổng → **Axeman** giữ chân giếng (LV-06) |
 | 3 | −55…−24 | **Giếng bật tường** lên cao nguyên 7 → **CP2** (−45.5) → nhện dưới mái thấp trên cao nguyên → **rìu đôi lệch nửa chu kỳ** ở cuối cao nguyên (xà cao 10.8, không nhảy lên đi tắt) → nhảy xuống |
 | 3b | −24…−2 | Thang lên mái hầm (bình máu) / dưới mái **hầm 2 nhện** → Lính tự nổ → tháp tên ở mép hố **bắn theo lưng** |
 | 4 | −2…9 | **Hố 11** + 3 bục sụp (khe 1.4) |
@@ -129,7 +129,7 @@ Mục tiêu: dài + nhiều tầng hơn Level 2, **2 câu đố bia / cổng**, 
 
 ## 6. Level 4 — "Crimson Keep" (x −180 → 118, 298 u ≈ 1.8× Level 2)
 
-Mục tiêu: khó nhất — quái dày hơn (18 so với 13 ở Level 3, 10 ở Level 2), tinh anh 30–40%, mọi yếu tố ghép đôi, 5 đền, 2 câu đố, Knight ép tinh anh, kết thúc Unmaker → VICTORY. Theme `L4` (bầu trời bụi L2, nền tô đỏ thẫm).
+Mục tiêu: khó nhất — quái dày hơn (18 so với 15 ở Level 3, 11 ở Level 2), tinh anh 30–40%, mọi yếu tố ghép đôi, 5 đền, 2 câu đố, Knight ép tinh anh, kết thúc Unmaker → VICTORY. Theme `L4` (bầu trời bụi L2, nền tô đỏ thẫm).
 
 | Đoạn | x | Nội dung |
 |---|---|---|
@@ -147,6 +147,19 @@ Mục tiêu: khó nhất — quái dày hơn (18 so với 13 ở Level 3, 10 ở
 | Exit | 114 | "VICTORY!" → menu chính |
 
 Chuỗi màn: Level1 → Level2 → Level3 → Level4 (finalLevel) → menu. Thẻ chọn màn 3 / 4 dùng lại ảnh `card_level2` / `card_level1` tô màu theo theme (`UiSkinSO.levelCardTints`); 4 thẻ thu nhỏ cho vừa màn 16:9.
+
+## 6b. Đường cong độ khó (LV-06, 2026-12-14)
+
+Rà soát số + lý do: `Docs/superpowers/specs/2026-12-14-levels-difficulty-and-new-levels.md`. Sau chỉnh:
+
+| | Level1 | Level2 | Level3 | Level4 |
+|---|---|---|---|---|
+| Quái (ép tinh anh) | 8 (0) | 11 (0) | 15 (1 Stalker) | 18 (1 Knight) |
+| Máu quái kỳ vọng (tính tinh anh ×2.5) | 372 | 935 | 1444 | 1894 |
+| Boss | Demon 450 | Unmaker 900 | Demon 450 | Unmaker 900 |
+| Xu kỳ vọng / lượt (quái + boss) | ~23 | ~37 | ~39 | ~49 |
+
+Đã sửa: Level2 Knight bỏ ép tinh anh (550 máu nặng hơn boss Level1, player chưa có đồ); Level3 thêm 2 Axeman (đoạn 1, 2) + tinh anh đoạn 1 0.15 → 0.2 (Level3 từng ít quái / máu quái hơn Level2).
 
 ## 7. Cách dựng lúc chạy (không cần mở Editor)
 

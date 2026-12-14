@@ -197,7 +197,7 @@ def level1():
 
 
 # ======================================================================
-# LEVEL 2 — "Fortress Ascent" (~165u): ghép các thứ Level 1 đã dạy + quái nặng + leo cao (thang, bật tường, bệ một chiều)
+# LEVEL 2 — "Fortress Ascent" (~165u): ghép các thứ Level 1 đã dạy + quái nặng (Knight thường làm mini-boss) + leo cao (thang, bật tường, bệ một chiều)
 # + 1 câu đố bia/cổng (bắn từ đỉnh tháp) -> đấu trường Unmaker 20u
 # ======================================================================
 def level2():
@@ -269,9 +269,11 @@ def level2():
     for x in (-5.6, -3.0, -0.4):
         L.put('CrumblePlatform', x, on=0.4)
     L.put('ArrowTurret', 3.5, facing=-1)
-    # J. Knight ép tinh anh (mini-boss), 2 tầng bệ một chiều có Lính ném bom, Stalker cạnh thùng nổ, Axeman
-    L.beat(10, 'J Knight tinh anh')
-    L.put('Knight', 10, force_elite=True)
+    # J. Knight thường (mini-boss 220 máu), 2 tầng bệ một chiều có Lính ném bom, Stalker cạnh thùng nổ, Axeman
+    #    (LV-06: bỏ ép tinh anh — Knight tinh anh 550 máu / đòn 36 nặng hơn boss Demon 450 của Level1, gặp khi player
+    #    mới có ~25 xu; mini-boss tinh anh để Level3 / Level4)
+    L.beat(10, 'J Knight (mini-boss)')
+    L.put('Knight', 10, elite=0)
     L.beat(17, 'K bệ 2 tầng + bom')
     L.platform(13, 16, 1.8)
     L.put('Pot', 14.5, on=1.8)
@@ -314,13 +316,15 @@ def level3():
     L.beat(-144, 'A hũ + lính')
     L.put('Pot', -145.5)
     L.put('Crate', -144.3)
-    L.put('MeleeEnemy', -139, elite=0.15)
+    L.put('MeleeEnemy', -139, elite=0.2)   # LV-06: mở màn 3 nhỉnh hơn mở màn 2 (0.15)
     L.put('SpikeTrap', -135)
     L.put('SpikeTrap', -134, phase=1.4)
     L.beat(-125, 'B tháp thang + bom')
     L.ladder(-130.6, 0, 5.8)
-    L.put('Bomber', -124, on=5.0, elite=0.15)
+    L.put('Bomber', -124, on=5.0, elite=0.2)
     L.put('Pot', -120, on=5.0)
+    # LV-06: Axeman trên bậc xuống — đoạn 1 chỉ có 2 quái, Level3 nhẹ quái hơn Level2 (dip)
+    L.put('Axeman', -114, on=2.0, elite=0.2)
     L.put('Crate', -112, on=2.0)
     L.put('CheckpointShrine', -100)
     L.beat(-100, 'CP1')
@@ -345,6 +349,9 @@ def level3():
     L.put('Gate', -62.5, pid='gate1')
     L.block(-63, -62, 14.0, 3.0)                  # tường trên cổng
     L.put('Pot', -58.5)
+    # LV-06: Axeman giữ chân giếng bật tường (đoạn 2 chỉ có khiên + bom; đánh xong mới leo)
+    L.beat(-58, 'Axeman chân giếng')
+    L.put('Axeman', -58, elite=0.2)
     # ---- ĐOẠN 3: bật tường lên cao nguyên (đền + nhện dưới mái) -> cầu rìu đôi -> hầm 2 nhện + tự nổ ----
     L.beat(-52, 'F bật tường')
     L.block(-55, -53, 7.0, 2.2)                   # trụ treo, cách vách 3
