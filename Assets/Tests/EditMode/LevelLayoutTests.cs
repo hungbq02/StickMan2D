@@ -316,4 +316,28 @@ public class LevelLayoutTests
         Assert.IsTrue(errors.Any(e => e.Contains("không có nền")), string.Join("\n", errors));
         Assert.IsTrue(errors.Any(e => e.Contains("hố")), string.Join("\n", errors));
     }
+
+    // LV-07: bậc boss nhân máu / damage; Level3 = Demon bậc 2 (không lùi so với Unmaker L2); phần thưởng Void theo rewardGear, không theo finalLevel
+    [Test]
+    public void BossTier_Multipliers()
+    {
+        var l = new LevelLayout { bossTier = 0 };
+        Assert.AreEqual(1f, l.BossHealthMultiplier, 1e-4f);
+        l.bossTier = 1;
+        Assert.AreEqual(1f, l.BossDamageMultiplier, 1e-4f);
+        l.bossTier = 2;
+        Assert.AreEqual(1.5f, l.BossHealthMultiplier, 1e-4f);
+        Assert.AreEqual(1.25f, l.BossDamageMultiplier, 1e-4f);
+        l.bossTier = 3;
+        Assert.AreEqual(2f, l.BossHealthMultiplier, 1e-4f);
+    }
+
+    [Test]
+    public void Level3_BossTier2_OnlyLevel4_RewardsVoid()
+    {
+        Assert.AreEqual(2, Load("Level3").bossTier, "Demon L3 mạnh hơn Demon L1");
+        Assert.LessOrEqual(Load("Level1").bossTier, 1);
+        foreach (var id in LevelIds)
+            Assert.AreEqual(id == "Level4" ? "void" : "", Load(id).rewardGear ?? "", id);
+    }
 }

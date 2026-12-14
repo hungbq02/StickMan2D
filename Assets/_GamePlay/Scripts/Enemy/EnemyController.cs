@@ -30,6 +30,17 @@ public class EnemyController : MonoBehaviour
     [Tooltip("Xác suất thành tinh anh mỗi lần xuất hiện")]
     [SerializeField, Range(0f, 1f)] private float eliteChance;
     public bool IsElite { get; private set; }
+    // Bậc boss theo màn (LV-07, LevelBuilder đặt): nhân máu tối đa + damage đòn; giữ qua OnEnable (boss bật lại khi vào trận)
+    private float tierHealth = 1f, tierDamage = 1f;
+    public float TierDamage => tierDamage;
+
+    public void SetTier(float healthMultiplier, float damageMultiplier)
+    {
+        tierHealth = Mathf.Max(0.1f, healthMultiplier);
+        tierDamage = Mathf.Max(0.1f, damageMultiplier);
+        if (data != null && Health != null)
+            Health.SetMaxHealth(Mathf.RoundToInt((IsElite ? data.maxHealth * elite.healthMultiplier : data.maxHealth) * tierHealth));
+    }
     // Tạm dừng AI (state machine không chạy) mà không tắt component — vd nhện treo trên trần (CeilingAmbush)
     public bool Suspended { get; set; }
     // Minion do triệu hồi (EnemySummoner gán sau Spawn): chết không rơi đồ (chống cày đồ). Tự xoá khi về pool.
@@ -155,7 +166,7 @@ public class EnemyController : MonoBehaviour
 
         Suspended = false;
         RollElite();
-        Health.SetMaxHealth(IsElite ? Mathf.RoundToInt(data.maxHealth * elite.healthMultiplier) : data.maxHealth);
+        Health.SetMaxHealth(Mathf.RoundToInt((IsElite ? data.maxHealth * elite.healthMultiplier : data.maxHealth) * tierHealth));
         Health.OnDeath += HandleDeath;
         HomeX = transform.position.x;
         LastAttackTime = float.NegativeInfinity;
@@ -455,6 +466,7 @@ public class EnemyController : MonoBehaviour
         var attackData = new AttackData(so, transform.position);
         attackData.sourceTeam = Damageable.Team;
         if (IsElite) attackData.damage = Mathf.RoundToInt(attackData.damage * elite.damageMultiplier);
+        if (tierDamage != 1f) attackData.damage = Mathf.RoundToInt(attackData.damage * tierDamage);
         return attackData;
     }
 

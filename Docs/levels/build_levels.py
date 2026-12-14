@@ -68,8 +68,10 @@ def r(v):
 
 
 class Level:
-    def __init__(self, lid, title, subtitle, next_scene, final, boss, arena, min_x, max_x, max_h, theme=''):
+    # boss_tier: bậc boss (1 = gốc, 2 = máu ×1.5 / damage ×1.25 ... — LevelLayout.BossHealthMultiplier); reward_gear: bộ trao khi hạ boss lần đầu
+    def __init__(self, lid, title, subtitle, next_scene, final, boss, arena, min_x, max_x, max_h, theme='', boss_tier=1, reward_gear=''):
         self.d = dict(id=lid, title=title, subtitle=subtitle, nextScene=next_scene, finalLevel=final, boss=boss,
+                      bossTier=boss_tier, rewardGear=reward_gear,
                       arenaMinX=arena[0], arenaMaxX=arena[1], startX=0, startY=G, exitX=0, exitY=G,
                       deathY=r(G - 3.73), minX=min_x, maxX=max_x, minY=r(G - 3.93), maxY=r(G + max_h),
                       theme=theme, terrain=[], placements=[])
@@ -299,7 +301,7 @@ def level2():
 # ======================================================================
 def level3():
     L = Level('Level3', 'LEVEL 3', 'Twilight Ramparts', 'Level4', False, 'Demon', (72.0, 92.0),
-              min_x=-150.0, max_x=98.0, max_h=14.0, theme='L3')
+              min_x=-150.0, max_x=98.0, max_h=14.0, theme='L3', boss_tier=2)
     L.start(-148)
     # --- nền chính ---
     L.ground(-150, -130)
@@ -419,7 +421,7 @@ def level3():
 # ======================================================================
 def level4():
     L = Level('Level4', 'LEVEL 4', 'Crimson Keep', 'Level1', True, 'Unmaker', (90.0, 110.0),
-              min_x=-180.0, max_x=118.0, max_h=16.0, theme='L4')
+              min_x=-180.0, max_x=118.0, max_h=16.0, theme='L4', reward_gear='void')
     L.start(-178)
     # --- nền chính ---
     L.ground(-180, -130)                          # khởi động + tường thành (khối đặc leo bằng bệ)

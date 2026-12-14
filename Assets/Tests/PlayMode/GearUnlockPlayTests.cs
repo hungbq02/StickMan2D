@@ -89,7 +89,7 @@ public class GearUnlockPlayTests
     {
         yield return LoadLevel("Level4");
         var builder = Object.FindObjectOfType<LevelBuilder>();
-        Assert.IsTrue(builder.Layout.finalLevel);
+        Assert.AreEqual("void", builder.Layout.rewardGear);
         Health boss = builder.Encounter.Boss.GetComponent<Health>();
         Assert.IsFalse(GearInventory.Owns("void"));
         boss.TakeDamage(boss.Current);
@@ -105,7 +105,7 @@ public class GearUnlockPlayTests
     {
         yield return LoadLevel("Level2");
         var builder = Object.FindObjectOfType<LevelBuilder>();
-        Assert.IsFalse(builder.Layout.finalLevel);
+        Assert.AreEqual("", builder.Layout.rewardGear ?? "");
         Health boss = builder.Encounter.Boss.GetComponent<Health>();
         boss.TakeDamage(boss.Current);
         Assert.IsFalse(GearInventory.Owns("void"));
@@ -151,5 +151,18 @@ public class GearUnlockPlayTests
         var pause = Object.FindObjectOfType<PauseMenu>(true);
         foreach (var b in pause.GetComponentsInChildren<UnityEngine.UI.Button>(true))
             Assert.IsFalse(b.name.StartsWith("BtnGear"), "nút GEAR bản test đã bỏ (EQ-06)");
+    }
+
+    [UnityTest]
+    public IEnumerator Level3Boss_Tier2_MoreHealthAndDamage_KeptWhenEncounterStarts()
+    {
+        yield return LoadLevel("Level3");
+        var builder = Object.FindObjectOfType<LevelBuilder>();
+        var boss = builder.Encounter.Boss;
+        int baseHp = boss.Data.maxHealth;
+        Assert.AreEqual(Mathf.RoundToInt(baseHp * 1.5f), boss.Health.Max, "bậc 2 => máu ×1.5");
+        Assert.AreEqual(1.25f, boss.TierDamage, 1e-4f);
+        boss.enabled = false; boss.enabled = true; // bật lại lúc vào trận (OnEnable) vẫn giữ bậc
+        Assert.AreEqual(Mathf.RoundToInt(baseHp * 1.5f), boss.Health.Max);
     }
 }

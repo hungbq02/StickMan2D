@@ -5,6 +5,8 @@
  "nextScene": "Level1",
  "finalLevel": true,
  "boss": "Unmaker",
+ "bossTier": 1,
+ "rewardGear": "void",
  "arenaMinX": 90.0,
  "arenaMaxX": 110.0,
  "startX": -178,

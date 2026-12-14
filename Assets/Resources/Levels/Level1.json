@@ -5,6 +5,8 @@
  "nextScene": "Level2",
  "finalLevel": false,
  "boss": "Demon",
+ "bossTier": 1,
+ "rewardGear": "",
  "arenaMinX": 39.0,
  "arenaMaxX": 59.0,
  "startX": -58,

@@ -35,6 +35,11 @@ public class LevelLayout
     // Checkpoint: điểm hồi sinh liền nhau (start, các đền) cách ≤ CheckpointSpacing; số đền tối đa = max(3, dài màn / CheckpointPerUnits)
     public const float CheckpointSpacing = 55f;
     public const float CheckpointPerUnits = 50f;
+    // Bậc boss: mỗi bậc trên 1 => máu +50%, damage +25%
+    public const float BossHealthPerTier = 0.5f;
+    public const float BossDamagePerTier = 0.25f;
+    public float BossHealthMultiplier => 1f + BossHealthPerTier * Mathf.Max(0, bossTier - 1);
+    public float BossDamageMultiplier => 1f + BossDamagePerTier * Mathf.Max(0, bossTier - 1);
     private static readonly string[] EnemyKeys = { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder" };
     // đồ không cần player đứng tới (mặt đỡ chúng không phải kiểm tầm với)
     private static readonly string[] NoReachKeys = { "BowTarget", "Gate", "Pendulum", "ArrowTurret", "SpikeTrap", "CrumblePlatform" };
@@ -45,6 +50,8 @@ public class LevelLayout
     public string nextScene;      // scene nạp sau khi qua màn
     public bool finalLevel;       // qua màn này = thắng game (hiện thông báo rồi nạp nextScene)
     public string boss;           // tên boss giữ lại (khớp tên GameObject boss trong scene: Demon / Unmaker)
+    public int bossTier;          // bậc boss (≤ 1 = gốc): máu × BossHealthMultiplier, damage × BossDamageMultiplier (LV-07)
+    public string rewardGear;     // bộ trang bị trao khi hạ boss màn này lần đầu ("" = không; EQ-05 Void ở Level4)
     public float arenaMinX, arenaMaxX;
     public float startX, startY;  // y = mặt đứng chỗ xuất phát
     public float exitX, exitY;

@@ -5,7 +5,7 @@ using UnityEngine;
 // Dựng một màn từ LevelLayout trên nền scene sao chép từ SampleScene (Level1 / Level2):
 // tắt nội dung cũ (Map, LevelContent, enemy đặt sẵn, boss không dùng) -> dựng terrain (collider + hình tile)
 // -> sinh placement từ LevelRegistrySO -> đấu trường boss -> dời player / camera / nền -> cổng ra -> vùng chết dưới hố.
-// Màn cuối: boss chết lần đầu => trao bộ Void (EQ-05).
+// Boss theo bậc màn (bossTier, LV-07); màn có rewardGear: boss chết lần đầu => trao bộ (EQ-05: Void ở Level4).
 // Bục "platform" = bệ một chiều (PlatformEffector2D). Đấu trường dựng bằng code ở layout.arenaMinX..arenaMaxX:
 // BossEncounter của scene (DemonArena / UnmakerArena) + boss được dời vào đó, tường đỏ của scene bỏ, thay bằng 2 cột đá
 // (ArenaPillars: trồi lên khi Started, hạ khi Ended).
@@ -51,6 +51,8 @@ public class LevelBuilder : MonoBehaviour
         BuildTerrain();
         SpawnPlacements();
         BuildArena();
+        if (Encounter != null && Encounter.Boss != null && layout.bossTier > 1)
+            Encounter.Boss.SetTier(layout.BossHealthMultiplier, layout.BossDamageMultiplier); // LV-07: boss mạnh theo bậc màn
         PlacePlayer();
         SetupCamera();
         SetupBackground();
@@ -61,21 +63,22 @@ public class LevelBuilder : MonoBehaviour
         HookFinalReward(message);
     }
 
-    // EQ-05: hạ boss màn cuối lần đầu => trao bộ Void ngay lúc boss chết (không chờ BossEncounter.Ended — bắn cả khi
+    // EQ-05: hạ boss màn có rewardGear (Level4: Void) lần đầu => trao bộ ngay lúc boss chết (không chờ BossEncounter.Ended — bắn cả khi
     // player chết, trễ vì chờ xác tan; thoát màn lúc đó sẽ mất thưởng). Boss reset khi player chết không gọi OnDeath.
     private void HookFinalReward(LevelMessageUI message)
     {
-        if (!layout.finalLevel || Encounter == null || Encounter.Boss == null) return;
+        if (string.IsNullOrEmpty(layout.rewardGear) || Encounter == null || Encounter.Boss == null) return;
         Health bossHealth = Encounter.Boss.GetComponent<Health>();
         if (bossHealth == null) return;
         bossHealth.OnDeath += () =>
         {
-            if (GearInventory.Grant(FinalRewardSet) && message != null)
-                message.Show("VOID SET OBTAINED", "Equip it at a shrine", 3f);
+            string id = layout.rewardGear;
+            if (!GearInventory.Grant(id) || message == null) return;
+            GearSet set = GearLibrary.Load() != null ? GearLibrary.Load().Find(id) : null;
+            message.Show($"{(set != null ? set.displayName : id.ToUpperInvariant())} SET OBTAINED", "Equip it at a shrine", 3f);
         };
     }
 
-    public const string FinalRewardSet = "void";
 
     // ---------- nội dung cũ của scene ----------
 
