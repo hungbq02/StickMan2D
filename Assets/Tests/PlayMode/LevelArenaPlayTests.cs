@@ -31,7 +31,7 @@ public class LevelArenaPlayTests
     }
 
     [UnityTest]
-    public IEnumerator Arena_BuiltFromLayout_PillarsHidden([Values("Level1", "Level2", "Level3", "Level4")] string scene)
+    public IEnumerator Arena_BuiltFromLayout_PillarsHidden([Values("Level1", "Level2", "Level3", "Level4", "Level5", "Level6")] string scene)
     {
         yield return Load(scene);
         var layout = builder.Layout;
@@ -47,7 +47,7 @@ public class LevelArenaPlayTests
 
     // LV-05: màn 3 / 4 trong build, dựng đủ 2 cổng có bia, player ở điểm xuất phát, bầu trời theo theme
     [UnityTest]
-    public IEnumerator LaterLevels_Build_GatesWired_ThemeApplied([Values("Level3", "Level4")] string scene)
+    public IEnumerator LaterLevels_Build_GatesWired_ThemeApplied([Values("Level3", "Level4", "Level5", "Level6")] string scene)
     {
         Assert.IsTrue(Application.CanStreamedLevelBeLoaded(scene), $"{scene} phải có trong Build Settings");
         yield return Load(scene);

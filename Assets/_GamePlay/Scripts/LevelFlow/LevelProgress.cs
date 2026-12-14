@@ -4,7 +4,7 @@ using System;
 public static class LevelProgress
 {
     public const string MenuScene = "MainMenu";
-    public static readonly string[] Levels = { "Level1", "Level2", "Level3", "Level4" };
+    public static readonly string[] Levels = { "Level1", "Level2", "Level3", "Level4", "Level5", "Level6" };
     private const string UnlockedKey = "level.unlocked";
 
     // Lưu trữ (test thay bằng biến bộ nhớ)

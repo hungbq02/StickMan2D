@@ -95,6 +95,8 @@ public class MainMenuUI : MonoBehaviour
             }
         }
         BackButton(levels);
+        if (LevelProgress.Levels.Length > 4) // 2 hàng thẻ => nút BACK xuống thấp hơn
+            UiKit.Place((RectTransform)levels.transform.Find("BtnBack"), new Vector2(0.5f, 0.5f), new Vector2(0f, -440f), new Vector2(420f, 110f));
 
         settings = Page(root, "Settings");
         var st = UiKit.Text((RectTransform)settings.transform, "SETTINGS", 90f, UiKit.Gold, font);
@@ -116,13 +118,20 @@ public class MainMenuUI : MonoBehaviour
     // Thẻ màn: ảnh màn trong khung + thanh tên bên dưới; khoá => ảnh tối + thanh ổ khoá, không bấm được.
     private void LevelCard(RectTransform parent, int index, string scene, bool open, Sprite card, UiSkinSO skin)
     {
-        // 2 màn: thẻ 440 cách 500; nhiều màn hơn thì thu nhỏ cho vừa ~1800 (màn 16:9 rộng 1920 theo canvas cao 1080)
-        float spacing = Mathf.Min(500f, 1800f / LevelProgress.Levels.Length);
-        float width = spacing - 60f;
-        float x = (index - (LevelProgress.Levels.Length - 1) * 0.5f) * spacing;
+        // 2 màn: thẻ 440 cách 500; nhiều màn hơn thì thu nhỏ cho vừa ~1800 (màn 16:9 rộng 1920 theo canvas cao 1080);
+        // > 4 màn (Act II) => 2 hàng, thẻ nhỏ hơn, thanh tên thấp hơn
+        int count = LevelProgress.Levels.Length;
+        bool twoRows = count > 4;
+        int cols = twoRows ? (count + 1) / 2 : count;
+        int col = twoRows ? index % cols : index;
+        float spacing = Mathf.Min(500f, 1800f / cols);
+        float width = twoRows ? Mathf.Min(spacing - 60f, 320f) : spacing - 60f;
+        float x = (col - (cols - 1) * 0.5f) * spacing;
+        float y = twoRows ? (index < cols ? 140f : -150f) : 90f;
+        float barHeight = twoRows ? 70f : 100f, barGap = twoRows ? 55f : 80f, labelSize = twoRows ? 44f : 56f;
         var size = new Vector2(width, width * card.rect.height / card.rect.width);
         var frame = UiKit.Image(parent, "Frame" + scene, Color.white);
-        UiKit.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 90f), size + new Vector2(40f, 40f));
+        UiKit.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, y), size + new Vector2(40f, 40f));
         frame.raycastTarget = false;
         if (skin.panel != null) UiKit.Frame(frame, skin.panel, PauseMenu.PanelThin);
         else frame.color = UiKit.PanelColor;
@@ -130,25 +139,25 @@ public class MainMenuUI : MonoBehaviour
         var img = UiKit.Image(parent, "Btn" + scene, (open ? Color.white : new Color(0.6f, 0.6f, 0.62f, 1f)) * skin.LevelCardTint(index));
         img.sprite = card;
         img.type = Image.Type.Simple;
-        UiKit.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 90f), size);
+        UiKit.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, y), size);
         var b = img.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         b.onClick.AddListener(() => Load(scene));
         b.interactable = open;
 
-        var barPos = new Vector2(x, 90f - size.y * 0.5f - 80f);
+        var barPos = new Vector2(x, y - size.y * 0.5f - barGap);
         if (open || skin.buttonLocked == null)
         {
             var bar = UiKit.Image(parent, "Label" + scene, Color.white);
-            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), barPos, new Vector2(width - 40f, 100f));
+            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), barPos, new Vector2(width - 40f, barHeight));
             bar.raycastTarget = false;
             if (skin.button != null) UiKit.Frame(bar, skin.button);
             else bar.color = UiKit.ButtonColor;
-            UiKit.Text(bar.rectTransform, open ? $"LEVEL {index + 1}" : "LOCKED", 56f, UiKit.Gold, font);
+            UiKit.Text(bar.rectTransform, open ? $"LEVEL {index + 1}" : "LOCKED", labelSize, UiKit.Gold, font);
         }
         else
         {
-            var bar = UiKit.Icon(parent, "Label" + scene, skin.buttonLocked, new Vector2(0.5f, 0.5f), barPos, new Vector2(width - 40f, 100f));
+            var bar = UiKit.Icon(parent, "Label" + scene, skin.buttonLocked, new Vector2(0.5f, 0.5f), barPos, new Vector2(width - 40f, barHeight));
             bar.name = "Locked" + scene;
         }
     }

@@ -35,6 +35,7 @@ public class LevelLayout
     // Checkpoint: điểm hồi sinh liền nhau (start, các đền) cách ≤ CheckpointSpacing; số đền tối đa = max(3, dài màn / CheckpointPerUnits)
     public const float CheckpointSpacing = 55f;
     public const float CheckpointPerUnits = 50f;
+    public const float StepEpsilon = 1e-3f; // sai số float khi so bậc đúng bằng MaxStep
     // Bậc boss: mỗi bậc trên 1 => máu +50%, damage +25%
     public const float BossHealthPerTier = 0.5f;
     public const float BossDamagePerTier = 0.25f;
@@ -475,7 +476,7 @@ public class LevelLayout
             case "stairs":
                 foreach (var t in terrain)
                     if ((t.type == TerrainPiece.Block || t.type == TerrainPiece.Platform) && t.x1 >= edge - 4f && t.x0 <= edge
-                        && t.top - lo.top <= MaxStep && hi.top - t.top <= MaxStep)
+                        && t.top - lo.top <= MaxStep + StepEpsilon && hi.top - t.top <= MaxStep + StepEpsilon) // float: -0.27 - -2.27 > 2
                         return true;
                 return false;
             default:

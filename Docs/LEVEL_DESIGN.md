@@ -1,8 +1,8 @@
-# StickFigure — Thiết kế 4 màn (Level 1–4)
+# StickFigure — Thiết kế 6 màn (Level 1–6)
 
-Ảnh bố cục: `Docs/levels/Level{1..4}_preview.png` (2–4 hàng tuỳ độ dài; 1 unit = 22 px).
-Nguồn dữ liệu: `Docs/levels/build_levels.py` → `Assets/Resources/Levels/Level{1..4}.json` (+ ảnh preview).
-Sửa màn: sửa hàm `level1()` … `level4()` trong script → `python -I -B -X utf8 Docs/levels/build_levels.py` (tự kiểm luật, exit 1 nếu sai).
+Ảnh bố cục: `Docs/levels/Level{1..6}_preview.png` (2–4 hàng tuỳ độ dài; 1 unit = 22 px).
+Nguồn dữ liệu: `Docs/levels/build_levels.py` → `Assets/Resources/Levels/Level{1..6}.json` (+ ảnh preview).
+Sửa màn: sửa hàm `level1()` … `level6()` trong script → `python -I -B -X utf8 Docs/levels/build_levels.py` (tự kiểm luật, exit 1 nếu sai).
 
 ## 1. Số đo nền tảng (đọc từ code / asset)
 
@@ -144,9 +144,9 @@ Mục tiêu: khó nhất — quái dày hơn (18 so với 15 ở Level 3, 11 ở
 | 5 | 34…77 | **Knight ép tinh anh** → bệ 1.8 / 3.6 (Lính ném bom) + Axeman + thùng nổ → **câu đố 2** (thang lên gờ, tháp tên gác cổng) → Stalker + Lính tự nổ + 2 gai |
 | **CP5** | 80 | hũ / thùng |
 | Boss | 90…110 | Unmaker (đấu trường 20 u) |
-| Exit | 114 | "VICTORY!" → menu chính |
+| Exit | 114 | Cổng ra → Level5 (Act II); hạ Unmaker lần đầu trao bộ **Void** (`rewardGear`) |
 
-Chuỗi màn: Level1 → Level2 → Level3 → Level4 (finalLevel) → menu. Thẻ chọn màn 3 / 4 dùng lại ảnh `card_level2` / `card_level1` tô màu theo theme (`UiSkinSO.levelCardTints`); 4 thẻ thu nhỏ cho vừa màn 16:9.
+Chuỗi màn: Level1 → Level2 → Level3 → Level4 → Level5 → Level6 (finalLevel) → menu. Thẻ chọn màn 3 / 4 dùng lại ảnh `card_level2` / `card_level1` tô màu theo theme (`UiSkinSO.levelCardTints`); 4 thẻ thu nhỏ cho vừa màn 16:9.
 
 ## 6b. Đường cong độ khó (LV-06, 2026-12-14)
 
@@ -160,6 +160,59 @@ Rà soát số + lý do: `Docs/superpowers/specs/2026-12-14-levels-difficulty-an
 | Xu kỳ vọng / lượt (quái + boss) | ~23 | ~37 | ~39 | ~49 |
 
 Đã sửa: Level2 Knight bỏ ép tinh anh (550 máu nặng hơn boss Level1, player chưa có đồ); Level3 thêm 2 Axeman (đoạn 1, 2) + tinh anh đoạn 1 0.15 → 0.2 (Level3 từng ít quái / máu quái hơn Level2).
+
+## 6c. Level 5 — "Ashen Mines" (x −190 → 120, 310 u) — Act II
+
+Mục tiêu: màn đầu sau Void (player ~235 máu hiệu dụng, crit / hút máu) — 20 quái (Bomber 5, Exploder 4, Axeman 3, Spider 3, Shield 2, Stalker 2, Knight 1), tinh anh 35–45%, **Axeman ép tinh anh** đứng cặp với Axeman thường, 6 đền, 2 câu đố, 33 bẫy (16 gai, 3 rìu, 4 tháp tên, 4 thùng nổ, 6 bục sụp), giếng mỏ cao 13. Boss **Demon bậc 3** (máu ×2, damage ×1.5). Theme `L2` (nâu bụi mỏ). Chỉ dùng key / prefab có sẵn.
+
+| Đoạn | x | Nội dung |
+|---|---|---|
+| 1 | −188…−140 | Hũ / thùng, Axeman → 3 gai sóng → **miệng mỏ bậc thang** (2 → 4 → 6, xuống 4 → 2): Lính ném bom + tháp tên trên đỉnh bắn xuống bậc lên |
+| **CP1** | −136 | |
+| 2 | −131…−92 | Khiên thủ + thùng nổ → **hầm sập** (trần 3.3): 2 nhện + gai giữa, **cặp Lính tự nổ** + thùng nổ ở cửa hầm, thang lên mái (bình máu) → 3 gai sóng → **câu đố 1: bia bên kia vực** — vực 8 u + 2 bục sụp, bia trên gờ 2 bên kia (bắn từ mép vực trước khi nhảy), tháp tên trên gờ bắn vào bục sụp |
+| **CP2** | −84 (gờ 2) | |
+| 3 | −80…−36 | Stalker → **giếng mỏ 2 tầng**: thang lên 7 (Lính ném bom) → bật tường (trụ treo 9.2–13) lên 13 (Lính ném bom + tháp tên trên đỉnh) → bậc xuống 10 (2 gai lệch nhịp) → 7 (Lính tự nổ) |
+| **CP3** | −33 (gờ 3) | |
+| 4 | −29…8 | Rìu trên gờ 3 → Khiên thủ + thùng nổ → **vực 14 + 4 bục sụp leo dần** (0.4 → 1.2 → 2.0 → 2.8) lên gờ 4 có Lính ném bom + tháp tên |
+| **CP4** | 18 | (trước đó Lính tự nổ + 2 gai) |
+| 5 | 24…50 | **Cặp Axeman** (24 ép tinh anh, 27.6) → **câu đố 2: đống quặng** — bậc 2 (2 gai) → 4 (Lính ném bom) là chỗ duy nhất bắn thấy bia trên **silo treo** (khối 2.2–6, đi dưới được, 2 gai dưới silo) → cổng |
+| **CP5** | 53 | |
+| 6 | 58…80 | Knight + thùng nổ → **đường ray 2 rìu lệch nửa chu kỳ** + gai giữa → nhện dưới mái + Stalker |
+| **CP6** | 82 | hũ / thùng |
+| Boss | 92…112 | Demon bậc 3 (đấu trường 20 u) |
+| Exit | 116 | → Level6 |
+
+## 6d. Level 6 — "Drowned Aqueduct" (x −210 → 120, 330 u) — màn cuối Act II
+
+Mục tiêu: khó nhất — 22 quái (Melee 3, Shield 3, Spider 4, Stalker 4, Bomber 3, Axeman 2, Exploder 2, Knight 1), tinh anh 40–50%, **Knight ép tinh anh**, 6 đền, 2 câu đố, 35 bẫy (17 gai, 4 rìu, 4 tháp tên, 3 thùng nổ, 7 bục sụp). Boss **Unmaker bậc 2** (máu ×1.5, damage ×1.25). Theme `L3` (tím lạnh). finalLevel → menu.
+
+| Đoạn | x | Nội dung |
+|---|---|---|
+| 1 | −208…−160 | Hũ / thùng, MeleeEnemy → 4 gai sóng → Khiên thủ → **vòm cầu dẫn**: bệ một chiều dài 3.6 (lên từ bệ 1.8) — lối dưới có **2 nhện treo dưới bệ**, lối trên có Stalker |
+| **CP1** | −160 | |
+| 2 | −155…−108 | **Cầu bục sụp giữa 2 tháp tên bắn chéo** (vực 13, 4 bục; tháp bờ trái bắn theo lưng, bờ phải bắn trước mặt) → **kênh nước cao 4 lên bằng bệ trung gian 2.0** (assist `stairs`, lần đầu dùng), Lính ném bom trên kênh → **câu đố 1**: bia trên mái 5.6 chỉ bắn thấy từ cuối kênh; 2 gai dưới mái, Khiên thủ + thùng nổ gác cổng |
+| **CP2** | −105.5 | |
+| 3 | −98…−66 | **Hành lang 3 rìu lệch 1/3 chu kỳ** (phase 0 / 1.06 / 2.11, chung một dầm) → Stalker → **bãi ngập 8 gai sóng**, đi trên 3 bệ một chiều 1.8 → thang lên cầu dẫn cao 7 |
+| **CP3** | −60 (cầu dẫn) | |
+| 4 | −54…−8 | Stalker, nhện dưới mái trên cầu dẫn → **nhịp gãy** (vực 10 ở độ cao 7, 3 bục sụp 7.4) → Lính ném bom → bậc xuống 5 / 3 (Stalker) |
+| **CP4** | −6 | |
+| 5 | 0…44 | **Knight ép tinh anh giữa 2 tháp tên bắn chéo** (0 bắn phải, 16 bắn trái) + thùng nổ cạnh Knight → hầm nhện (MeleeEnemy, thang lên mái có bình máu) → **cặp Lính tự nổ** → **câu đố 2**: bia treo trên vách cổng, bắn **qua dưới xà rìu** (rìu quét ngang đường đạn), 2 gai |
+| **CP5** | 46 | |
+| 6 | 51.5…76 | Cặp Axeman + gai → MeleeEnemy → 2 tầng (bệ 1.8 hũ → 3.6 Lính ném bom, thùng nổ dưới) → Khiên thủ |
+| **CP6** | 82 | hũ / thùng |
+| Boss | 92…112 | Unmaker bậc 2 (đấu trường 20 u) |
+| Exit | 116 | "VICTORY!" → menu chính |
+
+### Đường cong Act II (đếm từ json; tinh anh TB = trung bình eliteChance, ép tinh anh tính 1)
+
+| | Level4 | Level5 | Level6 |
+|---|---|---|---|
+| Dài | 298 | 310 | 330 |
+| Quái (ép tinh anh) | 18 (1) | 20 (1) | 22 (1) |
+| Tinh anh TB | 0.38 | 0.43 | 0.48 |
+| Bẫy (gai / rìu / tháp tên / TNT / bục sụp) | 31 (17/1/3/3/7) | 33 (16/3/4/4/6) | 35 (17/4/4/3/7) |
+| Đền / khoảng hồi sinh lớn nhất | 5 / 54 | 6 / 52 | 6 / 54.5 |
+| Boss | Unmaker bậc 1 | Demon bậc 3 | Unmaker bậc 2 |
 
 ## 7. Cách dựng lúc chạy (không cần mở Editor)
 

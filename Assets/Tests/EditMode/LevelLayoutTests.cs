@@ -4,12 +4,12 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// Màn Level1..Level4 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
+// Màn Level1..Level6 (Resources/Levels/*.json + LevelRegistry.asset): đọc được, key prefab có thật,
 // mọi placement đứng trên nền / trong biên, checkpoint trước boss, cổng có bia, hố nhảy qua được,
 // bệ / đồ đều nhảy tới được, quái đứng chỗ trống, bia bắn được, đấu trường boss dựng bằng code ~20u.
 public class LevelLayoutTests
 {
-    private static readonly string[] LevelIds = { "Level1", "Level2", "Level3", "Level4" };
+    private static readonly string[] LevelIds = { "Level1", "Level2", "Level3", "Level4", "Level5", "Level6" };
 
     private static LevelLayout Load(string id)
     {
@@ -91,9 +91,9 @@ public class LevelLayoutTests
     [Test]
     public void Levels_ChainInOrder_LastIsFinal_AndLoops()
     {
-        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker" };
+        string[] bosses = { "Demon", "Unmaker", "Demon", "Unmaker", "Demon", "Unmaker" };
         var levels = LevelProgress.Levels;
-        Assert.AreEqual(4, levels.Length);
+        Assert.AreEqual(6, levels.Length);
         for (int i = 0; i < levels.Length; i++)
         {
             var layout = Load(levels[i]);
@@ -340,4 +340,24 @@ public class LevelLayoutTests
         foreach (var id in LevelIds)
             Assert.AreEqual(id == "Level4" ? "void" : "", Load(id).rewardGear ?? "", id);
     }
+
+    // LV-08: Act II (Level5 / Level6) sau màn Void: dài hơn, nhiều quái + tinh anh hơn Level4, boss bậc cao hơn
+    [Test]
+    public void ActTwo_HarderThanLevel4()
+    {
+        var l4 = Load("Level4"); var l5 = Load("Level5"); var l6 = Load("Level6");
+        float Len(LevelLayout l) => l.maxX - l.minX;
+        int Enemies(LevelLayout l) => l.placements.Count(p => EnemyKeysForTest.Contains(p.key));
+        Assert.Greater(Len(l5), Len(l4));
+        Assert.Greater(Len(l6), Len(l5));
+        Assert.Greater(Enemies(l5), Enemies(l4));
+        Assert.GreaterOrEqual(Enemies(l6), Enemies(l5));
+        Assert.AreEqual(3, l5.bossTier);
+        Assert.AreEqual(2, l6.bossTier);
+        Assert.AreEqual("Level5", l4.nextScene, "Void ở Level4 rồi sang Act II");
+        Assert.IsFalse(l4.finalLevel);
+    }
+
+    private static readonly string[] EnemyKeysForTest =
+        { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder" };
 }
