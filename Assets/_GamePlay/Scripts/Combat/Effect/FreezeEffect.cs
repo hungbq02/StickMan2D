@@ -17,6 +17,15 @@ public class FreezeEffect : StatusEffect
 
     public bool IsFrozen => IsActive;
 
+    protected override AttachedFx FxPrefab(PrefabRegistrySO reg) => reg.freezeFx;
+
+    // Cụm băng mọc từ chân, cao ~0.6 thân (art cao 2.56u ở cỡ 1)
+    protected override void PlaceFx(Bounds body, out Vector3 center, out float scale)
+    {
+        scale = Mathf.Clamp(body.size.y * 0.6f / 2.56f, 0.2f, 0.8f);
+        center = new Vector3(body.center.x, body.min.y + 1.28f * scale - 0.1f * scale, 0f);
+    }
+
     protected override void Awake()
     {
         base.Awake();

@@ -1,4 +1,5 @@
 using System.Collections;
+using Kore.Utils.Core;
 using UnityEngine;
 
 // Cổng ra cuối màn: khoá (mờ) tới khi boss của màn bị hạ (BossEncounter.Ended + boss hết máu).
@@ -15,6 +16,7 @@ public class LevelExit : MonoBehaviour
     private LevelLayout layout;
     private LevelMessageUI message;
     private bool used;
+    private AttachedFx portal;
 
     public bool Unlocked { get; private set; }
 
@@ -43,6 +45,28 @@ public class LevelExit : MonoBehaviour
     {
         Unlocked = on;
         if (body != null) body.color = on ? Color.white : lockedColor;
+        ShowPortal(on);
+    }
+
+    // Xoáy ở giữa cổng khi mở (PL-01; art cao 2.6u ở cỡ 1), vẽ đè lên cổng
+    private void ShowPortal(bool on)
+    {
+        if (!on)
+        {
+            if (portal != null && portal.Target == transform) portal.Release();
+            portal = null;
+            return;
+        }
+        if (portal != null || body == null) return;
+        var reg = Service.Get<PrefabRegistrySO>();
+        if (reg == null || reg.portalFx == null) return;
+        Bounds b = body.bounds;
+        float scale = Mathf.Clamp(b.size.y * 0.75f / 2.6f, 0.3f, 1.5f);
+        portal = AttachedFx.Spawn(reg.portalFx, transform, b.center - transform.position, scale);
+        var sr = portal.GetComponent<SpriteRenderer>();
+        sr.sortingLayerID = body.sortingLayerID;
+        sr.sortingOrder = body.sortingOrder + 1;
+        sr.color = new Color(1f, 0.85f, 0.6f, 0.9f); // art xám => ánh vàng cam theo đền / lửa
     }
 
     private void OnTriggerEnter2D(Collider2D other)

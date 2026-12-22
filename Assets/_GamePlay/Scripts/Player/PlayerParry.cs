@@ -1,4 +1,5 @@
 using System;
+using Kore.Utils.Core;
 using UnityEngine;
 
 // Đỡ đòn (CB-20): chạm nút đánh ngay trước khi đòn cận chiến của quái trúng (đọc tư thế báo hiệu của quái)
@@ -68,7 +69,19 @@ public class PlayerParry : MonoBehaviour, IDamageBlocker
         CameraShake.Add(0.3f);
         Haptics.Pulse(35);
         player.Damageable.SetInvulnerable(0.25f); // các mốc trúng sát nhau của cùng đòn không xuyên qua
+        SpawnFlash(data.attacker.transform.position);
         Parried?.Invoke(data);
         return true;
+    }
+
+    // Loé sáng giữa player và quái, ngang ngực (PL-01; art 5u ở cỡ 1)
+    private void SpawnFlash(Vector3 attackerPos)
+    {
+        var reg = Service.Get<PrefabRegistrySO>();
+        if (reg == null || reg.parryFx == null) return;
+        Vector3 me = transform.position;
+        float dx = Mathf.Clamp(attackerPos.x - me.x, -0.6f, 0.6f);
+        float chest = player != null && player.Collider != null ? player.Collider.bounds.center.y : me.y + 0.8f;
+        PopFx.Spawn(reg.parryFx, new Vector2(me.x + dx, chest), 1.4f / 5f);
     }
 }

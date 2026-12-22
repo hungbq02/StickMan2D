@@ -683,13 +683,15 @@ public class EnemyController : MonoBehaviour
 
     private void ApplyTint()
     {
-        Color phaseTint = data != null ? data.GetPhase(Phase)?.tint ?? Color.white : Color.white;
+        // xác: bỏ màu phase (enrage) / báo hiệu / viền tinh anh — chỉ còn màu gốc mờ dần (PL-01)
+        bool alive = Health == null || Health.IsAlive;
+        Color phaseTint = alive && data != null ? data.GetPhase(Phase)?.tint ?? Color.white : Color.white;
         for (int i = 0; i < renderers.Length; i++)
         {
             Color c = baseColors[i] * phaseTint;
-            if (windup) c *= windupTint;
+            if (windup && alive) c *= windupTint;
             if (Time.time < hitFlashUntil) c *= HitFlashColor;
-            if (IsElite) c *= Color.Lerp(Color.white, elite.tint, 0.5f + 0.5f * Mathf.Sin(Time.time * elite.pulseSpeed));
+            if (IsElite && alive) c *= Color.Lerp(Color.white, elite.tint, 0.5f + 0.5f * Mathf.Sin(Time.time * elite.pulseSpeed));
             c.a = baseColors[i].a * fade;
             renderers[i].color = c;
         }

@@ -26,4 +26,16 @@ public class PrefabRegistrySO : ScriptableObject
     [Header("Hiệu ứng khác")]
     [Tooltip("Xác enemy tan thành khói (EnemyDeadState, lúc bắt đầu mờ)")]
     public HitFx enemyDeathFx;
+    [Tooltip("Bùng lửa dưới chân quái lúc đổi phase (EnemyPhaseChangeState)")]
+    public HitFx phaseBurstFx;
+    [Tooltip("Khói đỏ lúc quái triệu hồi hiện ra (EnemySummoner)")]
+    public HitFx spawnFx;
+    [Tooltip("Loé sáng lúc đỡ đòn thành công (PlayerParry)")]
+    public PopFx parryFx;
+    [Header("Hình lặp bám theo (AttachedFx)")]
+    public AttachedFx burnFx;
+    public AttachedFx stunFx;
+    public AttachedFx freezeFx;
+    [Tooltip("Xoáy ở cổng ra khi mở (LevelExit)")]
+    public AttachedFx portalFx;
 }

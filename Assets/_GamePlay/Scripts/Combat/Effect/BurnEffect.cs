@@ -21,6 +21,15 @@ public class BurnEffect : StatusEffect
         health = GetComponent<Health>();
     }
 
+    protected override AttachedFx FxPrefab(PrefabRegistrySO reg) => reg.burnFx;
+
+    // Ngọn lửa ~nửa thân, đứng ở nửa dưới thân (art lửa cao 3u ở cỡ 1)
+    protected override void PlaceFx(Bounds body, out Vector3 center, out float scale)
+    {
+        scale = Mathf.Clamp(body.size.y * 0.5f / 3f, 0.15f, 0.6f);
+        center = new Vector3(body.center.x, body.min.y + 1.5f * scale + body.size.y * 0.05f, 0f);
+    }
+
     protected override IEnumerator Tick(float duration)
     {
         float timer = 0f;

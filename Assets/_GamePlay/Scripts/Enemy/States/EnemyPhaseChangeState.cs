@@ -1,3 +1,4 @@
+using Kore.Utils.Core;
 using UnityEngine;
 
 // Qua ngưỡng máu: đứng yên phát animation chuyển phase (enrage / phase / roar), bất tử nếu phase yêu cầu,
@@ -16,6 +17,7 @@ public class EnemyPhaseChangeState : EnemyState
         EnemyPhase p = Data.GetPhase(phase);
         enemy.EnterPhase(phase);
         enemy.SetVelocityX(0f);
+        SpawnBurst();
 
         float clip = p != null ? enemy.AnimLength(p.transitionAnim) : 0f;
         timer = p != null && p.transitionTime > 0f ? p.transitionTime : (clip > 0f ? clip : DefaultDuration);
@@ -25,6 +27,18 @@ public class EnemyPhaseChangeState : EnemyState
             if (p.invulnerableDuringTransition)
                 enemy.Damageable.SetInvulnerable(timer);
         }
+    }
+
+    // Bùng lửa dưới chân, rộng ~2 lần thân (art rộng 2.76u, cao 2.08u ở cỡ 1, tâm ở giữa)
+    private void SpawnBurst()
+    {
+        var reg = Service.Get<PrefabRegistrySO>();
+        if (reg == null || reg.phaseBurstFx == null) return;
+        Bounds b = enemy.BodyBounds;
+        float scale = Mathf.Max(0.8f, b.size.x * 2f) / 2.76f;
+        var fx = ObjectPool.Spawn(reg.phaseBurstFx, new Vector2(b.center.x, b.min.y + 0.7f * scale), Quaternion.identity);
+        fx.Init(enemy.FacingDirection, scale);
+        CameraShake.Add(0.35f);
     }
 
     public override void Update()

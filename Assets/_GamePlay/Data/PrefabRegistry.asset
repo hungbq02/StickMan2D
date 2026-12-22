@@ -24,3 +24,10 @@ MonoBehaviour:
   critFx: {fileID: 3459455290784099902, guid: 01a1fafd6170c6441baea16783518306, type: 3}
   blockFx: {fileID: 6326058698837693271, guid: f065da204b964064d9aa3bbb816b6123, type: 3}
   enemyDeathFx: {fileID: 5196109145416205173, guid: 07e7c04456f8f4f45bfb371b310f33cf, type: 3}
+  phaseBurstFx: {fileID: 5196109145416205173, guid: caaa28ac2ab74c318f3367ef9618a081, type: 3}
+  spawnFx: {fileID: 5196109145416205173, guid: aa304f76181943718eed9ac284676d5b, type: 3}
+  parryFx: {fileID: 5196109145416205173, guid: 80a78f333be1439c8f04c7011b6ae3aa, type: 3}
+  burnFx: {fileID: 5196109145416205173, guid: 2f1d96d2a95e4ca3a91adbdbd9606293, type: 3}
+  stunFx: {fileID: 5196109145416205173, guid: 6548bb567fb04894aa5e38a0345cfefa, type: 3}
+  freezeFx: {fileID: 5196109145416205173, guid: bd00f152f64744429f95f00c8f4ce9c8, type: 3}
+  portalFx: {fileID: 5196109145416205173, guid: f75de22b802f480e9d359e8fdf06d2ff, type: 3}

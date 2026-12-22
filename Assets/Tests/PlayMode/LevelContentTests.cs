@@ -148,6 +148,9 @@ public class LevelContentTests
     public IEnumerator Spider_HangsThenDropsWhenHit()
     {
         var spider = Object.FindObjectsOfType<EnemyController>(true).First(e => e.name.StartsWith("Spider"));
+        // treo ở khoảng trống test (x 0–14), ngoài tầm thả của player: trong LevelContent rìu / gai / tháp tên
+        // (chạy theo Time.time) có thể trúng nhện ngay frame bật => rơi sớm, test chập chờn theo độ dài cả bộ test
+        spider.transform.position = player.transform.position + new Vector3(4f, 3f, 0f);
         spider.gameObject.SetActive(true);
         yield return null;
         yield return null;

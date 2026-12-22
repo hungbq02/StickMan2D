@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Kore.Utils.Core;
 using UnityEngine;
 
 // Triệu hồi minion ở mốc trúng của đòn có EnemyAttackSO.summon (qua ObjectPool), xen kẽ 2 bên thân.
@@ -30,7 +31,21 @@ public class EnemySummoner : MonoBehaviour, IEnemyAttackHandler
             EnemyController minion = ObjectPool.Spawn(attack.summon, pos, Quaternion.identity);
             minion.NoLoot = true;
             alive.Add(minion);
+            SpawnSmoke(enemy, minion);
         }
+    }
+
+    // Khói đỏ bốc lên chỗ minion hiện ra, cao hơn minion một chút (art cao 3.12u ở cỡ 1, tâm ở giữa)
+    private static void SpawnSmoke(EnemyController summoner, EnemyController minion)
+    {
+        var reg = Service.Get<PrefabRegistrySO>();
+        if (reg == null || reg.spawnFx == null) return;
+        Physics2D.SyncTransforms();
+        Bounds b = minion.BodyBounds;
+        float feet = summoner.BodyBounds.min.y;
+        float scale = Mathf.Clamp(b.size.y * 1.3f / 3.12f, 0.3f, 1.2f);
+        var fx = ObjectPool.Spawn(reg.spawnFx, new Vector2(b.center.x, feet + 1.56f * scale * 0.85f), Quaternion.identity);
+        fx.Init(1f, scale);
     }
 
     // Boss chết / encounter reset => dọn minion
