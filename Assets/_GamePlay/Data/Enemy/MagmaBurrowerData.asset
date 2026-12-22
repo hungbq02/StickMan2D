@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24deae85e8a264e499bab666d20a00bb, type: 3}
+  m_Name: MagmaBurrowerData
+  m_EditorClassIdentifier: 
+  maxHealth: 45
+  patrolSpeed: 1
+  chaseSpeed: 2.2
+  patrolDistance: 2.5
+  patrolPause: 0.8
+  keepAwayDistance: 0
+  flying: 0
+  hoverHeight: 2.5
+  hoverMinDistance: 2
+  hoverMaxDistance: 4
+  bobAmplitude: 0.2
+  bobFrequency: 0.7
+  flyAcceleration: 25
+  flyDeceleration: 12
+  detectRange: 9
+  loseRange: 12
+  maxHeightDifference: 1.5
+  drops:
+  - kind: 1
+    chance: 0.85
+    minCount: 1
+    maxCount: 3
+  - kind: 0
+    chance: 0.1
+    minCount: 1
+    maxCount: 1
+  - kind: 2
+    chance: 0.05
+    minCount: 1
+    maxCount: 1
+  attacks:
+  - {fileID: 11400000, guid: d1a98d3e7a089fc4d8ab715fe2276eda, type: 2}
+  - {fileID: 11400000, guid: 7ca7f73c8a2b7224b9780844284f1cbf, type: 2}
+  attackInterval: 0.5
+  attackIntervalJitter: 0
+  maxChainLength: 2
+  counterAttack: {fileID: 0}
+  counterHits: 0
+  counterWindow: 1.5
+  counterCooldown: 6
+  counterInvulnerable: 0
+  flinch: 0
+  hurtDuration: 0.25
+  corpseLinger: 0.5
+  deathSlide: 0.35
+  deathBursts: 1
+  phases: []
+  animIdle: idle
+  animWalk: walk
+  animRun: walk
+  animHit: hit
+  animDeath: death
+  animTaunt: 

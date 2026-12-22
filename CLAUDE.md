@@ -95,6 +95,7 @@ Tools/ArtPipeline/ build.py: sprite sheet AI-gen -> frame PNG sạch (Python, ng
 - Bình máu: nhặt `HealthPickup` => `player.Potions` (`PotionPouch`), uống qua `player.TryUsePotion()` (nút `PotionButton` do `PlayerHUD` dựng lúc chạy, PC phím H).
 - Rung máy: `Haptics.Pulse(ms)` (`Scripts/Juice/`, tự giới hạn nhịp, tắt bằng nút VIBRATION — `Haptics.Enabled`). Máu thấp: `LowHealthVignette` (PlayerHUD dựng). Camera nhìn trước theo hướng chạy: `CameraFollow.runLookAhead`.
 - Juice đòn đặc biệt: `Scripts/SpecialFx/` (`ComboFx` theo `PlayerAnimationAttack.CurrentSpecial`, `HitFlash`, `CameraPunch`, `LineFx`).
+- Quái Act II (EN-20..22): bay = `EnemyDataSO.flying` (hover / bob, trọng lực 0 khi sống; đòn `Dive`), khiên = `EnemyWardCaster` + `WardShield` (gate `IEnemyAttackGate`: đòn chỉ chọn khi dùng được), độn thổ = đòn movement `Burrow` (`EnemyBurrow`, `emergeAnim`). Quái bay trong màn: key trong `LevelLayout.FlyingEnemyKeys` + `build_levels.py FLYING_KEYS` (miễn luật nền / tầm / mép), `LevelRegistry.yOffset` cho độ cao.
 - Boss: hành vi chọn đòn bằng data trong `EnemyAttackSO` (trọng số tình huống, `heightReach`, `followUps`, `feintInto`, `teleportMode`) + `EnemyDataSO` (counter*, jitter, maxChainLength).
 
 ### Menu & UI dựng bằng code

@@ -67,7 +67,7 @@ public class LevelLayoutTests
         foreach (var p in layout.placements)
         {
             Assert.That(p.x, Is.InRange(layout.minX, layout.maxX), $"{p.key} x={p.x}");
-            if (p.key == "CrumblePlatform") continue;
+            if (p.key == "CrumblePlatform" || LevelLayout.IsFlyingKey(p.key)) continue; // quái bay đặt được trên vực
             Assert.IsNotNull(layout.SupportAt(p.x, p.y), $"{id}: {p.key} x={p.x} y={p.y} không có nền");
         }
     }
@@ -380,5 +380,6 @@ public class LevelLayoutTests
     }
 
     private static readonly string[] EnemyKeysForTest =
-        { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder" };
+        { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder",
+          "AshWraith", "CinderAcolyte", "MagmaBurrower" };
 }

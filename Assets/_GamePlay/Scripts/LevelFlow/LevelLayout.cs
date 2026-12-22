@@ -41,7 +41,10 @@ public class LevelLayout
     public const float BossDamagePerTier = 0.25f;
     public float BossHealthMultiplier => 1f + BossHealthPerTier * Mathf.Max(0, bossTier - 1);
     public float BossDamageMultiplier => 1f + BossDamagePerTier * Mathf.Max(0, bossTier - 1);
-    private static readonly string[] EnemyKeys = { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder" };
+    private static readonly string[] EnemyKeys = { "MeleeEnemy", "Axeman", "Knight", "Stalker", "Imp", "Spider", "Shieldbearer", "Bomber", "Exploder",
+                                                   "AshWraith", "CinderAcolyte", "MagmaBurrower" };
+    // quái bay (EN-20): đặt được trên vực / không cần mặt đứng (y = độ cao gốc tham chiếu), không xét mép rơi / bẫy / tầm với
+    private static readonly string[] FlyingEnemyKeys = { "AshWraith" };
     // đồ không cần player đứng tới (mặt đỡ chúng không phải kiểm tầm với)
     private static readonly string[] NoReachKeys = { "BowTarget", "Gate", "Pendulum", "ArrowTurret", "SpikeTrap", "CrumblePlatform" };
 
@@ -115,6 +118,7 @@ public class LevelLayout
     public float ArenaBossX => arenaMaxX - Mathf.Min(6f, ArenaWidth * 0.3f);
 
     public static bool IsEnemyKey(string key) => Array.IndexOf(EnemyKeys, key) >= 0;
+    public static bool IsFlyingKey(string key) => Array.IndexOf(FlyingEnemyKeys, key) >= 0;
 
     public IEnumerable<Placement> PlacementsOf(string key)
     {
@@ -167,7 +171,7 @@ public class LevelLayout
             if (keyExists != null && !keyExists(p.key)) Err($"key prefab không có trong registry: {p.key}");
             if (p.x < minX || p.x > maxX || p.y + p.h < minY || p.y + p.h > maxY) Err($"{p.key} x={p.x} ngoài biên");
             // CrumblePlatform tự là nền (y = đỉnh của nó); còn lại phải có mặt đứng ở y
-            if (p.key != "CrumblePlatform" && SupportAt(p.x, p.y) == null) Err($"{p.key} x={p.x} y={p.y} không có nền bên dưới");
+            if (p.key != "CrumblePlatform" && !IsFlyingKey(p.key) && SupportAt(p.x, p.y) == null) Err($"{p.key} x={p.x} y={p.y} không có nền bên dưới");
             if (p.x > arenaMinX - ArenaPillarWidth - 0.5f && p.x < arenaMaxX + ArenaPillarWidth + 0.5f)
                 Err($"{p.key} x={p.x} nằm trong đấu trường boss / chỗ cột đá");
         }
@@ -233,7 +237,7 @@ public class LevelLayout
                 Err($"bệ {t.x0}..{t.x1} cao {t.top - ArenaFloorY:0.0} không nhảy tới được");
         foreach (var p in placements)
         {
-            if (string.IsNullOrEmpty(p.key) || Array.IndexOf(NoReachKeys, p.key) >= 0) continue;
+            if (string.IsNullOrEmpty(p.key) || Array.IndexOf(NoReachKeys, p.key) >= 0 || IsFlyingKey(p.key)) continue;
             var s = SupportAt(p.x, p.y);
             if (s != null && !reach.Contains(s)) Err($"{p.key} x={p.x} đứng trên mặt không tới được");
         }
@@ -241,7 +245,7 @@ public class LevelLayout
         // quái đứng chỗ trống: cách mép rơi + vùng nguy hiểm của bẫy
         foreach (var p in placements)
         {
-            if (!IsEnemyKey(p.key)) continue;
+            if (!IsEnemyKey(p.key) || IsFlyingKey(p.key)) continue;
             var s = SupportAt(p.x, p.y);
             if (s == null) continue;
             if ((p.x - s.x0 < EnemyEdgeClearance - 0.001f && IsDropEdge(s, s.x0, -1))

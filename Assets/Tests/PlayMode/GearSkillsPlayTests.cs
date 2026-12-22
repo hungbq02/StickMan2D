@@ -40,15 +40,22 @@ public class GearSkillsPlayTests
         return a;
     }
 
-    // Quái thường (không khiên, không treo trần, đang chạy AI) đặt ở các x cho trước trong khoảng trống test, khoá đứng yên
+    // Quái thường đặt ở các x cho trước trong khoảng trống test, khoá đứng yên. Luôn là bản sao mới của prefab MeleeEnemy
+    // (không tinh anh, không phase, đầy máu): quái có sẵn trong SampleScene khác nhau mỗi lần (thứ tự FindObjectsOfType,
+    // tinh anh tung ngẫu nhiên => thân to hơn, Lính tự nổ nổ khi chết, đã bị bẫy LevelContent chạy theo Time.time đánh trước)
+    // => test bị lắc theo độ dài suite. Quái của scene tắt hết để không lọt vào vùng lan lửa.
     private EnemyController[] Enemies(params float[] xs)
     {
-        EnemyController[] list = Object.FindObjectsOfType<EnemyController>()
-            .Where(e => e.isActiveAndEnabled && e.GetComponent<IDamageBlocker>() == null && e.GetComponent<CeilingAmbush>() == null
-                        && e.GetComponent<BurnEffect>() != null && e.GetComponent<Health>().IsAlive)
-            .Take(xs.Length).ToArray();
-        Assert.AreEqual(xs.Length, list.Length, "SampleScene có đủ quái thường có BurnEffect");
-        for (int i = 0; i < list.Length; i++) Place(list[i], xs[i]);
+        foreach (var e in Object.FindObjectsOfType<EnemyController>()) e.gameObject.SetActive(false);
+        var prefab = LevelRegistrySO.Load().Find("MeleeEnemy").prefab;
+        var list = new EnemyController[xs.Length];
+        for (int i = 0; i < xs.Length; i++)
+        {
+            list[i] = Object.Instantiate(prefab).GetComponent<EnemyController>();
+            Assert.IsFalse(list[i].IsElite, "bản sao prefab không tinh anh");
+            Assert.IsNotNull(list[i].GetComponent<BurnEffect>());
+            Place(list[i], xs[i]);
+        }
         return list;
     }
 

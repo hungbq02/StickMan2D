@@ -38,4 +38,10 @@ public class PrefabRegistrySO : ScriptableObject
     public AttachedFx freezeFx;
     [Tooltip("Xoáy ở cổng ra khi mở (LevelExit)")]
     public AttachedFx portalFx;
+    [Tooltip("Vòng khiên quanh quái được pháp sư hộ vệ che (EnemyWardCaster, EN-21)")]
+    public AttachedFx wardFx;
+    [Tooltip("Gò đất chạy theo quái độn thổ đang bò ngầm (EnemyBurrow, EN-22)")]
+    public AttachedFx burrowMoundFx;
+    [Tooltip("Vệt nứt báo hiệu chỗ quái độn thổ sắp trồi lên (EnemyBurrow, EN-22)")]
+    public AttachedFx burrowWarnFx;
 }

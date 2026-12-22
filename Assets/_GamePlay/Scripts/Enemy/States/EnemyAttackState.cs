@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // 1 đòn theo EnemyAttackSO: Telegraph (tư thế báo hiệu + tô màu) -> Active (animation đòn, các mốc trúng,
-// lao / lùi / dịch chuyển) -> Recovery (đứng yên) -> Chase. Bị choáng / đóng băng giữa chừng => Hurt.
+// lao / lùi / dịch chuyển / lao bổ / độn thổ) -> Recovery (đứng yên; quái bay bay về điểm lơ lửng) -> Chase.
+// Bị choáng / đóng băng giữa chừng => Hurt.
 public class EnemyAttackState : EnemyState
 {
     private enum Stage { Telegraph, Active, Recovery }
@@ -18,6 +19,9 @@ public class EnemyAttackState : EnemyState
     private int chainDepth;           // 0 = đòn mở đầu, n = đòn nối thứ n
     private bool feintPending;        // đã gieo trúng đòn nhử: tới feintAt thì đổi sang feintInto
     private EnemyAttackSO followUp;   // đòn nối định ra khi hết khoảng nghỉ ngắn (Recovery)
+    private Vector2 diveStart, diveGoal; // lao bổ: điểm đầu + điểm đích chốt lúc hết báo hiệu
+    private bool diveDone;
+    private bool burrowing;           // độn thổ: đang chui / bò ngầm / báo hiệu (mốc trúng chưa đếm)
 
     public EnemyAttackSO Current => attack;
     public bool IsActiveStage => stage == Stage.Active;
@@ -93,6 +97,11 @@ public class EnemyAttackState : EnemyState
                 break;
 
             case Stage.Active:
+                if (burrowing)
+                {
+                    if (enemy.Burrow.Update(Time.deltaTime)) BeginEmerge();
+                    break;
+                }
                 activeTime += Time.deltaTime;
                 if (attack.movement == EnemyAttackMovement.Teleport && !teleported && activeTime >= attack.moveStart)
                     Teleport();
@@ -125,7 +134,22 @@ public class EnemyAttackState : EnemyState
 
     public override void FixedUpdate()
     {
+        if (burrowing)
+        {
+            enemy.Burrow.FixedUpdate(Time.fixedDeltaTime);
+            return;
+        }
         bool moving = stage == Stage.Active && activeTime >= attack.moveStart && activeTime <= attack.moveEnd;
+        if (stage == Stage.Active && attack.movement == EnemyAttackMovement.Dive)
+        {
+            DiveFixedUpdate(moving);
+            return;
+        }
+        if (stage == Stage.Recovery && enemy.IsFlying)
+        {
+            enemy.FlyTowards(enemy.HoverPoint(), Data.chaseSpeed * enemy.SpeedMultiplier); // bay lên lại chỗ lơ lửng
+            return;
+        }
         if (moving && attack.movement == EnemyAttackMovement.Lunge && !ReachedTarget())
             enemy.MoveForward(attack.moveSpeed * enemy.SpeedMultiplier);
         else if (moving && attack.movement == EnemyAttackMovement.Retreat)
@@ -142,6 +166,12 @@ public class EnemyAttackState : EnemyState
 
     public override void Exit()
     {
+        // bị ngắt lúc đang dưới đất (chết, choáng, đổi phase, tắt / về pool) => hiện lại, bật va chạm
+        if (burrowing)
+        {
+            burrowing = false;
+            enemy.Burrow.Cancel();
+        }
         if (enemy.Anim != null) enemy.Anim.SetShake(0f);
         enemy.SetWindupTint(false);
         // Bị ngắt lúc đang báo hiệu (Hurt / phase) => vẫn tính cooldown để không ra lại ngay
@@ -155,6 +185,16 @@ public class EnemyAttackState : EnemyState
         activeTime = 0f;
         enemy.SetWindupTint(false);
         enemy.MarkAttackUsed(attack);
+        enemy.ResetContactHits();
+        if (attack.movement == EnemyAttackMovement.Burrow)
+        {
+            if (enemy.Anim != null) enemy.Anim.SetShake(0f);
+            poseTime = -1f;
+            burrowing = true;
+            enemy.Burrow.Begin(attack); // phát attackAnim (chui xuống); mốc trúng đếm từ lúc trồi lên
+            return;
+        }
+        if (attack.movement == EnemyAttackMovement.Dive) LockDive();
         if (poseTime >= 0f && enemy.Anim != null)
         {
             // chạy tiếp clip từ tư thế lấy đà: mốc trúng / thời lượng vẫn tính theo thời gian clip
@@ -166,6 +206,45 @@ public class EnemyAttackState : EnemyState
         else
             enemy.PlayAnim(attack.attackAnim, restart: true);
         activeDuration = attack.ResolveActiveDuration(enemy.AnimLength(attack.attackAnim));
+    }
+
+    // Độn thổ xong phần dưới đất: trồi lên = phát emergeAnim, mốc trúng / thời lượng tính từ đây
+    private void BeginEmerge()
+    {
+        burrowing = false;
+        activeTime = 0f;
+        nextHit = 0;
+        enemy.PlayAnim(attack.emergeAnim, restart: true);
+        activeDuration = attack.ResolveActiveDuration(enemy.AnimLength(attack.emergeAnim));
+    }
+
+    // Lao bổ: chốt điểm đích = vị trí mục tiêu lúc hết báo hiệu (tâm thân lao tới tâm mục tiêu)
+    private void LockDive()
+    {
+        diveDone = false;
+        diveStart = enemy.Rigidbody.position;
+        if (enemy.HasTarget)
+            diveGoal = diveStart + ((Vector2)enemy.Target.position - (Vector2)enemy.BodyBounds.center);
+        else
+            diveGoal = diveStart + Vector2.right * (enemy.FacingDirection * attack.moveSpeed * Mathf.Max(0f, attack.moveEnd - attack.moveStart));
+        enemy.FaceTowards(diveGoal.x);
+    }
+
+    private void DiveFixedUpdate(bool moving)
+    {
+        if (moving && !diveDone)
+        {
+            diveDone = !enemy.DiveStep(diveStart, diveGoal, attack.moveSpeed * enemy.SpeedMultiplier);
+            enemy.ExecuteContactHit(attack);
+            return;
+        }
+        if (activeTime > attack.moveEnd || diveDone)
+        {
+            // hết lao: đứng lại (quái bay lơ lửng tại chỗ tới Recovery)
+            if (enemy.IsFlying) enemy.SetFlightVelocity(Vector2.zero);
+            else enemy.SetVelocityX(0f);
+        }
+        else enemy.SetVelocityX(0f); // trước moveStart: lấy đà tại chỗ
     }
 
     // Hết pha ra đòn: có đòn nối (gieo theo followUpChance + bonus phase, chưa quá maxChainLength) thì chỉ nghỉ followUpDelay,

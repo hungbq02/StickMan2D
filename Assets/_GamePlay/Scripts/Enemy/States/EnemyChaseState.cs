@@ -4,6 +4,7 @@ using UnityEngine;
 // Đòn khác dùng được ngay tại chỗ (đòn lùi, bị tường / vực chặn đường, player gần hơn tầm tối thiểu) thì ra luôn.
 // Enemy đánh xa (keepAwayDistance > 0): player áp sát thì quay lưng chạy ra rồi quay lại bắn.
 // Player đi quá xa => Patrol; player vừa bị hạ => Taunt.
+// Quái bay (EnemyDataSO.flying): không đi bộ / lùi mà bay tới điểm lơ lửng quanh mục tiêu (EnemyController.HoverPoint).
 // Mọi ngưỡng đứng / đi / lùi / quay mặt đều có vùng đệm để không nháy clip hoặc lật hướng mỗi frame.
 public class EnemyChaseState : EnemyState
 {
@@ -79,6 +80,13 @@ public class EnemyChaseState : EnemyState
         }
 
         float speed = Data.chaseSpeed * enemy.SpeedMultiplier;
+        if (enemy.IsFlying)
+        {
+            // quái bay: lơ lửng trên / cạnh mục tiêu (hoverHeight, hoverMin..MaxDistance), đòn lao bổ tự tiếp cận
+            enemy.FlyTowards(enemy.HoverPoint(), speed);
+            enemy.PlayAnim(enemy.RunAnim);
+            return;
+        }
         if (retreating)
         {
             // Bị dồn vào góc => đứng lại, quay mặt lại đánh (giữ tới khi player lùi ra, không lật qua lại)

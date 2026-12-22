@@ -49,6 +49,21 @@ public class EnemyDataSO : ScriptableObject
     [Tooltip("> 0: đánh xa — player lại gần hơn khoảng này thì lùi ra")]
     public float keepAwayDistance;
 
+    [Header("Bay (EN-20): không trọng lực, không bị vực / mép chặn (tường / đất vẫn chặn)")]
+    public bool flying;
+    [Tooltip("Lúc đuổi: lơ lửng cao hơn mục tiêu chừng này (unit, gốc tới gốc)")]
+    public float hoverHeight = 2.5f;
+    [Tooltip("Lúc đuổi: giữ khoảng ngang tới mục tiêu trong [min, max]")]
+    public float hoverMinDistance = 2f;
+    public float hoverMaxDistance = 4f;
+    [Tooltip("Nhấp nhô lên xuống: biên độ (unit) + tần số (lần / giây)")]
+    public float bobAmplitude = 0.2f;
+    public float bobFrequency = 0.7f;
+    [Tooltip("Gia tốc lái khi bay tới điểm (unit/s²)")]
+    public float flyAcceleration = 25f;
+    [Tooltip("Hãm (unit/s²) khi không chủ động bay (khựng, choáng, báo hiệu) — triệt tiêu knockback")]
+    public float flyDeceleration = 12f;
+
     [Header("Detection")]
     [Tooltip("Thấy player trong khoảng này (theo trục X) => đuổi")]
     public float detectRange = 6f;

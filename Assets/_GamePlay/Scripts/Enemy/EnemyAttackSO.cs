@@ -6,6 +6,8 @@ public enum EnemyAttackMovement
     Lunge,     // lao tới theo hướng mặt (charge)
     Retreat,   // lùi ra xa mục tiêu (dash lùi của cung thủ)
     Teleport,  // biến mất rồi hiện ra phía sau mục tiêu
+    Dive,      // quái bay: lao thẳng tới vị trí mục tiêu chốt lúc hết báo hiệu, dừng khi tới / va đất, tường (EN-20)
+    Burrow,    // độn thổ: chui xuống (attackAnim), bò ngầm tới dưới chân mục tiêu, báo hiệu rồi trồi lên (emergeAnim) (EN-22)
 }
 
 // Đòn Teleport: hiện ra ở đâu (luôn kẹp trong đấu trường / trước tường, xem EnemyBlink)
@@ -112,6 +114,18 @@ public class EnemyAttackSO : ScriptableObject
     [Tooltip("Lunge: dừng lao khi mục tiêu ở ngay phía trước trong khoảng này (không xuyên qua người)")]
     public float lungeStopDistance = 0.8f;
 
+    [Header("Độn thổ (movement = Burrow): attackAnim = chui xuống; mốc trúng / activeDuration tính từ lúc trồi lên")]
+    [Tooltip("Animation trồi lên (đòn trúng); hitTimes tính từ đầu clip này")]
+    public string emergeAnim = "emerge";
+    [Tooltip("Thời gian chui xuống trước khi ẩn; 0 = theo độ dài clip attackAnim")]
+    public float burrowSinkTime;
+    [Tooltip("Bò ngầm tối đa chừng này giây (tốc độ = moveSpeed) rồi báo hiệu tại chỗ")]
+    public float burrowMaxTime = 2.5f;
+    [Tooltip("Báo hiệu (vệt nứt) tại chỗ trước khi trồi lên")]
+    public float burrowWarnTime = 0.6f;
+    [Tooltip("Tới dưới chân mục tiêu (lệch ngang <= khoảng này) thì thôi bò")]
+    public float burrowArriveDistance = 0.3f;
+
     [Header("Đạn (EnemyShooter) — bắn ở mỗi mốc trúng")]
     public EnemyProjectile projectile;
     public AttackDataSO projectileDamage;
@@ -148,6 +162,10 @@ public class EnemyAttackSO : ScriptableObject
     [Header("Phòng thủ")]
     [Tooltip("Pha ra đòn chặn mọi đòn đến từ phía trước (cần EnemyGuard trên enemy)")]
     public bool guardFront;
+
+    [Header("Hộ vệ (EnemyWardCaster) — ở mốc trúng dựng khiên cho 1 quái đồng minh gần nhất")]
+    [Tooltip("Không có đồng minh hợp lệ thì đòn không được chọn (IEnemyAttackGate)")]
+    public bool ward;
 
     // Hết pha ra đòn: activeDuration > 0 thì theo nó, không thì theo clip; luôn >= mốc trúng cuối
     public float ResolveActiveDuration(float clipLength)

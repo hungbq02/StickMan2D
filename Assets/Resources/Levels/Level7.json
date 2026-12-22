@@ -584,6 +584,20 @@
    "links": []
   },
   {
+   "key": "AshWraith",
+   "x": -94,
+   "y": 6.73,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.5,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
    "key": "Bomber",
    "x": -76,
    "y": 3.73,
@@ -880,6 +894,20 @@
    "links": []
   },
   {
+   "key": "CinderAcolyte",
+   "x": 18.5,
+   "y": -2.27,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.5,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
    "key": "Spider",
    "x": 26.5,
    "y": -2.27,
@@ -1052,6 +1080,20 @@
   {
    "key": "Knight",
    "x": 79,
+   "y": -2.27,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.5,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
+   "key": "MagmaBurrower",
+   "x": 87,
    "y": -2.27,
    "h": 0.0,
    "phase": 0.0,

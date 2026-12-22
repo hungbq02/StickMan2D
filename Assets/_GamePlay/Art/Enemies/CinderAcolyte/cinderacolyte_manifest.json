@@ -1,0 +1,107 @@
+{
+ "id": "cinderacolyte",
+ "cellWidth": 478,
+ "cellHeight": 480,
+ "pivotX": 0.5,
+ "pivotY": 0.0125,
+ "pixelsPerUnit": 202,
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 6,
+   "loop": true,
+   "frames": [
+    "cinderacolyte_idle_00.png",
+    "cinderacolyte_idle_01.png",
+    "cinderacolyte_idle_02.png",
+    "cinderacolyte_idle_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "walk",
+   "fps": 8,
+   "loop": true,
+   "frames": [
+    "cinderacolyte_walk_00.png",
+    "cinderacolyte_walk_01.png",
+    "cinderacolyte_walk_02.png",
+    "cinderacolyte_walk_03.png",
+    "cinderacolyte_walk_04.png",
+    "cinderacolyte_walk_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "cast",
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "cinderacolyte_cast_00.png",
+    "cinderacolyte_cast_01.png",
+    "cinderacolyte_cast_02.png",
+    "cinderacolyte_cast_03.png",
+    "cinderacolyte_cast_04.png",
+    "cinderacolyte_cast_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "castFire",
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "cinderacolyte_castFire_00.png",
+    "cinderacolyte_castFire_01.png",
+    "cinderacolyte_castFire_02.png",
+    "cinderacolyte_castFire_03.png",
+    "cinderacolyte_castFire_04.png",
+    "cinderacolyte_castFire_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "cinderacolyte_hit_00.png",
+    "cinderacolyte_hit_01.png",
+    "cinderacolyte_hit_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "death",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "cinderacolyte_death_00.png",
+    "cinderacolyte_death_01.png",
+    "cinderacolyte_death_02.png",
+    "cinderacolyte_death_03.png",
+    "cinderacolyte_death_04.png",
+    "cinderacolyte_death_05.png"
+   ],
+   "endShift": 0.0
+  }
+ ],
+ "fx": [
+  {
+   "name": "cinderacolyte_ward",
+   "fps": 10,
+   "loop": true,
+   "frames": [
+    "cinderacolyte_ward_00.png",
+    "cinderacolyte_ward_01.png",
+    "cinderacolyte_ward_02.png",
+    "cinderacolyte_ward_03.png",
+    "cinderacolyte_ward_04.png",
+    "cinderacolyte_ward_05.png"
+   ],
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "pixelsPerUnit": 174
+  }
+ ]
+}

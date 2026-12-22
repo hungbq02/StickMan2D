@@ -33,7 +33,9 @@ JUMP_APEX = JUMP_SPEED ** 2 / (2 * GRAVITY)      # 2.153 => bậc / bệ cao t�
 REACH_MARGIN = 0.9                               # chỉ tin 90% tầm xa lý thuyết (chạy đà chưa đủ, nhả nút sớm)
 ARENA_MIN_WIDTH = 18.0                           # đấu trường boss tối thiểu (thiết kế ~20)
 ARENA_PILLAR = 1.0                               # bề rộng cột đá hai đầu đấu trường
-ENEMY_KEYS = {'MeleeEnemy', 'Axeman', 'Knight', 'Stalker', 'Imp', 'Spider', 'Shieldbearer', 'Bomber', 'Exploder'}
+ENEMY_KEYS = {'MeleeEnemy', 'Axeman', 'Knight', 'Stalker', 'Imp', 'Spider', 'Shieldbearer', 'Bomber', 'Exploder',
+              'AshWraith', 'CinderAcolyte', 'MagmaBurrower'}
+FLYING_KEYS = {'AshWraith'}  # quái bay (EN-20): đặt được trên vực (y = độ cao tham chiếu), không xét nền / mép / bẫy / tầm với
 EDGE_CLEAR = 2.0      # quái cách mép rơi (hố / mép bục) tối thiểu
 HAZARD_CLEAR = 2.0    # quái cách vùng nguy hiểm của bẫy tối thiểu
 PENDULUM_REACH = math.sin(math.radians(60))  # rìu con lắc: × độ dài xích (biên độ 60°) + bladeRadius 0.55
@@ -637,9 +639,10 @@ def level5():
     L.beat(-20, 'H khiên + TNT')
     L.put('Shieldbearer', -20, elite=0.4)
     L.put('ExplosiveBarrel', -18.8)
-    L.beat(-9, 'I bục sụp leo dần')
     for x, on in ((-14.0, 0.4), (-10.8, 1.2), (-7.6, 2.0), (-4.4, 2.8)):
         L.put('CrumblePlatform', x, on=on)
+    L.beat(-9, 'I bục sụp leo dần + hồn tro')
+    L.put('AshWraith', -9, on=3.0, elite=0.4)          # lượn trên vực, lao vào bục sụp
     L.put('Bomber', 3, on=4.0, elite=0.4)
     L.put('ArrowTurret', 6.3, on=4.0, facing=-1)
     # ---- ĐOẠN 5: tự nổ + gai -> cặp Axeman (1 ép tinh anh) -> câu đố 2 (đống quặng -> bia trên silo treo) ----
@@ -651,10 +654,12 @@ def level5():
     L.beat(25.5, 'J cặp Axeman (tinh anh)')
     L.put('Axeman', 24, force_elite=True)
     L.put('Axeman', 27.6, elite=0.45)
+    L.put('CinderAcolyte', 29.3, elite=0.45)           # pháp sư sau cặp Axeman: che khiên
     L.beat(36, 'K đống quặng -> bia trên silo')
     L.put('SpikeTrap', 31, on=2.0)
     L.put('SpikeTrap', 32.5, on=2.0, phase=1.4)
     L.put('Bomber', 36, on=4.0, elite=0.45)
+    L.put('MagmaBurrower', 40, elite=0.45)             # sâu độn thổ dưới silo
     L.block(42, 46, 6.0, 2.2)                     # silo treo (đi dưới được): chỉ bắn thấy bia từ đỉnh đống quặng
     L.put('BowTarget', 44, on=6.0, h=0.6, links=['gate2'])
     L.put('SpikeTrap', 43)
@@ -754,6 +759,7 @@ def level6():
     for x, ph in ((-97.0, 0.0), (-93.0, 1.06), (-89.0, 2.11)):
         L.put('Pendulum', x, h=3.4, phase=ph)
     L.put('Stalker', -82, elite=0.45)
+    L.put('MagmaBurrower', -102, elite=0.45)            # sâu độn thổ trước hành lang rìu
     L.beat(-74.5, 'H bãi ngập gai / bệ')
     for i, x in enumerate((-78, -77, -76, -75, -74, -73, -72, -71)):
         L.put('SpikeTrap', x, phase=0.4 * i)
@@ -772,6 +778,7 @@ def level6():
     for x in (-38.0, -35.0, -32.0):
         L.put('CrumblePlatform', x, on=7.4)
     L.put('Bomber', -25, on=7.0, elite=0.45)
+    L.put('AshWraith', -35, on=7.0, elite=0.45)         # hồn tro lượn trên cầu gãy (bục sụp)
     L.put('Stalker', -11, on=3.0, elite=0.45)
     L.put('CheckpointShrine', -6)
     L.beat(-6, 'CP4')
@@ -804,6 +811,7 @@ def level6():
     L.put('Axeman', 51.5, elite=0.5)
     L.put('SpikeTrap', 54.5)
     L.put('Axeman', 58, elite=0.5)
+    L.put('CinderAcolyte', 60, elite=0.5)              # pháp sư sau cặp Axeman
     L.put('MeleeEnemy', 62, elite=0.5)
     L.beat(68, 'O 2 tầng + bom')
     L.platform(63, 67, 1.8)
@@ -885,6 +893,7 @@ def level7():
         L.put('CrumblePlatform', x, on=9.4)
     L.put('ArrowTurret', -89.4, on=9.0, facing=-1)   # bắn vào bục sụp
     L.put('CheckpointShrine', -85, on=9.0)
+    L.put('AshWraith', -94, on=9.0, elite=0.5)          # hồn tro trên cầu gãy tầng 9
     L.beat(-85, 'CP2')
     # ---- ĐOẠN 3: bậc xuống 6 (bom) -> câu đố 1: bia trên khối treo, chỉ bắn thấy từ bậc 6 -> Axeman gác cổng ----
     L.put('Bomber', -76, on=6.0, elite=0.45)
@@ -921,6 +930,7 @@ def level7():
     L.put('Knight', 16, force_elite=True)
     L.put('ExplosiveBarrel', 17.2)
     L.put('Axeman', 21, elite=0.5)
+    L.put('CinderAcolyte', 18.5, elite=0.5)            # pháp sư giữa Knight tinh anh và Axeman
     L.block(24, 29, 4.4, 3.3)
     L.put('Spider', 26.5, h=3.0, elite=0.5)
     L.beat(31, 'K 3 bệ, bắn qua mái / cổng 2')
@@ -947,6 +957,7 @@ def level7():
     L.block(64.8, 67.2, 5.0 + 3.8, 5.0 + 3.4)
     L.put('Axeman', 73, on=3.0, elite=0.5)
     L.put('Knight', 79, elite=0.5)
+    L.put('MagmaBurrower', 87, elite=0.5)              # sâu độn thổ trước đấu trường
     L.put('CheckpointShrine', 82)
     L.beat(82, 'CP6')
     L.put('Pot', 84.5)
@@ -1034,6 +1045,7 @@ def level8():
     L.block(-83.5, -82.5, 16.0, 6.0)              # tường trên cổng
     # ---- vòm cầu dẫn: khiên -> 2 nhện dưới bệ một chiều, Stalker trên bệ -> đền 3 -> hành lang 3 rìu -> khiên + Axeman ----
     L.put('Shieldbearer', -80, on=3.0, elite=0.5)
+    L.put('AshWraith', -91.5, on=3.0, elite=0.55)       # hồn tro trên vực bục sụp
     L.put('ExplosiveBarrel', -78.8, on=3.0)
     L.beat(-75, 'G vòm nhện + Stalker')
     L.platform(-78, -75.5, 4.8)
@@ -1049,6 +1061,7 @@ def level8():
         L.put('Pendulum', x, on=3.0, h=3.4, phase=ph)
     L.put('Shieldbearer', -46, on=3.0, elite=0.5)
     L.put('Axeman', -42, on=3.0, elite=0.5)
+    L.put('MagmaBurrower', -38.5, on=3.0, elite=0.55)   # sâu độn thổ sau hành lang rìu
     # ---- ĐOẠN 3 (ôn tháp): lính -> thang lên 9 (Stalker) -> bật tường lên 15 (bom) -> bậc xuống -> bục sụp xuống dần ----
     L.put('MeleeEnemy', -35, on=3.0, elite=0.5)
     L.beat(-25, 'I tháp: thang + bật tường lên 15')
@@ -1061,6 +1074,7 @@ def level8():
     L.beat(7.5, 'J bục sụp xuống dần + tháp tên')
     L.put('CrumblePlatform', 6, on=8.4)
     L.put('CrumblePlatform', 9, on=7.6)
+    L.put('AshWraith', 7.5, on=8.0, elite=0.55)         # hồn tro trên vực sau tháp
     L.put('Exploder', 13.5, on=6.0, elite=0.5)
     L.put('ArrowTurret', 16.4, on=6.0, facing=-1)
     L.put('CheckpointShrine', 28)
@@ -1088,6 +1102,7 @@ def level8():
     L.put('Axeman', 72, elite=0.55)
     L.put('Shieldbearer', 75, elite=0.55)
     L.put('Knight', 78, elite=0.55)
+    L.put('CinderAcolyte', 80.5, elite=0.55)           # pháp sư sau Axeman / khiên / Knight
     L.put('CheckpointShrine', 82)
     L.beat(82, 'CP6')
     L.put('Pot', 84.5)
@@ -1175,7 +1190,7 @@ def validate(d, keys):
             e.append('key lạ ' + p['key'])
         if not (d['minX'] <= p['x'] <= d['maxX'] and d['minY'] <= p['y'] + p['h'] <= d['maxY']):
             e.append('%s x=%s ngoài biên' % (p['key'], p['x']))
-        if p['key'] != 'CrumblePlatform' and not support_at(d, p['x'], p['y']):
+        if p['key'] != 'CrumblePlatform' and p['key'] not in FLYING_KEYS and not support_at(d, p['x'], p['y']):
             e.append('%s x=%s y=%s không có nền' % (p['key'], p['x'], p['y']))
         if d['arenaMinX'] - ARENA_PILLAR - 0.5 < p['x'] < d['arenaMaxX'] + ARENA_PILLAR + 0.5:
             e.append('%s trong đấu trường / chỗ cột' % p['key'])
@@ -1284,7 +1299,7 @@ def check_reach(d):
         if t['type'] == 'platform' and id(t) not in ids:
             e.append('bệ %.1f..%.1f cao %.1f không với tới' % (t['x0'], t['x1'], t['top'] - G))
     for p in d['placements']:
-        if p['key'] in NO_REACH_KEYS:
+        if p['key'] in NO_REACH_KEYS or p['key'] in FLYING_KEYS:
             continue
         s = support_at(d, p['x'], p['y'])
         if s is not None and id(s) not in ids:
@@ -1311,7 +1326,7 @@ def check_enemies(d):
     e = []
     hazards = [p for p in d['placements'] if hazard_radius(p) is not None]
     for p in d['placements']:
-        if p['key'] not in ENEMY_KEYS:
+        if p['key'] not in ENEMY_KEYS or p['key'] in FLYING_KEYS:
             continue
         s = support_at(d, p['x'], p['y'])
         if s is None:
@@ -1409,11 +1424,13 @@ COLORS = {
     'HealthPickup': (255, 80, 160), 'Spider': (190, 90, 255), 'Shieldbearer': (90, 140, 255),
     'Bomber': (255, 140, 60), 'Exploder': (255, 60, 60), 'MeleeEnemy': (255, 100, 100), 'Axeman': (255, 100, 100),
     'Knight': (255, 100, 100), 'Stalker': (255, 100, 100),
+    'AshWraith': (200, 200, 220), 'CinderAcolyte': (220, 60, 60), 'MagmaBurrower': (255, 150, 40),
 }
 SHORT = {'Crate': 'Cr', 'Pot': 'Po', 'ExplosiveBarrel': 'TNT', 'SpikeTrap': '^', 'Pendulum': 'Axe', 'CrumblePlatform': '',
          'ArrowTurret': 'Tur', 'BowTarget': 'Tgt', 'Gate': 'Gate', 'CheckpointShrine': 'CP', 'HealthPickup': '+',
          'Spider': 'Spi', 'Shieldbearer': 'Shd', 'Bomber': 'Bmb', 'Exploder': 'Exp', 'MeleeEnemy': 'Mel',
-         'Axeman': 'Axm', 'Knight': 'Kn*', 'Stalker': 'Stk'}
+         'Axeman': 'Axm', 'Knight': 'Kn*', 'Stalker': 'Stk', 'AshWraith': 'Wra', 'CinderAcolyte': 'Aco',
+         'MagmaBurrower': 'Wrm'}
 
 
 def render(L, path, rows=2):
@@ -1520,7 +1537,7 @@ def render(L, path, rows=2):
 
 KEYS = {'Crate', 'Pot', 'ExplosiveBarrel', 'SpikeTrap', 'Pendulum', 'CrumblePlatform', 'ArrowTurret', 'BowTarget',
         'Gate', 'CheckpointShrine', 'HealthPickup', 'Spider', 'Shieldbearer', 'Bomber', 'Exploder', 'MeleeEnemy',
-        'Axeman', 'Knight', 'Stalker', 'Imp'}
+        'Axeman', 'Knight', 'Stalker', 'Imp', 'AshWraith', 'CinderAcolyte', 'MagmaBurrower'}
 
 
 def main():

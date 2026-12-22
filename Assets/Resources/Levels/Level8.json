@@ -684,6 +684,20 @@
    "links": []
   },
   {
+   "key": "AshWraith",
+   "x": -91.5,
+   "y": 0.73,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.55,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
    "key": "ExplosiveBarrel",
    "x": -78.8,
    "y": 0.73,
@@ -824,6 +838,20 @@
    "links": []
   },
   {
+   "key": "MagmaBurrower",
+   "x": -38.5,
+   "y": 0.73,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.55,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
    "key": "MeleeEnemy",
    "x": -35,
    "y": 0.73,
@@ -901,6 +929,20 @@
    "phase": 0.0,
    "length": 0.0,
    "eliteChance": -1.0,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
+   "key": "AshWraith",
+   "x": 7.5,
+   "y": 5.73,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.55,
    "forceElite": false,
    "facing": 0,
    "dropChance": -1.0,
@@ -1122,6 +1164,20 @@
   {
    "key": "Knight",
    "x": 78,
+   "y": -2.27,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.55,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
+   "key": "CinderAcolyte",
+   "x": 80.5,
    "y": -2.27,
    "h": 0.0,
    "phase": 0.0,

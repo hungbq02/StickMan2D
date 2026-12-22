@@ -1,0 +1,102 @@
+{
+ "id": "magmaburrower",
+ "cellWidth": 516,
+ "cellHeight": 410,
+ "pivotX": 0.5,
+ "pivotY": 0.014634146341463415,
+ "pixelsPerUnit": 189,
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 6,
+   "loop": true,
+   "frames": [
+    "magmaburrower_idle_00.png",
+    "magmaburrower_idle_01.png",
+    "magmaburrower_idle_02.png",
+    "magmaburrower_idle_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "walk",
+   "fps": 8,
+   "loop": true,
+   "frames": [
+    "magmaburrower_walk_00.png",
+    "magmaburrower_walk_01.png",
+    "magmaburrower_walk_02.png",
+    "magmaburrower_walk_03.png",
+    "magmaburrower_walk_04.png",
+    "magmaburrower_walk_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "burrow",
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "magmaburrower_burrow_00.png",
+    "magmaburrower_burrow_01.png",
+    "magmaburrower_burrow_02.png",
+    "magmaburrower_burrow_03.png",
+    "magmaburrower_burrow_04.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "emerge",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "magmaburrower_emerge_00.png",
+    "magmaburrower_emerge_01.png",
+    "magmaburrower_emerge_02.png",
+    "magmaburrower_emerge_03.png",
+    "magmaburrower_emerge_04.png",
+    "magmaburrower_emerge_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "bite",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "magmaburrower_bite_00.png",
+    "magmaburrower_bite_01.png",
+    "magmaburrower_bite_02.png",
+    "magmaburrower_bite_03.png",
+    "magmaburrower_bite_04.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "magmaburrower_hit_00.png",
+    "magmaburrower_hit_01.png",
+    "magmaburrower_hit_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "death",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "magmaburrower_death_00.png",
+    "magmaburrower_death_01.png",
+    "magmaburrower_death_02.png",
+    "magmaburrower_death_03.png",
+    "magmaburrower_death_04.png",
+    "magmaburrower_death_05.png"
+   ],
+   "endShift": 0.0
+  }
+ ],
+ "fx": []
+}

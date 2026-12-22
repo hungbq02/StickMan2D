@@ -59,7 +59,9 @@ public class UpgradeShopPlayTests
         Assert.AreEqual(Mathf.RoundToInt(20 * 1.1f), player.ModifyDamage(20), "damage +10%");
         Assert.AreEqual(1, player.ModifyDamage(1), "đòn nhỏ không bị làm tròn xuống");
 
-        Teleport((Vector2)shrine.transform.position + Vector2.left * 6f + Vector2.up * 0.8f);
+        // rời đền ra khoảng trống test (x 0–14): đền đầu tiên ở x 29.6, "lùi 6u" rơi vào tầm rìu con lắc x 21.3 / thùng nổ của
+        // LevelContent (chạy theo Time.time) => trúng đòn => HitStop giữ timeScale 0.05 lúc kiểm (lắc theo độ dài suite)
+        Teleport(new Vector2(7f, shrine.transform.position.y + 0.8f));
         Physics2D.SyncTransforms();
         Time.timeScale = 1f; // vật lý cần chạy để trigger rời đền
         for (int i = 0; i < 10 && shop.IsOpen; i++) yield return new WaitForFixedUpdate();

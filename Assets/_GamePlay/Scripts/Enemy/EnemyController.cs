@@ -8,6 +8,12 @@ public interface IEnemyAttackHandler
     void OnAttackHit(EnemyController enemy, EnemyAttackSO attack, int hitIndex);
 }
 
+// Component trên enemy chặn chọn đòn khi chưa đủ điều kiện riêng (vd pháp sư hộ vệ: không có đồng minh để che)
+public interface IEnemyAttackGate
+{
+    bool CanUse(EnemyController enemy, EnemyAttackSO attack);
+}
+
 // Enemy: Patrol -> Chase -> Attack (Telegraph -> Active -> Recovery) -> ..., Hurt khi bị đánh, PhaseChange theo % máu,
 // Dead phát animation chết rồi Death mới trả về pool. Chỉ số + đòn lấy từ EnemyDataSO / EnemyAttackSO.
 // Animation qua EnemyAnimator (child "Visual"); không có thì state vẫn chạy theo timer.
@@ -66,7 +72,15 @@ public class EnemyController : MonoBehaviour
     private float arenaMinX = float.NegativeInfinity;
     private float arenaMaxX = float.PositiveInfinity;
     private IEnemyAttackHandler[] attackHandlers;
+    private IEnemyAttackGate[] attackGates;
     private RigidbodyType2D baseBodyType;
+    private float baseGravityScale;
+    private float bobPhase;                        // quái bay: lệch nhịp nhấp nhô giữa các con
+    private bool flewThisStep;                     // quái bay: state đã tự đặt vận tốc trong bước vật lý này
+    private readonly HashSet<IDamageable> contactHits = new HashSet<IDamageable>(); // đòn lao bổ: mỗi mục tiêu trúng 1 lần / đòn
+    // Độn thổ: khung thân lúc ẩn (collider tắt => bounds rỗng) tính theo gốc Rigidbody
+    private bool[] rendererWasEnabled;
+    private float hiddenFeetOffset, hiddenCenterOffsetX, hiddenHalfWidth, hiddenHeight;
     private readonly Dictionary<EnemyAttackSO, float> attackUsedAt = new Dictionary<EnemyAttackSO, float>();
     private bool windup;
     private float fade = 1f;
@@ -84,6 +98,12 @@ public class EnemyController : MonoBehaviour
     public Transform Target { get; private set; }
     public int FacingDirection { get; private set; } = 1;
     public float HomeX { get; private set; }
+    public float HomeY { get; private set; }
+    // Quái bay (EN-20): không trọng lực, không bị vực / mép chặn
+    public bool IsFlying => data != null && data.flying;
+    // Đang độn thổ (EN-22): không hình, không va chạm thân, không rơi
+    public bool Hidden { get; private set; }
+    public EnemyBurrow Burrow { get; private set; }
     public float LastAttackTime { get; private set; } = float.NegativeInfinity;
     public int Phase { get; private set; }
     public int PendingPhase { get; private set; }
@@ -133,7 +153,10 @@ public class EnemyController : MonoBehaviour
         freezeEffect = GetComponent<FreezeEffect>();
         death = GetComponent<Death>();
         attackHandlers = GetComponentsInChildren<IEnemyAttackHandler>(true);
+        attackGates = GetComponentsInChildren<IEnemyAttackGate>(true);
         baseBodyType = Rigidbody.bodyType;
+        baseGravityScale = Rigidbody.gravityScale;
+        Burrow = new EnemyBurrow(this);
         baseScale = transform.localScale;
 
         machine = new StateMachine<EnemyState>(name);
@@ -170,6 +193,7 @@ public class EnemyController : MonoBehaviour
         Health.SetMaxHealth(Mathf.RoundToInt((IsElite ? data.maxHealth * elite.healthMultiplier : data.maxHealth) * tierHealth));
         Health.OnDeath += HandleDeath;
         HomeX = transform.position.x;
+        HomeY = transform.position.y;
         LastAttackTime = float.NegativeInfinity;
         attackUsedAt.Clear();
         attackGap = data.attackInterval;
@@ -181,6 +205,8 @@ public class EnemyController : MonoBehaviour
         ApplyTint();
         if (bodyCollider != null) bodyCollider.enabled = true;
         Rigidbody.bodyType = baseBodyType;
+        Rigidbody.gravityScale = IsFlying ? 0f : baseGravityScale;
+        if (IsFlying) bobPhase = Random.value;
 
         // Death chờ hết animation chết + thời gian nằm xác rồi mới trả về pool / tắt
         // (enemy không có clip chết vẫn chờ corpseLinger => kịp vào EnemyDeadState, phát khói)
@@ -207,7 +233,8 @@ public class EnemyController : MonoBehaviour
     {
         NoLoot = false;
         if (Health != null) Health.OnDeath -= HandleDeath;
-        machine?.Stop();
+        machine?.Stop();   // Attack.Exit huỷ độn thổ dở
+        Burrow?.Cancel();
     }
 
     private const float HitFlashTime = 0.08f;
@@ -259,7 +286,11 @@ public class EnemyController : MonoBehaviour
     private void FixedUpdate()
     {
         if (Suspended) return;
+        flewThisStep = false;
         machine.FixedUpdate();
+        // quái bay không tự đặt vận tốc (khựng, choáng, báo hiệu, đổi phase...) => hãm dần, không trôi mãi vì không trọng lực
+        if (IsFlying && !flewThisStep && !Hidden && Health.IsAlive)
+            Rigidbody.velocity = Vector2.MoveTowards(Rigidbody.velocity, Vector2.zero, data.flyDeceleration * Time.fixedDeltaTime);
     }
 
     // Bảng rơi của EnemyDataSO: mỗi món bật ra toả quạt quanh xác rồi rơi xuống đất, hút về player khi lại gần
@@ -428,6 +459,9 @@ public class EnemyController : MonoBehaviour
         if (attack.movement == EnemyAttackMovement.Retreat && HasTarget
             && IsBlocked(transform.position.x >= Target.position.x ? 1 : -1))
             return false;
+        // điều kiện riêng của component (vd hộ vệ cần đồng minh để che)
+        for (int i = 0; i < attackGates.Length; i++)
+            if (!attackGates[i].CanUse(this, attack)) return false;
         return !attackUsedAt.TryGetValue(attack, out float t) || Time.time - t >= attack.cooldown * TempoMultiplier;
     }
 
@@ -482,15 +516,33 @@ public class EnemyController : MonoBehaviour
             Hitbox hitbox = GetHitbox(attack.hitbox);
             if (hitbox != null)
             {
-                AttackData data = CreateAttackData(attack.damage);
-                data.slideDodgeable = !attack.lowAttack;
-                data.parryable = true; // đạn / vùng nguy hiểm / nổ không đỡ được
-                data.attacker = this;
-                hitbox.CheckHit(data, FacingDirection);
+                AttackData data = MeleeAttackData(attack);
+                // lao bổ: mốc trúng dùng chung tập "đã trúng" với va chạm lúc lao (ExecuteContactHit) => 1 lần / đòn
+                if (attack.movement == EnemyAttackMovement.Dive) hitbox.CheckHit(data, FacingDirection, contactHits);
+                else hitbox.CheckHit(data, FacingDirection);
             }
         }
         for (int i = 0; i < attackHandlers.Length; i++)
             attackHandlers[i].OnAttackHit(this, attack, hitIndex);
+    }
+
+    // Đòn chạm thân (lao bổ): kiểm hitbox của đòn mỗi bước vật lý, mỗi mục tiêu trúng 1 lần / đòn (ResetContactHits lúc ra đòn)
+    public int ExecuteContactHit(EnemyAttackSO attack)
+    {
+        if (attack == null || attack.damage == null) return 0;
+        Hitbox hitbox = GetHitbox(attack.hitbox);
+        return hitbox != null ? hitbox.CheckHit(MeleeAttackData(attack), FacingDirection, contactHits) : 0;
+    }
+
+    public void ResetContactHits() => contactHits.Clear();
+
+    private AttackData MeleeAttackData(EnemyAttackSO attack)
+    {
+        AttackData data = CreateAttackData(attack.damage);
+        data.slideDodgeable = !attack.lowAttack;
+        data.parryable = true; // đạn / vùng nguy hiểm / nổ không đỡ được
+        data.attacker = this;
+        return data;
     }
 
     public AttackData CreateAttackData(AttackDataSO so)
@@ -576,6 +628,7 @@ public class EnemyController : MonoBehaviour
         int n = bodyCollider.Cast(Vector2.right * direction, obstacleFilter, castHits, 0.15f);
         for (int i = 0; i < n; i++)
             if (Mathf.Abs(castHits[i].normal.x) > 0.5f) return true;
+        if (IsFlying) return false; // quái bay không sợ vực
 
         // Không còn đất phía trước chân => mép vực
         Vector2 groundOrigin = new Vector2(frontX, b.min.y + 0.1f);
@@ -585,7 +638,7 @@ public class EnemyController : MonoBehaviour
     // Root shift cuối clip: dời theo hướng mặt (âm = lùi), dừng trước tường và mép vực
     public void ShiftForward(float distance)
     {
-        if (!Health.IsAlive || Mathf.Approximately(distance, 0f)) return;
+        if (!Health.IsAlive || Hidden || Mathf.Approximately(distance, 0f)) return;
         int dir = distance > 0f ? FacingDirection : -FacingDirection;
         float allowed = Mathf.Abs(distance);
         // dò mọi thứ thân này va chạm được (tường, player, enemy / bia khác) — dời vào trong thân khác sẽ bị physics đẩy giật ra
@@ -597,7 +650,7 @@ public class EnemyController : MonoBehaviour
                 allowed = Mathf.Min(allowed, Mathf.Max(0f, castHits[i].distance - 0.02f));
         // còn đất dưới chân ở điểm đến (không đẩy rơi khỏi mép)
         Bounds b = bodyCollider.bounds;
-        while (allowed > 0.05f && !Physics2D.Raycast(new Vector2(b.center.x + dir * allowed, b.min.y + 0.1f), Vector2.down, 0.6f, obstacleLayer))
+        while (!IsFlying && allowed > 0.05f && !Physics2D.Raycast(new Vector2(b.center.x + dir * allowed, b.min.y + 0.1f), Vector2.down, 0.6f, obstacleLayer))
             allowed -= 0.1f;
         if (allowed <= 0.01f) return;
         TeleportToX(transform.position.x + dir * allowed);
@@ -640,6 +693,7 @@ public class EnemyController : MonoBehaviour
             if ((limit - x) * dir < 0f) x = limit;
             break;
         }
+        if (IsFlying) return x; // quái bay không cần đất dưới chân
         for (int i = 0; i < 16; i++)
         {
             if ((x - selfX) * dir <= 0f) break;
@@ -654,6 +708,134 @@ public class EnemyController : MonoBehaviour
     {
         Rigidbody.position = new Vector2(x, Rigidbody.position.y);
         transform.position = new Vector3(x, transform.position.y, transform.position.z);
+    }
+
+    // ---- Bay (EN-20) ----
+
+    private const float FlyArriveRadius = 0.6f; // chậm dần khi còn cách điểm đến chừng này
+
+    // Nhấp nhô hiện tại (unit)
+    public float Bob => IsFlying ? EnemyFlight.Bob(Time.time, data.bobAmplitude, data.bobFrequency, bobPhase) : 0f;
+
+    // Điểm lơ lửng: có mục tiêu => trên đầu / cạnh mục tiêu (hoverHeight, hoverMin..MaxDistance), không => chỗ xuất phát; + nhấp nhô
+    public Vector2 HoverPoint()
+    {
+        Vector2 p = HasTarget
+            ? EnemyFlight.HoverPoint(Rigidbody.position, Target.position, data.hoverHeight, data.hoverMinDistance, data.hoverMaxDistance)
+            : new Vector2(HomeX, HomeY);
+        return p + Vector2.up * Bob;
+    }
+
+    // Bay tới điểm (tăng / giảm tốc theo flyAcceleration, chậm dần khi gần tới); tường / đất chặn bằng va chạm vật lý
+    public void FlyTowards(Vector2 point, float speed)
+    {
+        flewThisStep = true;
+        Vector2 want = EnemyFlight.SteerVelocity(Rigidbody.position, point, speed, FlyArriveRadius);
+        Rigidbody.velocity = Vector2.MoveTowards(Rigidbody.velocity, want, data.flyAcceleration * Time.fixedDeltaTime);
+    }
+
+    // Giữ độ cao (đi tuần): chỉ đặt vận tốc dọc, ngang do MoveForward
+    public void HoldAltitude(float y, float maxSpeed)
+    {
+        flewThisStep = true;
+        float vy = Mathf.Clamp((y - Rigidbody.position.y) * 3f, -maxSpeed, maxSpeed);
+        Rigidbody.velocity = new Vector2(Rigidbody.velocity.x, vy);
+    }
+
+    public void SetFlightVelocity(Vector2 velocity)
+    {
+        flewThisStep = true;
+        Rigidbody.velocity = velocity;
+    }
+
+    // Lao bổ: bay thẳng start -> goal; trả về false (đứng lại) khi tới / vượt goal hoặc thân sắp chạm đất / tường
+    public bool DiveStep(Vector2 start, Vector2 goal, float speed)
+    {
+        Vector2 pos = Rigidbody.position;
+        if (EnemyFlight.DivePassed(start, goal, pos))
+        {
+            SetFlightVelocity(Vector2.zero);
+            return false;
+        }
+        Vector2 dir = (goal - start).normalized; // hướng chốt lúc ra đòn, không bẻ lái
+        float v = EnemyFlight.DiveSpeed(goal, pos, speed, Time.fixedDeltaTime);
+        obstacleFilter.SetLayerMask(obstacleLayer);
+        obstacleFilter.useTriggers = false;
+        if (bodyCollider != null && bodyCollider.Cast(dir, obstacleFilter, castHits, v * Time.fixedDeltaTime + 0.05f) > 0)
+        {
+            SetFlightVelocity(Vector2.zero);
+            return false;
+        }
+        SetFlightVelocity(dir * v);
+        return true;
+    }
+
+    // ---- Độn thổ (EN-22) ----
+
+    // Ẩn: tắt hình + va chạm thân (hitbox / mũi tên / assist không thấy), body Kinematic (không rơi). false = trả lại như cũ.
+    public void SetHidden(bool hidden)
+    {
+        if (Hidden == hidden) return;
+        Hidden = hidden;
+        if (hidden)
+        {
+            Bounds b = BodyBounds;
+            Vector2 root = Rigidbody.position;
+            hiddenFeetOffset = b.min.y - root.y;
+            hiddenCenterOffsetX = b.center.x - root.x;
+            hiddenHalfWidth = b.extents.x;
+            hiddenHeight = b.size.y;
+            if (rendererWasEnabled == null || rendererWasEnabled.Length != renderers.Length)
+                rendererWasEnabled = new bool[renderers.Length];
+        }
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] == null) continue;
+            if (hidden)
+            {
+                rendererWasEnabled[i] = renderers[i].enabled;
+                renderers[i].enabled = false;
+            }
+            else renderers[i].enabled = rendererWasEnabled[i];
+        }
+        if (bodyCollider != null) bodyCollider.enabled = !hidden;
+        Rigidbody.velocity = Vector2.zero;
+        Rigidbody.bodyType = hidden ? RigidbodyType2D.Kinematic : baseBodyType;
+    }
+
+    // Bò ngầm dx theo mặt đất (đang ẩn, dò bằng tia theo khung thân lúc chui xuống); false = tường / mép vực chặn, đứng yên
+    public bool MoveHidden(float dx)
+    {
+        if (!Hidden || Mathf.Approximately(dx, 0f)) return true;
+        int dir = dx > 0f ? 1 : -1;
+        Vector2 pos = Rigidbody.position;
+        float feet = pos.y + hiddenFeetOffset;
+        float centerX = pos.x + hiddenCenterOffsetX;
+
+        // tường: 2 tia ngang (gần chân + giữa thân)
+        float reach = hiddenHalfWidth + Mathf.Abs(dx) + 0.05f;
+        if (WallAhead(new Vector2(centerX, feet + 0.3f), dir, reach)
+            || WallAhead(new Vector2(centerX, feet + Mathf.Max(0.3f, hiddenHeight * 0.6f)), dir, reach))
+            return false;
+
+        // còn đất dưới mép trước ở điểm đến
+        float nextCenterX = centerX + dx;
+        if (!Physics2D.Raycast(new Vector2(nextCenterX + dir * (hiddenHalfWidth + 0.05f), feet + 0.1f), Vector2.down, 0.6f, obstacleLayer))
+            return false;
+
+        // bám mặt đất (bậc / dốc thấp)
+        RaycastHit2D ground = Physics2D.Raycast(new Vector2(nextCenterX, feet + 0.5f), Vector2.down, 1.2f, obstacleLayer);
+        float y = ground.collider != null ? ground.point.y - hiddenFeetOffset : pos.y;
+        var p = new Vector2(pos.x + dx, y);
+        Rigidbody.position = p;
+        transform.position = new Vector3(p.x, p.y, transform.position.z);
+        return true;
+    }
+
+    private bool WallAhead(Vector2 origin, int dir, float distance)
+    {
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * dir, distance, obstacleLayer);
+        return hit.collider != null && !hit.collider.isTrigger && Mathf.Abs(hit.normal.x) > 0.5f;
     }
 
     // Khung thân (đọc trước SetCorpse: collider tắt thì bounds rỗng)

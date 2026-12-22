@@ -682,6 +682,20 @@
    "links": []
   },
   {
+   "key": "MagmaBurrower",
+   "x": -102,
+   "y": -2.27,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.45,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
    "key": "SpikeTrap",
    "x": -78,
    "y": -2.27,
@@ -880,6 +894,20 @@
   {
    "key": "Bomber",
    "x": -25,
+   "y": 4.73,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.45,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
+   "key": "AshWraith",
+   "x": -35,
    "y": 4.73,
    "h": 0.0,
    "phase": 0.0,
@@ -1162,6 +1190,20 @@
   {
    "key": "Axeman",
    "x": 58,
+   "y": -2.27,
+   "h": 0.0,
+   "phase": 0.0,
+   "length": 0.0,
+   "eliteChance": 0.5,
+   "forceElite": false,
+   "facing": 0,
+   "dropChance": -1.0,
+   "id": "",
+   "links": []
+  },
+  {
+   "key": "CinderAcolyte",
+   "x": 60,
    "y": -2.27,
    "h": 0.0,
    "phase": 0.0,

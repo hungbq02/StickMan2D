@@ -31,3 +31,6 @@ MonoBehaviour:
   stunFx: {fileID: 5196109145416205173, guid: 6548bb567fb04894aa5e38a0345cfefa, type: 3}
   freezeFx: {fileID: 5196109145416205173, guid: bd00f152f64744429f95f00c8f4ce9c8, type: 3}
   portalFx: {fileID: 5196109145416205173, guid: f75de22b802f480e9d359e8fdf06d2ff, type: 3}
+  wardFx: {fileID: 8614937062180511479, guid: 6e7a7070baed3d9498967b4ab817a6b5, type: 3}
+  burrowMoundFx: {fileID: 4671436961679790200, guid: 18a981a4f4602744e89ba5f0b52408be, type: 3}
+  burrowWarnFx: {fileID: 3313641645919800022, guid: dfacf296c4506bd4891cb1cd764a5c89, type: 3}

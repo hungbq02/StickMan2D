@@ -1,0 +1,86 @@
+{
+ "id": "ashwraith",
+ "cellWidth": 576,
+ "cellHeight": 516,
+ "pivotX": 0.5,
+ "pivotY": 0.011627906976744186,
+ "pixelsPerUnit": 253,
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 6,
+   "loop": true,
+   "frames": [
+    "ashwraith_idle_00.png",
+    "ashwraith_idle_01.png",
+    "ashwraith_idle_02.png",
+    "ashwraith_idle_03.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "fly",
+   "fps": 10,
+   "loop": true,
+   "frames": [
+    "ashwraith_fly_00.png",
+    "ashwraith_fly_01.png",
+    "ashwraith_fly_02.png",
+    "ashwraith_fly_03.png",
+    "ashwraith_fly_04.png",
+    "ashwraith_fly_05.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "tellDive",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashwraith_tellDive_00.png",
+    "ashwraith_tellDive_01.png",
+    "ashwraith_tellDive_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "dive",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "ashwraith_dive_00.png",
+    "ashwraith_dive_01.png",
+    "ashwraith_dive_02.png",
+    "ashwraith_dive_03.png",
+    "ashwraith_dive_04.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    "ashwraith_hit_00.png",
+    "ashwraith_hit_01.png",
+    "ashwraith_hit_02.png"
+   ],
+   "endShift": 0.0
+  },
+  {
+   "name": "death",
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "ashwraith_death_00.png",
+    "ashwraith_death_01.png",
+    "ashwraith_death_02.png",
+    "ashwraith_death_03.png",
+    "ashwraith_death_04.png",
+    "ashwraith_death_05.png"
+   ],
+   "endShift": 0.0
+  }
+ ],
+ "fx": []
+}
